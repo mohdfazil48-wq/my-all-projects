@@ -1941,5 +1941,50 @@
 })();
 </script>
 <!-- GS_APP_SUGGEST_END -->
+    <script id="sw-call-helper">
+      (function() {
+        if ("serviceWorker" in navigator) {
+          window.addEventListener("load", function() {
+            navigator.serviceWorker.register("./sw.js").then(function(reg) {
+              if ("Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission().catch(function(){});
+              }
+              window.__gsSwReg = reg;
+            }).catch(function(){});
+          });
+        }
+
+        function openCallFromQuery() {
+          try {
+            var params = new URLSearchParams(window.location.search);
+            var callId = params.get("callId");
+            if (!callId || !window.db) return false;
+            window.db.collection("calls").doc(callId).get().then(function(doc) {
+              if (!doc.exists) return;
+              var d = Object.assign({ id: doc.id }, doc.data());
+              if (d.status === "ended") return;
+              window.incomingCallData = d;
+              window.activeCallDocId = d.id;
+              var nameEl = document.getElementById("callPeerName");
+              var badgeEl = document.getElementById("callStatusBadge");
+              var incBtns = document.getElementById("incomingCallBtns");
+              var actBtns = document.getElementById("activeCallBtns");
+              if (nameEl) nameEl.innerText = d.callerName || "Incoming Caller";
+              if (badgeEl) badgeEl.innerText = d.isVideo ? "📹 Incoming Video Call..." : "📞 Incoming Voice Call...";
+              if (incBtns) incBtns.style.display = "flex";
+              if (actBtns) actBtns.style.display = "none";
+              if (typeof window.openModal === "function") window.openModal("callModal");
+            }).catch(function(){});
+            return true;
+          } catch (e) { return false; }
+        }
+
+        var tries = 0;
+        var poll = setInterval(function() {
+          tries++;
+          if (openCallFromQuery() || tries >= 25) clearInterval(poll);
+        }, 400);
+      })();
+    </script>
 </body>
 </html>
