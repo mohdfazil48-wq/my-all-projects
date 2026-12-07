@@ -1986,5 +1986,112 @@
         }, 400);
       })();
     </script>
+    <script id="gowali-render-push-client">
+      (function() {
+        var PUSH_SERVER_URL = "https://gowali-push-server.onrender.com";
+        var VAPID_PUBLIC_KEY = "BG0X9J71hVx9kjE3ReL0ekFH1H_M7-583Luwp-fbpT1ilutIFlXXAwdW3LSnPlmhIIlE-bf6iJdySXP-aaS_8xw";
+
+        function urlBase64ToUint8Array(base64String) {
+          var padding = "=".repeat((4 - base64String.length % 4) % 4);
+          var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+          var rawData = window.atob(base64);
+          var outputArray = new Uint8Array(rawData.length);
+          for (var i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+          }
+          return outputArray;
+        }
+
+        function getMyPhone10() {
+          try {
+            if (window.me && window.me.phone10) return String(window.me.phone10).replace(/\D/g, "").slice(-10);
+            var saved = JSON.parse(localStorage.getItem("gs_fb_me") || "null");
+            if (saved && (saved.phone10 || saved.phone)) {
+              return String(saved.phone10 || saved.phone).replace(/\D/g, "").slice(-10);
+            }
+          } catch (e) {}
+          return "";
+        }
+
+        window.registerGowaliPushSubscription = function() {
+          try {
+            if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+            var p10 = getMyPhone10();
+            if (p10.length !== 10) return;
+
+            navigator.serviceWorker.ready.then(function(reg) {
+              var permPromise = (Notification.permission === "granted")
+                ? Promise.resolve("granted")
+                : Notification.requestPermission();
+
+              return permPromise.then(function(perm) {
+                if (perm !== "granted") return null;
+                return reg.pushManager.getSubscription().then(function(sub) {
+                  if (sub) return sub;
+                  return reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+                  });
+                });
+              });
+            }).then(function(sub) {
+              if (!sub) return;
+              fetch(PUSH_SERVER_URL + "/subscribe", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ phone10: p10, subscription: sub })
+              }).catch(function(){});
+            }).catch(function(){});
+          } catch (e) {}
+        };
+
+        window.notifyIncomingCallPush = function(targetPhone10, isVideo, callId) {
+          try {
+            var cleanTarget = String(targetPhone10 || "").replace(/\D/g, "").slice(-10);
+            if (cleanTarget.length !== 10) return;
+            var callerName = (window.me && window.me.name) ? window.me.name : "Member";
+            fetch(PUSH_SERVER_URL + "/notify-call", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                targetPhone10: cleanTarget,
+                callerName: callerName,
+                isVideo: !!isVideo,
+                callId: callId || ""
+              })
+            }).catch(function(){});
+          } catch (e) {}
+        };
+
+        // Call create hote hi background push trigger karein
+        if (typeof window.db !== "undefined" && window.db && window.db.collection) {
+          var origCol = window.db.collection.bind(window.db);
+          window.db.collection = function(colName) {
+            var colRef = origCol(colName);
+            if (colName === "calls") {
+              var origAdd = colRef.add.bind(colRef);
+              colRef.add = function(docData) {
+                return origAdd(docData).then(function(docRef) {
+                  try {
+                    if (docData && docData.calleePhone10) {
+                      window.notifyIncomingCallPush(docData.calleePhone10, !!docData.isVideo, docRef.id);
+                    }
+                  } catch (e) {}
+                  return docRef;
+                });
+              };
+            }
+            return colRef;
+          };
+        }
+
+        // Login ke baad automatically subscription register karein
+        setInterval(function() {
+          if (getMyPhone10().length === 10 && Notification.permission !== "denied") {
+            window.registerGowaliPushSubscription();
+          }
+        }, 5000);
+      })();
+    </script>
 </body>
 </html>
