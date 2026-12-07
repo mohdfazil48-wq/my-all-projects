@@ -1181,20 +1181,30 @@
     var unsubCallDoc = null, unsubCandidates = null, incomingCallData = null, ringTimer = null;
     var pendingCandidates = [];
 
-    var rtcConfig = {
+        var rtcConfig = {
       iceCandidatePoolSize: 10,
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" },
-        { urls: "stun:stun.cloudflare.com:3478" },
+        { urls: "stun:stun.relay.metered.ca:80" },
         {
-          urls: [
-            "turn:freeturn.net:3478?transport=udp",
-            "turn:freeturn.net:3478?transport=tcp",
-            "turns:freeturn.net:5349?transport=tcp"
-          ],
-          username: "free",
-          credential: "free"
+          urls: "turn:global.relay.metered.ca:80",
+          username: "5c44794595c6d7b8c96bee28",
+          credential: "D/Sfg1VeOEUfGO+l"
+        },
+        {
+          urls: "turn:global.relay.metered.ca:80?transport=tcp",
+          username: "5c44794595c6d7b8c96bee28",
+          credential: "D/Sfg1VeOEUfGO+l"
+        },
+        {
+          urls: "turn:global.relay.metered.ca:443",
+          username: "5c44794595c6d7b8c96bee28",
+          credential: "D/Sfg1VeOEUfGO+l"
+        },
+        {
+          urls: "turns:global.relay.metered.ca:443?transport=tcp",
+          username: "5c44794595c6d7b8c96bee28",
+          credential: "D/Sfg1VeOEUfGO+l"
         }
       ]
     };
@@ -1254,25 +1264,23 @@
         pc.addTrack(track, localStream);
       });
 
-      pc.ontrack = function(ev) {
-        if (ev.streams && ev.streams[0]) {
-          ev.streams[0].getTracks().forEach(function(t) { remoteMediaStream.addTrack(t); });
-        } else if (ev.track) {
+            pc.ontrack = function(ev) {
+        var streamToUse = (ev.streams && ev.streams[0]) ? ev.streams[0] : remoteMediaStream;
+        if ((!ev.streams || !ev.streams[0]) && ev.track) {
           remoteMediaStream.addTrack(ev.track);
         }
         var ra = document.getElementById("remoteAudio");
+        var rv = document.getElementById("remoteVideo");
+        if (ev.track && ev.track.kind === "video" && rv) {
+          rv.muted = false;
+          rv.srcObject = streamToUse;
+          rv.play().catch(function(){});
+        }
         if (ra) {
           ra.muted = false;
-          ra.srcObject = remoteMediaStream;
+          ra.volume = 1.0;
+          ra.srcObject = streamToUse;
           ra.play().catch(function(){});
-        }
-        if (isVideo) {
-          var rv = document.getElementById("remoteVideo");
-          if (rv) {
-            rv.muted = false;
-            rv.srcObject = remoteMediaStream;
-            rv.play().catch(function(){});
-          }
         }
       };
 
