@@ -54,7 +54,7 @@
     .ci-mid { flex: 1; min-width: 0; }
     .ci-name { font-size: 15px; font-weight: 600; color: #111b21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ci-sub { font-size: 12.5px; color: #667781; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .badge-joined { font-size: 11px; font-weight: 700; color: #059669; background: #d1fae5; padding: 3px 9px; border-radius: 99px; flex-shrink: 0; }
+    .presence-bulb { display: inline-block; width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; transition: all 0.25s ease; } .presence-bulb.online { background: #22c55e; border: 1.5px solid #16a34a; box-shadow: 0 0 8px rgba(34, 197, 94, 0.85), inset 0 1px 2px rgba(255,255,255,0.6); } .presence-bulb.offline { background: #ffffff; border: 1.5px solid #cbd5e1; box-shadow: inset 0 1px 2px rgba(0,0,0,0.1); }
     .wa-mini { background: var(--wa-green); color: #fff; border: none; padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
 
     /* RIGHT CHAT AREA */
@@ -629,7 +629,7 @@
           var mFound = members.find(function(x) { return x.phone10 === activeChatMeta.phone10; });
           if (mFound) {
             var liveNow = isMemberLiveOnline(mFound);
-            activeChatMeta.sub = liveNow ? ("🟢 Online now • " + mFound.phone) : (mFound.joined ? ("● Joined on Messenger • " + mFound.phone) : mFound.phone);
+            activeChatMeta.sub = liveNow ? ("🟢 Online now • " + mFound.phone) : (mFound.joined ? ("⚪ Offline • " + mFound.phone) : mFound.phone);
             document.getElementById("activeSub").innerText = activeChatMeta.sub;
           }
         }
@@ -678,7 +678,7 @@
           if (found) {
             activeChatMeta.joined = found.joined;
             var isOn = isMemberLiveOnline(found);
-            activeChatMeta.sub = isOn ? ("🟢 Online now • " + found.phone) : (found.joined ? "● Joined on Messenger • " + found.phone : found.phone);
+            activeChatMeta.sub = isOn ? ("🟢 Online now • " + found.phone) : (found.joined ? "⚪ Offline • " + found.phone : found.phone);
             document.getElementById("activeSub").innerText = activeChatMeta.sub;
             updateChatHeadActions();
           }
@@ -757,7 +757,7 @@
         var ini = (m.name || "U").slice(0, 2).toUpperCase();
         var sName = m.name.replace(/'/g, "");
         var rightAction = m.joined
-          ? '<span class="badge-joined">● Joined</span>'
+          ? (isMemberLiveOnline(m) ? '<span class="presence-bulb online" title="Online"></span>' : '<span class="presence-bulb offline" title="Offline"></span>')
           : '<button type="button" class="wa-mini" onclick="inviteMemberWA(event, \'' + sName + '\', \'' + m.phone + '\')">Invite</button>';
 
         html += '<div class="chat-item ' + (activeChatId === rid ? 'active' : '') + '" onclick="selectMemberChat(\'' + sName + '\', \'' + m.phone + '\', \'' + m.phone10 + '\', ' + m.joined + ')">' +
@@ -789,7 +789,7 @@
         phone: "+91" + p10,
         phone10: p10,
         joined: isJoined,
-        sub: (mObj && isMemberLiveOnline(mObj)) ? ("🟢 Online now • +91" + p10) : (isJoined ? ("● Joined on Messenger • +91" + p10) : ("+91" + p10)),
+        sub: (mObj && isMemberLiveOnline(mObj)) ? ("🟢 Online now • +91" + p10) : (isJoined ? ("⚪ Offline • +91" + p10) : ("+91" + p10)),
         type: "dm"
       };
       document.getElementById("activeAvatar").innerText = (name || "U").slice(0, 2).toUpperCase();
@@ -2094,140 +2094,5 @@
       })();
     </script>
     
-    <script id="gowali-bulb-presence">
-      (function() {
-        function normPhone10(val) {
-          return String(val || "").replace(/\D/g, "").slice(-10);
-        }
-
-        function getMePhone10() {
-          try {
-            if (window.me && window.me.phone10) return normPhone10(window.me.phone10);
-            var saved = JSON.parse(localStorage.getItem("gs_fb_me") || "null");
-            if (saved && (saved.phone10 || saved.phone)) return normPhone10(saved.phone10 || saved.phone);
-          } catch (e) {}
-          return "";
-        }
-
-        var presenceMap = new Map();
-
-        function isUserOnline(u) {
-          if (!u) return false;
-          if (u.online === false) return false;
-          var ts = 0;
-          if (u.lastSeen && typeof u.lastSeen.toMillis === "function") ts = u.lastSeen.toMillis();
-          else if (u.lastSeen && typeof u.lastSeen.seconds === "number") ts = u.lastSeen.seconds * 1000;
-          else if (typeof u.lastSeen === "number") ts = u.lastSeen;
-          if (!ts) return Boolean(u.online === true);
-          return (Date.now() - ts) < 45000;
-        }
-
-        function styleAsBulb(el, isOnline) {
-          el.textContent = "";
-          el.setAttribute("aria-label", isOnline ? "Online" : "Offline");
-          el.title = isOnline ? "Online" : "Offline";
-          el.style.display = "inline-block";
-          el.style.width = "13px";
-          el.style.height = "13px";
-          el.style.minWidth = "13px";
-          el.style.padding = "0";
-          el.style.borderRadius = "50%";
-          el.style.verticalAlign = "middle";
-          el.style.flexShrink = "0";
-          if (isOnline) {
-            el.style.backgroundColor = "#16a34a";
-            el.style.border = "1.5px solid #15803d";
-            el.style.boxShadow = "0 0 8px rgba(22, 163, 74, 0.85)";
-          } else {
-            el.style.backgroundColor = "#ffffff";
-            el.style.border = "1.5px solid #94a3b8";
-            el.style.boxShadow = "inset 0 1px 2px rgba(15, 23, 42, 0.12)";
-          }
-        }
-
-        function findPhoneForElement(el) {
-          var row = el.closest("[data-phone], [data-phone10], li, .member-item, .user-item, .chat-item, .contact-item") || el.parentElement;
-          for (var depth = 0; depth < 5 && row; depth++) {
-            var attrP = normPhone10(row.getAttribute("data-phone") || row.getAttribute("data-phone10") || "");
-            if (attrP.length === 10) return attrP;
-            var matches = (row.textContent || "").match(/\+?\d[\d\s\-()]{8,16}/g) || [];
-            for (var j = 0; j < matches.length; j++) {
-              var p = normPhone10(matches[j]);
-              if (p.length === 10) return p;
-            }
-            row = row.parentElement;
-          }
-          return "";
-        }
-
-        function syncBulbs() {
-          var candidates = document.querySelectorAll("span, div, button, a, small, i");
-          for (var i = 0; i < candidates.length; i++) {
-            var el = candidates[i];
-            var txt = (el.textContent || "").trim();
-            var isJoinedBadge = /^(•\s*)?joined$/i.test(txt);
-            var isAlreadyBulb = el.getAttribute("data-role") === "presence-bulb" || el.classList.contains("gowali-bulb");
-
-            if (!isJoinedBadge && !isAlreadyBulb) continue;
-            if (isJoinedBadge && el.children && el.children.length > 0) continue;
-
-            var phone = findPhoneForElement(el);
-            var online = (phone && presenceMap.has(phone)) ? presenceMap.get(phone) : false;
-            styleAsBulb(el, online);
-          }
-        }
-
-        function pingPresence(isOnline) {
-          try {
-            var p10 = getMePhone10();
-            if (p10.length !== 10 || !window.db) return;
-            window.db.collection("users").doc(p10).set({
-              online: Boolean(isOnline),
-              lastSeen: Date.now()
-            }, { merge: true }).catch(function(){});
-          } catch (e) {}
-        }
-
-        function startListeners() {
-          if (!window.db || window.__gowaliBulbStarted) return;
-          window.__gowaliBulbStarted = true;
-
-          window.db.collection("users").onSnapshot(function(snap) {
-            snap.forEach(function(doc) {
-              var d = doc.data() || {};
-              var p10 = normPhone10(d.phone10 || doc.id);
-              if (p10.length === 10) {
-                presenceMap.set(p10, isUserOnline(d));
-              }
-            });
-            syncBulbs();
-          }, function(){});
-
-          pingPresence(true);
-          setInterval(function() {
-            pingPresence(document.visibilityState !== "hidden" && navigator.onLine);
-            syncBulbs();
-          }, 15000);
-
-          document.addEventListener("visibilitychange", function() {
-            pingPresence(document.visibilityState !== "hidden");
-          });
-          window.addEventListener("beforeunload", function() {
-            pingPresence(false);
-          });
-        }
-
-        var obs = new MutationObserver(function() { syncBulbs(); });
-        obs.observe(document.documentElement, { childList: true, subtree: true });
-
-        var timer = setInterval(function() {
-          syncBulbs();
-          if (window.db) {
-            startListeners();
-            clearInterval(timer);
-          }
-        }, 400);
-      })();
-    </script>
-</body>
+    </body>
 </html>
