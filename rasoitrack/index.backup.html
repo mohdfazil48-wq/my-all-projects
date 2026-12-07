@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RasoiTrack Pro — Smart Kitchen Inventory</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --primary: #0f766e; --primary-d: #115e59; --border: #e2e8f0;
+      --ok: #16a34a; --warn: #d97706; --bad: #dc2626;
+    }
+    body.dark {
+      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    header {
+      background: var(--primary); color: #fff; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    header h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    .h-acts { display: flex; gap: 8px; }
+    .icon-btn {
+      background: rgba(255,255,255,.18); color: #fff; border: none; border-radius: 10px;
+      padding: 7px 10px; font-size: 13px; cursor: pointer; font-weight: 600; position: relative;
+    }
+    .badge {
+      position: absolute; top: -5px; right: -5px; background: #ef4444; color: #fff;
+      font-size: 10px; padding: 2px 5px; border-radius: 99px; font-weight: 700;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; cursor: pointer; transition: .15s;
+    }
+    .stat small { color: var(--muted); font-size: 12px; display: block; }
+    .stat strong { font-size: 22px; display: block; margin-top: 2px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, select {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+    }
+    input[type="text"], input[type="search"] { flex: 1; min-width: 160px; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn.sec { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn.ok { background: var(--ok); }
+    .btn.bad { background: var(--bad); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .c-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .tag { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 700; }
+    .t-ok { background: #dcfce7; color: #166534; }
+    .t-warn { background: #fef3c7; color: #92400e; }
+    .t-bad { background: #fee2e2; color: #991b1b; }
+    .qty-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+    .step { display: flex; align-items: center; gap: 8px; }
+    .step button {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 18px; cursor: pointer; font-weight: 700;
+    }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 8px 4px; z-index: 20;
+    }
+    .nav button {
+      background: none; border: none; color: var(--muted); font-size: 12px;
+      font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav button.active { color: var(--primary); }
+    .view { display: none; }
+    .view.active { display: block; }
+    .pill-wrap { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .pill {
+      padding: 7px 12px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 13px; cursor: pointer; font-weight: 600;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .drawer {
+      position: fixed; top: 0; right: -360px; width: 320px; max-width: 90vw; height: 100vh;
+      background: var(--card); border-left: 1px solid var(--border); z-index: 40;
+      padding: 16px; transition: .25s; overflow-y: auto; box-shadow: -4px 0 20px rgba(0,0,0,.2);
+    }
+    .drawer.open { right: 0; }
+    .toast {
+      position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 13px; display: none; z-index: 50; max-width: 90vw;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none;
+      align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border-radius: 16px; padding: 18px; width: 100%; max-width: 420px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍲 RasoiTrack Pro</h1>
+    <div class="h-acts">
+      <button class="icon-btn" onclick="toggleDark()">🌙</button>
+      <button class="icon-btn" onclick="toggleNotif()">🔔 Alerts <span class="badge" id="nBadge">0</span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- INVENTORY VIEW -->
+    <section id="v-inv" class="view active">
+      <div class="stats">
+        <div class="stat" onclick="setFilter('all')"><small>Total Items</small><strong id="sTotal">0</strong></div>
+        <div class="stat" onclick="setFilter('ok')"><small>In Stock</small><strong id="sOk" style="color:var(--ok)">0</strong></div>
+        <div class="stat" onclick="setFilter('low')"><small>Low Stock</small><strong id="sLow" style="color:var(--warn)">0</strong></div>
+        <div class="stat" onclick="setFilter('out')"><small>Out of Stock</small><strong id="sOut" style="color:var(--bad)">0</strong></div>
+      </div>
+
+      <div class="row">
+        <input type="search" id="searchBox" placeholder="Samaan search karein (e.g. Rice, Chicken)..." oninput="renderInv()" />
+                <select id="catFilter" onchange="renderInv()">
+          <option value="all">All Sections</option>
+          <option>Dal & Pulses</option>
+          <option>Vegetables & Fruits</option>
+          <option>Dairy</option>
+          <option>Oil</option>
+          <option>Grains & Atta</option>
+          <option>Non-Veg & Eggs</option>
+          <option>Spices & Masala</option>
+          <option>Snacks & Household</option>
+        </select>
+        <button class="btn" onclick="openAddModal()">+ Add Item</button>
+      </div>
+
+                                          <!-- RT_VOICE_START -->
+      <div id="voiceBanner" style="position:relative;z-index:20;display:flex;flex-direction:column;gap:10px;background:linear-gradient(135deg,#ffffff 0%,#f0fdfa 100%);border:2px solid #0f766e;padding:14px;border-radius:14px;margin:12px 0 18px;box-shadow:0 4px 14px rgba(15,118,110,0.12);">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:15px;font-weight:800;color:#0f172a;">✨ Rasoi AI Copilot</span>
+            <span id="rtReadyBadge" style="background:#dcfce7;color:#166534;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;">🟢 v55 Live</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="rtMicBtn" onclick="window.rtToggleMic()" style="background:#0f766e;color:#fff;border:none;padding:9px 14px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;">🎤 Voice Command</button>
+            <button type="button" onclick="window.rtSpeakLowStock()" style="background:#ea580c;color:#fff;border:none;padding:9px 13px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;">▶ Kam Samaan</button>
+            <button type="button" onclick="window.rtRunCmd('stock report', true, 0)" style="background:#0284c7;color:#fff;border:none;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;">📊 Report</button>
+            <button type="button" onclick="window.rtShareWA()" style="background:#16a34a;color:#fff;border:none;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;">📲 WhatsApp</button>
+            <button type="button" id="rtUndoBtn" onclick="window.rtUndo()" style="display:none;background:#7c3aed;color:#fff;border:none;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;">↩ Undo</button>
+            <button type="button" onclick="window.rtStop()" style="background:#64748b;color:#fff;border:none;padding:9px 11px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;">⏹</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="rtCmdInput" type="search" enterkeyhint="send" placeholder="Bolein ya likhein: 'Sooji 500g add karo', 'Atta 1kg kam karo', 'Mix daal kitni hai?'" onkeydown="if(event.key==='Enter'){event.preventDefault();window.rtRunTyped();}" style="flex:1;padding:10px 12px;border:1.5px solid #99f6e4;background:#fff;border-radius:9px;font-size:16px;color:#0f172a;outline:none;" />
+          <button type="button" onclick="window.rtRunTyped()" style="background:#0f766e;color:#fff;border:none;padding:10px 15px;border-radius:9px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;touch-action:manipulation;">⚡ Run</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" onclick="window.rtRunCmd('Sooji 500 gram add karo', false, 0)" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;">➕ Sooji 500g add</button>
+          <button type="button" onclick="window.rtRunCmd('Atta 1 kilo kam karo', false, 0)" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;">➖ Atta 1kg kam</button>
+          <button type="button" onclick="window.rtRunCmd('Hari mirch khatam kar do', false, 0)" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;">❌ Mirch khatam</button>
+          <button type="button" onclick="window.rtToggleGuide()" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">💡 Voice Guide</button>
+          <label style="margin-left:auto;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#475569;cursor:pointer;">
+            <input type="checkbox" id="rtLangHi" style="accent-color:#0f766e;" /> Hindi Mic
+          </label>
+        </div>
+        <div id="rtHelpBox" style="display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:10px 12px;font-size:12.5px;color:#78350f;line-height:1.55;">
+          <b>🎙 Bol Kar Yeh Sab Karein:</b><br>
+          • <b>Add / Naya Item:</b> <i>"Sooji 500 gram add karo"</i>, <i>"Poha 2 packet add karo"</i><br>
+          • <b>Kam / Minus:</b> <i>"Atta aadha kilo kam karo"</i>, <i>"Maggi 1 packet nikal do"</i><br>
+          • <b>Set / Khatam / Delete:</b> <i>"Mix daal 3 kilo kar do"</i>, <i>"Hari mirch khatam kar do"</i>, <i>"Pasta delete karo"</i><br>
+          • <b>Poochhein:</b> <i>"Dhaniya powder kitna hai?"</i>, <i>"Kam samaan batao"</i>
+        </div>
+        <div id="rtVoiceReply" style="display:none;background:#ffffff;border:1.5px solid #5eead4;color:#0f172a;padding:11px 13px;border-radius:10px;font-size:14px;font-weight:600;line-height:1.5;"></div>
+      </div>
+      <!-- RT_VOICE_END -->
+      <div id="invGrid" class="grid"></div>
+    </section>
+
+    <!-- KYA BANAYEIN (RECIPE CHECKER) -->
+    <section id="v-cook" class="view">
+      <div class="card" style="margin-bottom:12px;">
+        <h3 style="margin:0 0 8px;">🍛 Kya Banayein? (Instant Availability Check)</h3>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="dishInput" placeholder="Dish ka naam likhein (e.g. Chicken Biryani)" value="Chicken Biryani" />
+          <select id="servingsSel">
+            <option value="2">2 People</option>
+            <option value="4" selected>4 People</option>
+            <option value="6">6 People</option>
+            <option value="8">8 People</option>
+          </select>
+          <button class="btn" onclick="checkDish()">Check Availability</button>
+        </div>
+        <div class="pill-wrap" id="dishPills"></div>
+      </div>
+      <div id="dishResult"></div>
+    </section>
+
+    <!-- SHOPPING LIST -->
+    <section id="v-shop" class="view">
+      <div class="card" style="margin-bottom:12px;">
+        <div class="c-top">
+          <div>
+            <h3 style="margin:0;">🛒 Smart Shopping List</h3>
+            <small style="color:var(--muted)">Low/Out stock aur missing recipe items auto-sync hote hain</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn ok" onclick="shareWhatsApp()">📱 WhatsApp</button>
+            <button class="btn" onclick="restockAll()">⚡ Restock All</button>
+          </div>
+        </div>
+      </div>
+      <div id="shopList" class="grid"></div>
+    </section>
+  </main>
+
+  <!-- NOTIFICATION DRAWER -->
+  <div id="notifDrawer" class="drawer">
+    <div class="c-top" style="margin-bottom:12px;">
+      <h3 style="margin:0;">🔔 Notifications</h3>
+      <button class="btn sec" style="padding:5px 10px;" onclick="toggleNotif()">✕</button>
+    </div>
+    <button class="btn sec" style="width:100%;margin-bottom:10px;" onclick="clearNotifs()">Clear All</button>
+    <div id="notifList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <!-- ADD ITEM MODAL -->
+  <div id="addModal" class="modal-bg">
+    <div class="modal">
+      <h3 style="margin:0;">+ Naya Samaan Add Karein</h3>
+      <input type="text" id="mName" placeholder="Item Name (e.g. Paneer)" />
+            <select id="mCat">
+        <option>Dal & Pulses</option>
+        <option>Vegetables & Fruits</option>
+        <option>Dairy</option>
+        <option>Oil</option>
+        <option>Grains & Atta</option>
+        <option>Non-Veg & Eggs</option>
+        <option>Spices & Masala</option>
+        <option>Snacks & Household</option>
+      </select>
+      <div class="row" style="margin:0;">
+        <input type="number" id="mQty" placeholder="Qty" step="0.1" style="flex:1;" />
+        <select id="mUnit"><option>kg</option><option>g</option><option>L</option><option>ml</option><option>pkt</option><option>pcs</option></select>
+      </div>
+      <input type="number" id="mMin" placeholder="Min Alert Level (e.g. 0.5)" step="0.1" />
+      <div class="row" style="margin:0;justify-content:flex-end;">
+        <button class="btn sec" onclick="closeAddModal()">Cancel</button>
+        <button class="btn" onclick="saveNewItem()">Save Item</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <nav class="nav">
+    <button id="nb-inv" class="active" onclick="switchTab('inv')"><span>📦</span>Inventory</button>
+    <button id="nb-cook" onclick="switchTab('cook')"><span>🍛</span>Kya Banayein?</button>
+    <button id="nb-shop" onclick="switchTab('shop')"><span>🛒</span>Shopping</button>
+  </nav>
+
+  <script>
+                    const DEFAULT_ITEMS = [
+      { id: 1, name: "Atta (Wheat Flour)", cat: "Grains & Atta", qty: 4, unit: "kg", min: 1 },
+      { id: 2, name: "Basmati Rice (Biryani)", cat: "Grains & Atta", qty: 200, unit: "g", min: 500 },
+      { id: 3, name: "Rice (Normal)", cat: "Grains & Atta", qty: 1, unit: "kg", min: 0.5 },
+      { id: 4, name: "Rice (Dosa)", cat: "Grains & Atta", qty: 0.5, unit: "kg", min: 0.25 },
+      { id: 12, name: "Besan", cat: "Grains & Atta", qty: 0.5, unit: "kg", min: 0.25 },
+      { id: 43, name: "Cheeni (Sugar)", cat: "Grains & Atta", qty: 1, unit: "kg", min: 0.5 },
+      { id: 13, name: "Pasta / Macaroni", cat: "Grains & Atta", qty: 1, unit: "pkt", min: 1 },
+      { id: 14, name: "Maggi", cat: "Grains & Atta", qty: 1, unit: "pkt", min: 1 },
+
+      { id: 5, name: "Chana Dal", cat: "Dal & Pulses", qty: 0.5, unit: "kg", min: 0.25 },
+      { id: 6, name: "Urad Dhuli Dal", cat: "Dal & Pulses", qty: 0.5, unit: "kg", min: 0.25 },
+      { id: 7, name: "Arhar (Toor) Dal", cat: "Dal & Pulses", qty: 1, unit: "kg", min: 0.5 },
+      { id: 8, name: "Urad Chilka Dal", cat: "Dal & Pulses", qty: 0.5, unit: "kg", min: 0.25 },
+      { id: 9, name: "Urad Whole", cat: "Dal & Pulses", qty: 100, unit: "g", min: 250 },
+      { id: 10, name: "Chole", cat: "Dal & Pulses", qty: 0.5, unit: "kg", min: 0.25 },
+      { id: 11, name: "Rajma", cat: "Dal & Pulses", qty: 1, unit: "kg", min: 0.25 },
+      { id: 57, name: "Mix Daal", cat: "Dal & Pulses", qty: 2, unit: "kg", min: 0.5 },
+
+      { id: 15, name: "Aloo (Potato)", cat: "Vegetables & Fruits", qty: 1.5, unit: "kg", min: 0.5 },
+      { id: 16, name: "Onion (Pyaz)", cat: "Vegetables & Fruits", qty: 1, unit: "kg", min: 0.5 },
+      { id: 17, name: "Tomato (Tamatar)", cat: "Vegetables & Fruits", qty: 600, unit: "g", min: 250 },
+      { id: 18, name: "Palak (Spinach)", cat: "Vegetables & Fruits", qty: 500, unit: "g", min: 250 },
+      { id: 19, name: "Hari Mirch", cat: "Vegetables & Fruits", qty: 100, unit: "g", min: 150 },
+      { id: 20, name: "Shimla Mirch", cat: "Vegetables & Fruits", qty: 300, unit: "g", min: 500 },
+      { id: 47, name: "Shakar Kandi (Sweet Potato)", cat: "Vegetables & Fruits", qty: 1.2, unit: "kg", min: 0.5 },
+      { id: 21, name: "Orange", cat: "Vegetables & Fruits", qty: 600, unit: "g", min: 250 },
+
+      { id: 31, name: "Toned Milk", cat: "Dairy", qty: 1, unit: "kg", min: 0.5 },
+      { id: 32, name: "Cow Milk", cat: "Dairy", qty: 1, unit: "kg", min: 0.5 },
+      { id: 30, name: "Cheese Slice", cat: "Dairy", qty: 200, unit: "g", min: 250 },
+      { id: 49, name: "Curd (Dahi)", cat: "Dairy", qty: 800, unit: "g", min: 200 },
+      { id: 50, name: "Namak (Salt)", cat: "Spices & Masala", qty: 1, unit: "kg", min: 0.3 },
+      { id: 51, name: "Haldi Powder", cat: "Spices & Masala", qty: 200, unit: "g", min: 50 },
+      { id: 52, name: "Chai Patti", cat: "Spices & Masala", qty: 250, unit: "g", min: 100 },
+      { id: 53, name: "Surf (Detergent)", cat: "Snacks & Household", qty: 1, unit: "kg", min: 0.3 },
+      { id: 54, name: "Everest Chaat Masala", cat: "Spices & Masala", qty: 100, unit: "g", min: 30 },
+      { id: 55, name: "Chicken Tandoori Masala", cat: "Spices & Masala", qty: 100, unit: "g", min: 30 },
+      { id: 56, name: "Daliya", cat: "Grains & Atta", qty: 500, unit: "g", min: 200 },
+      { id: 58, name: "Sooji (Rava)", cat: "Grains & Atta", qty: 0, unit: "g", min: 250 },
+
+      { id: 45, name: "Mustard Oil", cat: "Oil", qty: 500, unit: "g", min: 1000 },
+      { id: 46, name: "Refined Oil", cat: "Oil", qty: 500, unit: "g", min: 1000 },
+
+      { id: 39, name: "Chicken", cat: "Non-Veg & Eggs", qty: 1.7, unit: "kg", min: 0.5 },
+      { id: 38, name: "Eggs", cat: "Non-Veg & Eggs", qty: 33, unit: "pcs", min: 6 },
+
+      { id: 22, name: "Garam Masala", cat: "Spices & Masala", qty: 100, unit: "g", min: 30 },
+      { id: 23, name: "Long (Cloves)", cat: "Spices & Masala", qty: 25, unit: "g", min: 10 },
+      { id: 24, name: "Choti Ilaychi", cat: "Spices & Masala", qty: 25, unit: "g", min: 10 },
+      { id: 25, name: "Badi Ilaychi", cat: "Spices & Masala", qty: 25, unit: "g", min: 10 },
+      { id: 26, name: "Jayphal (Nutmeg)", cat: "Spices & Masala", qty: 25, unit: "g", min: 10 },
+      { id: 27, name: "Red Chilli", cat: "Spices & Masala", qty: 500, unit: "g", min: 100 },
+      { id: 40, name: "Zeera (Cumin)", cat: "Spices & Masala", qty: 200, unit: "g", min: 50 },
+      { id: 41, name: "Sauf (Fennel)", cat: "Spices & Masala", qty: 100, unit: "g", min: 30 },
+      { id: 42, name: "Moota Dhaniya", cat: "Spices & Masala", qty: 100, unit: "g", min: 30 },
+      { id: 59, name: "Dhaniya Powder (Coriander Powder)", cat: "Spices & Masala", qty: 50, unit: "g", min: 100 },
+      { id: 44, name: "Daar Chini (Cinnamon)", cat: "Spices & Masala", qty: 100, unit: "g", min: 25 },
+      { id: 28, name: "Achar", cat: "Spices & Masala", qty: 1, unit: "kg", min: 0.25 },
+      { id: 29, name: "Tomato Sauce", cat: "Spices & Masala", qty: 200, unit: "g", min: 250 },
+
+      { id: 33, name: "Biscuits", cat: "Snacks & Household", qty: 1, unit: "pkt", min: 1 },
+      { id: 34, name: "Dish Soap", cat: "Snacks & Household", qty: 4, unit: "pcs", min: 1 },
+      { id: 35, name: "Sabun (Bath Soap)", cat: "Snacks & Household", qty: 5, unit: "pcs", min: 2 },
+      { id: 36, name: "Hand Wash", cat: "Snacks & Household", qty: 1, unit: "pkt", min: 1 },
+      { id: 37, name: "Shampoo", cat: "Snacks & Household", qty: 1, unit: "pcs", min: 1 }
+    ];
+
+    const RECIPES = {
+      "Chicken Biryani": [
+        { name: "Basmati Rice", qty: 0.5, unit: "kg" },
+        { name: "Chicken", qty: 0.75, unit: "kg" },
+        { name: "Onion (Pyaz)", qty: 0.4, unit: "kg" },
+        { name: "Curd (Dahi)", qty: 200, unit: "g" },
+        { name: "Biryani Masala", qty: 40, unit: "g" },
+        { name: "Ginger Garlic Paste", qty: 50, unit: "g" },
+        { name: "Desi Ghee", qty: 80, unit: "ml" },
+        { name: "Mint (Pudina)", qty: 1, unit: "pkt" }
+      ],
+      "Mutton Biryani": [
+        { name: "Basmati Rice", qty: 0.5, unit: "kg" },
+        { name: "Mutton", qty: 0.75, unit: "kg" },
+        { name: "Onion (Pyaz)", qty: 0.4, unit: "kg" },
+        { name: "Curd (Dahi)", qty: 200, unit: "g" },
+        { name: "Biryani Masala", qty: 40, unit: "g" },
+        { name: "Mint (Pudina)", qty: 1, unit: "pkt" }
+      ],
+      "Paneer Butter Masala": [
+        { name: "Paneer", qty: 250, unit: "g" },
+        { name: "Tomato", qty: 0.4, unit: "kg" },
+        { name: "Onion (Pyaz)", qty: 0.25, unit: "kg" },
+        { name: "Desi Ghee", qty: 50, unit: "ml" },
+        { name: "Garam Masala", qty: 15, unit: "g" }
+      ],
+      "Dal Tadka": [
+        { name: "Toor Dal", qty: 0.25, unit: "kg" },
+        { name: "Onion (Pyaz)", qty: 0.15, unit: "kg" },
+        { name: "Tomato", qty: 0.15, unit: "kg" },
+        { name: "Desi Ghee", qty: 30, unit: "ml" },
+        { name: "Haldi (Turmeric)", qty: 10, unit: "g" }
+      ]
+    };
+
+    let items = JSON.parse(localStorage.getItem("rt_items_v27") || "null") || DEFAULT_ITEMS;
+    let notifs = JSON.parse(localStorage.getItem("rt_notifs") || "[]");
+    let extraShop = JSON.parse(localStorage.getItem("rt_extra") || "[]");
+    let statusFilter = "all";
+
+    function save() {
+      localStorage.setItem("rt_items_v27", JSON.stringify(items));
+      localStorage.setItem("rt_notifs", JSON.stringify(notifs));
+      localStorage.setItem("rt_extra", JSON.stringify(extraShop));
+    }
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.style.display = "block";
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.style.display = "none", 2600);
+    }
+
+    function addNotif(title, body) {
+      notifs.unshift({ title, body, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      if (notifs.length > 30) notifs.pop();
+      save(); renderNotifs();
+      toast(title + ": " + body);
+    }
+
+    function getStatus(it) {
+      if (it.qty <= 0) return "out";
+      if (it.qty < it.min) return "low";
+      return "ok";
+    }
+
+    function toBase(qty, unit) {
+      if (unit === "kg") return { v: qty * 1000, t: "g" };
+      if (unit === "g") return { v: qty, t: "g" };
+      if (unit === "L") return { v: qty * 1000, t: "ml" };
+      if (unit === "ml") return { v: qty, t: "ml" };
+      return { v: qty, t: unit };
+    }
+
+    function setFilter(f) { statusFilter = f; renderInv(); }
+
+    function renderInv() {
+      const q = document.getElementById("searchBox").value.toLowerCase();
+      const cat = document.getElementById("catFilter").value;
+      let ok = 0, low = 0, out = 0;
+      items.forEach(i => { const s = getStatus(i); if (s === "ok") ok++; else if (s === "low") low++; else out++; });
+      document.getElementById("sTotal").textContent = items.length;
+      document.getElementById("sOk").textContent = ok;
+      document.getElementById("sLow").textContent = low;
+      document.getElementById("sOut").textContent = out;
+
+      const list = items.filter(i => {
+        if (statusFilter !== "all" && getStatus(i) !== statusFilter) return false;
+        if (cat !== "all" && i.cat !== cat) return false;
+        if (q && !i.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+            const grid = document.getElementById("invGrid");
+      grid.style.display = "block";
+      if (!list.length) { grid.innerHTML = "<p>Koi item nahi mila.</p>"; return; }
+      const groups = {};
+      list.forEach(i => { (groups[i.cat] = groups[i.cat] || []).push(i); });
+      grid.innerHTML = Object.keys(groups).map(sec => `
+        <h3 style="margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--border);color:var(--primary);font-size:15px;">
+          ${sec} <span style="font-size:12px;color:var(--muted);font-weight:500;">(${groups[sec].length})</span>
+        </h3>
+        <div class="grid">
+          ${groups[sec].map(i => {
+            const s = getStatus(i);
+            const cls = s === "ok" ? "t-ok" : (s === "low" ? "t-warn" : "t-bad");
+            const lbl = s === "ok" ? "In Stock" : (s === "low" ? "Low Stock" : "Out of Stock");
+            return `<div class="card">
+              <div class="c-top">
+                <div><strong>${i.name}</strong><div style="font-size:12px;color:var(--muted)">${i.cat}</div></div>
+                <span class="tag ${cls}">${lbl}</span>
+              </div>
+              <div class="qty-bar">
+                <div style="font-size:15px;font-weight:700;">${Number(i.qty.toFixed(2))} ${i.unit}</div>
+                <div class="step">
+                  <button onclick="chgQty(${i.id}, -1)">−</button>
+                  <button onclick="chgQty(${i.id}, 1)">+</button>
+                </div>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      `).join("");
+    }
+
+    function chgQty(id, dir) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      const step = (it.unit === "kg" || it.unit === "L") ? 0.25 : (it.unit === "g" || it.unit === "ml") ? 50 : 1;
+      const prev = getStatus(it);
+      it.qty = Math.max(0, +(it.qty + dir * step).toFixed(2));
+      const now = getStatus(it);
+      if (now !== prev && (now === "low" || now === "out")) {
+        const msg = `${it.name} ab ${it.qty} ${it.unit} bacha hai.`; addNotif(now === "out" ? "Out of Stock" : "Low Stock", msg); speakText(msg);
+      }
+      save(); renderInv(); renderShop();
+    }
+
+    function renderDishPills() {
+      document.getElementById("dishPills").innerHTML = Object.keys(RECIPES).map(d =>
+        `<button class="pill" onclick="selectDish('${d}')">${d}</button>`
+      ).join("");
+    }
+
+    function selectDish(name) {
+      document.getElementById("dishInput").value = name;
+      checkDish();
+    }
+
+    function checkDish() {
+      const name = document.getElementById("dishInput").value.trim();
+      const mult = Number(document.getElementById("servingsSel").value) / 4;
+      const key = Object.keys(RECIPES).find(k => k.toLowerCase().includes(name.toLowerCase()));
+      const out = document.getElementById("dishResult");
+      if (!key) { out.innerHTML = `<div class="card">Dish nahi mili. Upar diye gaye pills mein se select karein.</div>`; return; }
+
+      const missing = [], low = [], ok = [];
+      RECIPES[key].forEach(req => {
+        const need = +(req.qty * mult).toFixed(2);
+        const inv = items.find(i => i.name.toLowerCase() === req.name.toLowerCase());
+        if (!inv || inv.qty <= 0) {
+          missing.push({ name: req.name, need, unit: req.unit, have: 0 });
+        } else {
+          const bNeed = toBase(need, req.unit), bHave = toBase(inv.qty, inv.unit);
+          if (bNeed.t === bHave.t && bHave.v < bNeed.v) {
+            low.push({ name: req.name, need, unit: req.unit, have: inv.qty, hUnit: inv.unit });
+          } else {
+            ok.push({ name: req.name, need, unit: req.unit, have: inv.qty, hUnit: inv.unit });
+          }
+        }
+      });
+
+      const pct = Math.round((ok.length / RECIPES[key].length) * 100);
+      addNotif(`${key} (${pct}% Ready)`, missing.length || low.length ? `${missing.length} nahi hai, ${low.length} kam hai.` : "Saara samaan available hai!");
+
+      out.innerHTML = `<div class="card">
+        <div class="c-top">
+          <div><h3 style="margin:0;">${key} — ${pct}% Ready</h3><small style="color:var(--muted)">${document.getElementById("servingsSel").value} logon ke liye</small></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${(missing.length || low.length) ? `<button class="btn bad" onclick="pushMissing('${key}')">+ Add Missing to Shopping</button>` : `<button class="btn ok" onclick="cookNow('${key}')">🔥 Cook Now (Deduct Stock)</button>`}
+          </div>
+        </div>
+        ${missing.length ? `<h4 style="margin:8px 0 4px;color:var(--bad);">❌ Nahi Hai (${missing.length})</h4>` + missing.map(m => `<div>• ${m.name} — chahiye ${m.need} ${m.unit}</div>`).join("") : ""}
+        ${low.length ? `<h4 style="margin:8px 0 4px;color:var(--warn);">⚠️ Kam Hai (${low.length})</h4>` + low.map(m => `<div>• ${m.name} — chahiye ${m.need} ${m.unit} (hai ${m.have} ${m.hUnit})</div>`).join("") : ""}
+        ${ok.length ? `<h4 style="margin:8px 0 4px;color:var(--ok);">✅ Available (${ok.length})</h4>` + ok.map(m => `<div>• ${m.name} — ${m.need} ${m.unit} (hai ${m.have} ${m.hUnit})</div>`).join("") : ""}
+      </div>`;
+    }
+
+    function pushMissing(key) {
+      const mult = Number(document.getElementById("servingsSel").value) / 4;
+      RECIPES[key].forEach(req => {
+        const inv = items.find(i => i.name.toLowerCase() === req.name.toLowerCase());
+        if (!inv || inv.qty <= 0) {
+          if (!extraShop.includes(req.name)) extraShop.push(req.name);
+        }
+      });
+      save(); renderShop(); toast("Missing samaan Shopping List mein add ho gaya!");
+    }
+
+    function cookNow(key) {
+      const mult = Number(document.getElementById("servingsSel").value) / 4;
+      RECIPES[key].forEach(req => {
+        const inv = items.find(i => i.name.toLowerCase() === req.name.toLowerCase());
+        if (!inv) return;
+        const bNeed = toBase(req.qty * mult, req.unit), bHave = toBase(inv.qty, inv.unit);
+        if (bNeed.t === bHave.t) {
+          const leftBase = Math.max(0, bHave.v - bNeed.v);
+          inv.qty = (inv.unit === "kg" || inv.unit === "L") ? +(leftBase / 1000).toFixed(2) : Math.round(leftBase);
+        }
+      });
+      save(); renderInv(); renderShop(); checkDish();
+      toast(`${key} cooked! Stock auto-deduct ho gaya.`);
+    }
+
+    function renderShop() {
+      const lowOut = items.filter(i => getStatus(i) !== "ok");
+      let html = lowOut.map(i => `<div class="card">
+        <div class="c-top">
+          <strong>${i.name}</strong>
+          <span class="tag ${getStatus(i)==='out'?'t-bad':'t-warn'}">${i.qty} ${i.unit}</span>
+        </div>
+        <button class="btn sec" onclick="restockOne(${i.id})">✓ Restock (+${i.min * 2} ${i.unit})</button>
+      </div>`).join("");
+
+      extraShop.forEach((n, idx) => {
+        if (!lowOut.some(x => x.name === n)) {
+          html += `<div class="card"><div class="c-top"><strong>${n}</strong><span class="tag t-bad">Recipe Item</span></div>
+          <button class="btn sec" onclick="extraShop.splice(${idx},1);save();renderShop();">Remove</button></div>`;
+        }
+      });
+      document.getElementById("shopList").innerHTML = html || "<div class='card'>🎉 Shopping list khaali hai — sab samaan stock mein hai!</div>";
+    }
+
+    function restockOne(id) {
+      const it = items.find(x => x.id === id);
+      if (it) { it.qty = +(it.qty + Math.max(1, it.min * 2)).toFixed(2); save(); renderInv(); renderShop(); toast(it.name + " restocked!"); }
+    }
+
+    function restockAll() {
+      items.forEach(i => { if (getStatus(i) !== "ok") i.qty = +(i.qty + Math.max(1, i.min * 2)).toFixed(2); });
+      extraShop = []; save(); renderInv(); renderShop(); toast("Saara samaan restock ho gaya!");
+    }
+
+    function shareWhatsApp() {
+      const lines = items.filter(i => getStatus(i) !== "ok").map(i => `• ${i.name} (baki: ${i.qty} ${i.unit})`);
+      extraShop.forEach(n => lines.push(`• ${n}`));
+      const txt = "🛒 *RasoiTrack Shopping List*\n" + (lines.join("\n") || "Sab available hai!");
+      window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+    }
+
+    function renderNotifs() {
+      document.getElementById("nBadge").textContent = notifs.length;
+      document.getElementById("notifList").innerHTML = notifs.map(n =>
+        `<div class="card" style="padding:10px;"><div class="c-top"><strong>${n.title}</strong><small>${n.time}</small></div><div style="font-size:13px;color:var(--muted)">${n.body}</div></div>`
+      ).join("") || "<p style='color:var(--muted)'>Koi notification nahi hai.</p>";
+    }
+
+    function toggleNotif() { document.getElementById("notifDrawer").classList.toggle("open"); }
+    function clearNotifs() { notifs = []; save(); renderNotifs(); }
+                    let cachedVoices = [];
+    function loadVoices() {
+      if ("speechSynthesis" in window) cachedVoices = window.speechSynthesis.getVoices();
+    }
+    loadVoices();
+    if ("speechSynthesis" in window && speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function stopVoice() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function cleanName(name) {
+      return name.replace(/\s*\(.*?\)/g, "").trim();
+    }
+
+    function cleanUnit(unit) {
+      const map = { g: "gram", kg: "kilo", pkt: "packet", pcs: "piece" };
+      return map[unit] || unit;
+    }
+
+    function getBestVoice() {
+      const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+      const hi = voices.find(v => v.lang === "hi-IN" && /Google|Swara|Madhur|Hemant|Kalpana/i.test(v.name)) || voices.find(v => v.lang === "hi-IN");
+      if (hi) return { voice: hi, isHindi: true };
+      const enIn = voices.find(v => v.lang === "en-IN");
+      if (enIn) return { voice: enIn, isHindi: false };
+      return { voice: voices[0] || null, isHindi: false };
+    }
+
+        function normalizeHindiText(str) {
+      return (str || "")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function answerStockQuestion(spokenText) {
+      const norm = normalizeHindiText(spokenText);
+      if (!norm) return;
+
+      if (/\b(kam|low|khatam|out|bazaar|shopping|lena)\b/.test(norm) && !/\b(hai|hain|batao)\b/.test(norm)) {
+        return speakLowStock();
+      }
+      if (/kya kya kam hai|kaunsa samaan kam|kya samaan kam/.test(norm)) {
+        return speakLowStock();
+      }
+
+      const words = norm.split(" ").filter(w => w.length >= 2 && !["hai", "hain", "kya", "kitna", "kitni", "batao", "bataiye", "samaan", "stock", "mein", "ka", "ki", "ke", "aur", "ya", "nahi"].includes(w));
+
+      const matches = items.filter(it => {
+        const clean = normalizeHindiText(cleanName(it.name));
+        const full = normalizeHindiText(it.name);
+        return clean.includes(norm) || full.includes(norm) || words.some(w => clean.split(" ").includes(w) || clean.includes(w));
+      });
+
+      const { isHindi } = getBestVoice();
+
+      if (!matches.length) {
+        const msg = isHindi
+          ? `मुझे ${spokenText} आइटम लिस्ट में नहीं मिला।`
+          : `I could not find ${spokenText} in your inventory.`;
+        toast(msg);
+        return speakText(msg);
+      }
+
+      const replyParts = matches.slice(0, 3).map(it => {
+        const name = cleanName(it.name);
+        const unit = cleanUnit(it.unit);
+        const st = getStatus(it);
+        if (it.qty <= 0 || st === "out") {
+          return isHindi ? `${name} खत्म हो गया है, बिल्कुल नहीं है।` : `${name} is out of stock.`;
+        }
+        if (st === "low") {
+          return isHindi ? `${name} कम बचा है, सिर्फ ${it.qty} ${unit} है।` : `${name} is low, only ${it.qty} ${unit} left.`;
+        }
+        return isHindi ? `${name} उपलब्ध है, ${it.qty} ${unit} रखा है।` : `${name} is available, ${it.qty} ${unit} in stock.`;
+      });
+
+      const finalReply = replyParts.join(" ");
+      toast("🗣️ " + finalReply);
+      speakText(finalReply);
+    }
+
+        function unlockIosAudio() {
+      if (!("speechSynthesis" in window)) return;
+      const silent = new SpeechSynthesisUtterance("");
+      silent.volume = 0;
+      window.speechSynthesis.speak(silent);
+    }
+
+    function openIosVoiceBox(msg) {
+      const box = document.getElementById("iosVoiceBox");
+      const inp = document.getElementById("iosVoiceInput");
+      if (box) box.style.display = "flex";
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      if (msg && typeof toast === "function") toast(msg);
+    }
+
+    function submitIosVoice() {
+      unlockIosAudio();
+      const inp = document.getElementById("iosVoiceInput");
+      if (!inp || !inp.value.trim()) return;
+      const q = inp.value.trim();
+      answerStockQuestion(q);
+    }
+
+    function startVoiceQuery() {
+      unlockIosAudio();
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isIosNonSafari = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      // iPhone Chrome/Edge mein Apple WebSpeech block karta hai -> seedha Keyboard Mic box kholein
+      if (!SR || isIosNonSafari) {
+        return openIosVoiceBox("iPhone Chrome mein Apple live mic block karta hai — niche keyboard ka 🎙️ mic daba kar bolein ya Safari mein kholein!");
+      }
+
+      stopVoice();
+      const rec = new SR();
+      // iOS Safari par en-IN Hinglish words ("Sooji hai kya", "Mix daal") zyada reliably pakadta hai bina Dictation error ke
+      rec.lang = isIOS ? "en-IN" : "hi-IN";
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      const btn = document.getElementById("askMicBtn");
+      if (btn) btn.textContent = "🎙️ Abhi bolein...";
+      if (typeof toast === "function") toast("🎙️ Sawaal bolein (jaise: Sooji hai kya?)");
+
+      let gotResult = false;
+
+      rec.onresult = (event) => {
+        gotResult = true;
+        const mainText = event.results[0][0].transcript;
+        if (typeof toast === "function") toast("Suna: " + mainText);
+        setTimeout(() => answerStockQuestion(mainText), 150);
+      };
+
+      rec.onerror = (event) => {
+        if (btn) btn.textContent = "🎤 Bol Kar Poocho";
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          openIosVoiceBox("iPhone Settings > General > Keyboard > 'Enable Dictation' ON karein, ya niche keyboard 🎙️ mic se bolein:");
+        } else {
+          openIosVoiceBox("Live mic nahi chala (" + event.error + ") — niche keyboard ka 🎙️ mic daba kar bolein:");
+        }
+      };
+
+      rec.onend = () => {
+        if (btn) btn.textContent = "🎤 Bol Kar Poocho";
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        if (btn) btn.textContent = "🎤 Bol Kar Poocho";
+        openIosVoiceBox("Niche keyboard ka 🎙️ mic daba kar bolein:");
+      }
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return toast("Browser mein voice support nahi hai.");
+      window.speechSynthesis.cancel();
+      const { voice } = getBestVoice();
+      const u = new SpeechSynthesisUtterance(text);
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      u.rate = 0.92;
+      u.pitch = 1;
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakLowStock() {
+      const out = items.filter(i => getStatus(i) === "out");
+      const low = items.filter(i => getStatus(i) === "low");
+      const { isHindi } = getBestVoice();
+
+      if (!out.length && !low.length) {
+        const msg = isHindi ? "सभी सामान पूरा स्टॉक में है, कुछ भी कम नहीं है।" : "All items are in stock. Nothing is low.";
+        toast("Sabhi samaan stock mein hai!");
+        return speakText(msg);
+      }
+
+      let parts = [];
+      if (isHindi) {
+        if (out.length) parts.push("खत्म हो गया सामान है: " + out.map(i => cleanName(i.name)).join(", "));
+        if (low.length) parts.push("कम बचा हुआ सामान है: " + low.map(i => `${cleanName(i.name)}, सिर्फ ${i.qty} ${cleanUnit(i.unit)} बचा है`).join(". "));
+      } else {
+        if (out.length) parts.push("Out of stock items: " + out.map(i => cleanName(i.name)).join(", "));
+        if (low.length) parts.push("Low stock items: " + low.map(i => `${cleanName(i.name)}, only ${i.qty} ${cleanUnit(i.unit)} left`).join(". "));
+      }
+
+      const fullMsg = parts.join(". ");
+      toast("🔊 Bol kar bata raha hoon...");
+      speakText(fullMsg);
+    }
+
+    function toggleDark() { document.body.classList.toggle("dark"); }
+    function openAddModal() { document.getElementById("addModal").classList.add("open"); }
+    function closeAddModal() { document.getElementById("addModal").classList.remove("open"); }
+
+    function saveNewItem() {
+      const name = document.getElementById("mName").value.trim();
+      const qty = parseFloat(document.getElementById("mQty").value) || 0;
+      const min = parseFloat(document.getElementById("mMin").value) || 0.5;
+      if (!name) return toast("Item ka naam likhein");
+      items.unshift({ id: Date.now(), name, cat: document.getElementById("mCat").value, qty, unit: document.getElementById("mUnit").value, min });
+      save(); closeAddModal(); renderInv(); renderShop(); toast(name + " add ho gaya!");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById("v-" + tab).classList.add("active");
+      document.getElementById("nb-" + tab).classList.add("active");
+      if (tab === "cook") checkDish();
+      if (tab === "shop") renderShop();
+    }
+
+    renderInv(); renderDishPills(); renderShop(); renderNotifs();
+  </script>
+            <script id="rtVoiceEngine">
+    (function() {
+      if ("serviceWorker" in navigator && !localStorage.getItem("rt_sw_clear_v55")) {
+        localStorage.setItem("rt_sw_clear_v55", "1");
+        navigator.serviceWorker.getRegistrations().then(function(rs) { rs.forEach(function(r) { r.unregister(); }); });
+        if ("caches" in window) caches.keys().then(function(ks) { ks.forEach(function(k) { caches.delete(k); }); });
+      }
+
+      var activeRec = null, isListening = false, liveText = "", silTimer = null, undoStack = [], lastHi = "", lastEn = "";
+      var ua = navigator.userAgent || "";
+      var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var isIosChrome = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = function() { window.speechSynthesis.getVoices(); };
+      }
+
+      function esc(s) { return String(s || "").replace(/[&<>"']/g, function(c) { return {"&":"&","<":"<",">":">",'"':""","'":"'"}[c]; }); }
+      function rnd(n) { return Math.round((Number(n) || 0) * 1000) / 1000; }
+      function cName(n) { return String(n || "").replace(/\s*\(.*?\)/g, "").trim(); }
+      function cUnit(u) { return {g:"gram",gm:"gram",kg:"kilo",pkt:"packet",pcs:"piece",l:"litre",ml:"ml"}[String(u||"").toLowerCase()] || u; }
+
+      function getList() {
+        try { if (typeof items !== "undefined" && Array.isArray(items)) return items; } catch(e) {}
+        var ks = Object.keys(localStorage);
+        for (var i = 0; i < ks.length; i++) {
+          if (ks[i].indexOf("rt_items") === 0) {
+            try { var p = JSON.parse(localStorage.getItem(ks[i])); if (Array.isArray(p)) return p; } catch(e2) {}
+          }
+        }
+        return [];
+      }
+
+      function statusOf(it) {
+        try { if (typeof getStatus === "function") return getStatus(it); } catch(e) {}
+        var q = Number(it.qty) || 0, m = Number(it.min) || 0;
+        return q <= 0 ? "out" : (q < m ? "low" : "ok");
+      }
+
+      function syncAll() {
+        var list = getList();
+        try {
+          var ks = Object.keys(localStorage), saved = false;
+          for (var i = 0; i < ks.length; i++) {
+            if (ks[i].indexOf("rt_items") === 0) { localStorage.setItem(ks[i], JSON.stringify(list)); saved = true; }
+          }
+          if (!saved) localStorage.setItem("rt_items_v27", JSON.stringify(list));
+        } catch(e) {}
+        var rendered = false;
+        ["save","saveData","saveItems","render","renderAll","renderInventory","renderInv","renderShop","updateStats"].forEach(function(fn) {
+          if (typeof window[fn] === "function") { try { window[fn](); if (fn.indexOf("render") === 0) rendered = true; } catch(e) {} }
+        });
+        if (!rendered) {
+          var sInp = document.querySelector("input[placeholder*='search' i], input[placeholder*='Samaan' i]");
+          if (sInp) sInp.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        var uBtn = document.getElementById("rtUndoBtn");
+        if (uBtn) uBtn.style.display = undoStack.length ? "inline-block" : "none";
+        var bdg = document.getElementById("rtReadyBadge");
+        if (bdg) bdg.innerHTML = "🟢 v55 Live (" + list.length + ")";
+      }
+
+      function speakOut(hi, en) {
+        lastHi = hi || en; lastEn = en || hi;
+        if (!("speechSynthesis" in window)) return;
+        try {
+          if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          var vs = window.speechSynthesis.getVoices() || [];
+          var vHi = vs.find(function(v) { return /^hi/i.test(v.lang) && /Lekha|Swara|Google/i.test(v.name); }) || vs.find(function(v) { return /^hi/i.test(v.lang); });
+          var vEn = vs.find(function(v) { return /^en[-_]IN/i.test(v.lang); }) || vs.find(function(v) { return /^en/i.test(v.lang); });
+          var chosen = vHi || vEn || vs[0] || null;
+          var u = new SpeechSynthesisUtterance(vHi ? lastHi : lastEn);
+          if (chosen) { u.voice = chosen; u.lang = chosen.lang; } else { u.lang = vHi ? "hi-IN" : "en-IN"; }
+          u.rate = 0.95;
+          window._rtUtt = u;
+          window.speechSynthesis.speak(u);
+        } catch(e) {}
+      }
+
+      window.rtReplay = function() { if (lastHi || lastEn) speakOut(lastHi, lastEn); };
+      window.rtToggleGuide = function() {
+        var b = document.getElementById("rtHelpBox");
+        if (b) b.style.display = b.style.display === "none" ? "block" : "none";
+      };
+
+      function showReply(html, withBtns) {
+        var box = document.getElementById("rtVoiceReply");
+        if (!box) return;
+        box.style.display = "block";
+        var extra = withBtns === false ? "" :
+          "<div style='display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;'>" +
+          "<button type='button' onclick='window.rtReplay()' style='background:#0f766e;color:#fff;border:none;padding:6px 12px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;'>🔊 Jawab Sunein</button>" +
+          (undoStack.length ? "<button type='button' onclick='window.rtUndo()' style='background:#7c3aed;color:#fff;border:none;padding:6px 12px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;'>↩ Undo</button>" : "") +
+          "</div>";
+        box.innerHTML = html + extra;
+      }
+
+      function saveSnap(lbl) {
+        undoStack.push({ lbl: lbl, data: JSON.parse(JSON.stringify(getList())) });
+        if (undoStack.length > 10) undoStack.shift();
+      }
+
+      window.rtUndo = function() {
+        if (!undoStack.length) { showReply("ℹ️ Undo ke liye koi pichla badlav nahi hai.", false); return; }
+        var last = undoStack.pop(), list = getList();
+        list.length = 0;
+        last.data.forEach(function(x) { list.push(x); });
+        syncAll();
+        showReply("↩️ <b>Undo Done:</b> " + esc(last.lbl), true);
+        speakOut("\u092A\u093F\u091B\u0932\u093E \u092C\u0926\u0932\u093E\u0935 \u0935\u093E\u092A\u0938 \u0915\u0930 \u0926\u093F\u092F\u093E \u0917\u092F\u093E\u0964", "Previous change undone.");
+      };
+
+      var DV = {0x0905:"a",0x0906:"a",0x0907:"i",0x0908:"i",0x0909:"u",0x090A:"u",0x090F:"e",0x0910:"ai",0x0913:"o",0x0914:"au"};
+      var DC = {0x0915:"k",0x0916:"kh",0x0917:"g",0x0918:"gh",0x091A:"ch",0x091B:"chh",0x091C:"j",0x091D:"jh",0x091F:"t",0x0920:"th",0x0921:"d",0x0922:"dh",0x0923:"n",0x0924:"t",0x0925:"th",0x0926:"d",0x0927:"dh",0x0928:"n",0x092A:"p",0x092B:"ph",0x092C:"b",0x092D:"bh",0x092E:"m",0x092F:"y",0x0930:"r",0x0932:"l",0x0935:"v",0x0936:"sh",0x0937:"sh",0x0938:"s",0x0939:"h"};
+      var DM = {0x093E:"a",0x093F:"i",0x0940:"i",0x0941:"u",0x0942:"u",0x0947:"e",0x0948:"ai",0x094B:"o",0x094C:"au",0x094D:""};
+
+      function toRoman(str) {
+        var o = "", s = String(str || "");
+        for (var i = 0; i < s.length; i++) {
+          var c = s.charCodeAt(i);
+          if (c >= 0x0966 && c <= 0x096F) { o += (c - 0x0966); continue; }
+          if (c === 0x0964) { o += " "; continue; }
+          if (c === 0x0901 || c === 0x0902) { o += "n"; continue; }
+          if (c === 0x093C) continue;
+          if (DV[c] !== undefined) { o += DV[c]; continue; }
+          if (DM[c] !== undefined) { o += DM[c]; continue; }
+          if (DC[c] !== undefined) {
+            o += DC[c];
+            var nx = s.charCodeAt(i + 1) === 0x093C ? s.charCodeAt(i + 2) : s.charCodeAt(i + 1);
+            if (DM[nx] === undefined && nx >= 0x0900 && nx <= 0x097F) o += "a";
+            continue;
+          }
+          o += s.charAt(i);
+        }
+        return o;
+      }
+
+      function normText(raw) {
+        var s = toRoman(raw).toLowerCase().replace(/[?!,;]+/g, " ").replace(/\s+/g, " ").trim();
+        s = s.replace(/\b(ek\s+paav|paav\s+bhar)\b/g, "250 g").replace(/\b(aadha|adha|half)\b/g, "0.5")
+             .replace(/\bdedh\b/g, "1.5").replace(/\bdhai\b/g, "2.5").replace(/\bpa?anch\s+sau\b/g, "500").replace(/\bdo\s+sau\b/g, "200");
+        var mapN = [["ek|one","1"],["do|two","2"],["teen|three","3"],["cha?ar|four","4"],["pa?anch|five","5"],["das|ten","10"],["pachas","50"],["sau","100"]];
+        mapN.forEach(function(p) { s = s.replace(new RegExp("\\b(?:" + p[0] + ")(?=\\s*(?:kg|kilo|g|gm|gram|pkt|packet|pcs|piece|l|litre|ml)\\b)", "g"), p[1]); });
+        return s;
+      }
+
+      var SYNS = [
+        [/\b(suji|sooji|rava|rawa)\b/g, "sooji rava"], [/\b(dalia|daliya)\b/g, "daliya"], [/\b(aata|atta|gehu)\b/g, "atta wheat"],
+        [/\bchawal\b/g, "rice"], [/\b(cheeni|chini|shakkar)\b/g, "cheeni sugar"], [/\bnamak\b/g, "namak salt"],
+        [/\b(sarson|sarso)\b/g, "mustard oil"], [/\btel\b/g, "oil"], [/\b(miks|mix)\s*(dal|daal)?\b/g, "mix daal"],
+        [/\b(pisa\s*dhaniya|dhaniya\s*powder)\b/g, "dhaniya powder coriander"], [/\b(lahsun|adrak)\b/g, "lahsun adrak"],
+        [/\bpyaz\b/g, "pyaz onion"], [/\b(alu|aloo)\b/g, "aloo potato"], [/\btamatar\b/g, "tamatar tomato"],
+        [/\bshimla\b/g, "shimla mirch"], [/\b(sos|sauce|ketchup)\b/g, "tomato sauce"], [/\b(dudh|doodh)\b/g, "milk doodh"], [/\b(anda|ande)\b/g, "egg anda"]
+      ];
+
+      var STOP = {hai:1,hain:1,kya:1,kitna:1,kitni:1,kitne:1,batao:1,samaan:1,stock:1,mein:1,me:1,ka:1,ki:1,ke:1,ko:1,se:1,rakha:1,bacha:1,aur:1,nahi:1,add:1,aid:1,jod:1,jodo:1,badha:1,plus:1,kam:1,ghata:1,nikal:1,nikalo:1,minus:1,remove:1,hata:1,hatao:1,"delete":1,use:1,khatam:1,khatm:1,set:1,kar:1,karo:1,kardo:1,do:1,naya:1,item:1,list:1};
+
+      function matchItems(q, list) {
+        var ex = q;
+        SYNS.forEach(function(p) { ex = ex.replace(p[0], "$& " + p[1]); });
+        var toks = ex.replace(/[^a-z0-9\s]+/g, " ").split(/\s+/).filter(function(w) { return w.length >= 2 && !/^\d+$/.test(w) && !STOP[w]; });
+        return list.map(function(it) {
+          var nm = String(it.name || "").toLowerCase(), ws = nm.split(/[^a-z0-9]+/), sc = 0;
+          toks.forEach(function(t) { if (ws.indexOf(t) !== -1) sc += 5; else if (nm.indexOf(t) !== -1 && t.length >= 3) sc += 3; });
+          return { it: it, score: sc };
+        }).filter(function(x) { return x.score > 0; }).sort(function(a, b) { return b.score - a.score; });
+      }
+
+      window.rtSpeakLowStock = function() {
+        var list = getList();
+        var out = list.filter(function(i) { return statusOf(i) === "out"; });
+        var low = list.filter(function(i) { return statusOf(i) === "low"; });
+        if (!out.length && !low.length) {
+          showReply("✅ Sabhi samaan stock mein hai!", true);
+          return speakOut("\u0938\u092D\u0940 \u0938\u093E\u092E\u093E\u0928 \u0938\u094D\u091F\u0949\u0915 \u092E\u0947\u0902 \u0939\u0948\u0964", "All items are in stock.");
+        }
+        var oN = out.map(function(i) { return cName(i.name); }).join(", ");
+        var lH = low.map(function(i) { return cName(i.name) + " \u0938\u093F\u0930\u094D\u092B " + i.qty + " " + cUnit(i.unit); }).join(", ");
+        var lE = low.map(function(i) { return cName(i.name) + " only " + i.qty + " " + cUnit(i.unit); }).join(", ");
+        var hi = [], en = [], ui = [];
+        if (out.length) { hi.push("\u0916\u0924\u094D\u092E \u0938\u093E\u092E\u093E\u0928: " + oN); en.push("Out of stock: " + oN); ui.push("❌ <b>Khatam (" + out.length + "):</b> " + esc(oN)); }
+        if (low.length) { hi.push("\u0915\u092E \u0938\u093E\u092E\u093E\u0928: " + lH); en.push("Low stock: " + lE); ui.push("⚠️ <b>Kam (" + low.length + "):</b> " + esc(lE)); }
+        showReply(ui.join("<br>"), true);
+        speakOut(hi.join(". "), en.join(". "));
+      };
+
+      window.rtShareWA = function() {
+        var list = getList(), out = list.filter(function(i) { return statusOf(i) === "out"; }), low = list.filter(function(i) { return statusOf(i) === "low"; });
+        if (!out.length && !low.length) return showReply("✅ Shopping list khali hai!", false);
+        var lines = ["*RasoiTrack Shopping List*"];
+        if (out.length) { lines.push("\n*Khatam:*"); out.forEach(function(i) { lines.push("- " + cName(i.name)); }); }
+        if (low.length) { lines.push("\n*Kam Stock:*"); low.forEach(function(i) { lines.push("- " + cName(i.name) + " (" + i.qty + " " + i.unit + " left)"); }); }
+        window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+      };
+
+      function normU(u) {
+        if (!u) return null;
+        if (/^(kg|kilo|kilogram)s?$/.test(u)) return "kg";
+        if (/^(g|gm|gram)s?$/.test(u)) return "g";
+        if (/^(l|lt|ltr|liter|litre)s?$/.test(u)) return "l";
+        if (/^ml$/.test(u)) return "ml";
+        if (/^(pkt|pack|packet|pouch|bottle)s?$/.test(u)) return "pkt";
+        if (/^(pcs|pc|piece|nag)s?$/.test(u)) return "pcs";
+        return null;
+      }
+
+      function convQ(amt, fromU, toU) {
+        if (!fromU || fromU === toU) return amt;
+        if ((fromU === "kg" && toU === "g") || (fromU === "l" && (toU === "ml" || toU === "g"))) return amt * 1000;
+        if ((fromU === "g" && toU === "kg") || (fromU === "ml" && toU === "l")) return amt / 1000;
+        return amt;
+      }
+
+      function runClause(cl, raw) {
+        var list = getList();
+        if (/\b(undo|wapas)\b/.test(cl)) { window.rtUndo(); return null; }
+        if (/(\bkam\s+samaan|\bsamaan\s+kam|\blow\s+stock|\bkya\s+khatam|\bshopping\s+list)/.test(cl)) { window.rtSpeakLowStock(); return null; }
+        if (/(\bstock\s+report|\bfull\s+report|\btotal\s+item)/.test(cl)) {
+          var oC = list.filter(function(i){return statusOf(i)==="out";}).length, lC = list.filter(function(i){return statusOf(i)==="low";}).length, okC = list.length - oC - lC;
+          return {
+            ui: "📊 <b>Stock Report:</b> Total <b>" + list.length + "</b> | ✅ In Stock: <b>" + okC + "</b> | ⚠️ Low: <b>" + lC + "</b> | ❌ Out: <b>" + oC + "</b>",
+            hi: "\u0915\u0941\u0932 " + list.length + " \u0906\u0907\u091F\u092E \u0939\u0948\u0902\u0964 " + okC + " \u0938\u094D\u091F\u0949\u0915 \u092E\u0947\u0902, " + lC + " \u0915\u092E, \u0914\u0930 " + oC + " \u0916\u0924\u094D\u092E \u0939\u0948\u0902\u0964",
+            en: "Total " + list.length + " items. " + okC + " in stock, " + lC + " low, and " + oC + " out of stock."
+          };
+        }
+
+        var qm = cl.match(/(\d+(?:\.\d+)?)\s*(kg|kilo|kilograms?|g|gm|grams?|pkt|pack|packets?|pouch|bottle|pcs|pc|pieces?|nag|l|lt|ltr|litres?|ml)?\b/);
+        var hasN = Boolean(qm), amt = hasN ? parseFloat(qm[1]) : null, spU = hasN ? normU(qm[2]) : null;
+        var isDel = /\b(delete|list\s+se\s+hata|mitao)\b/.test(cl) && !hasN;
+        var isZero = /\b(khatam|khatm|out\s+of\s+stock|zero)\b/.test(cl) && !/\b(kya|kaun|kitna|kitni)\b/.test(cl);
+        var isAdd = /\b(add|aid|jod|jodo|badha|plus|le\s+aaye|laye)\b/.test(cl);
+        var isSub = /\b(kam\s+kar|kam\s+karo|kam\s+kardo|ghata|nikal|nikalo|minus|use|remove|hata\s+do|hatao)\b/.test(cl) && !isDel;
+        var isSet = !isAdd && !isSub && !isZero && hasN && /\b(set|kar\s*do|kardo|karo|rakho|hai)\b/.test(cl) && !/\b(kya|kitna|kitni)\b/.test(cl);
+
+        var stripped = hasN ? cl.replace(qm[0], " ") : cl;
+        var scored = matchItems(stripped, list);
+
+        if (!(isDel || isZero || isAdd || isSub || isSet)) {
+          if (!scored.length) return { ui: "❓ <b>\"" + esc(raw) + "\"</b> list mein nahi mila.", hi: raw + " \u0932\u093F\u0938\u094D\u091F \u092E\u0947\u0902 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E\u0964", en: raw + " not found in list." };
+          var it = scored[0].it, nm = cName(it.name), un = cUnit(it.unit), st = statusOf(it);
+          if (st === "out") return { ui: "❌ <b>" + esc(nm) + ":</b> Out of Stock (0 " + it.unit + ")", hi: nm + " \u0916\u0924\u094D\u092E \u0939\u094B \u0917\u092F\u093E \u0939\u0948\u0964", en: nm + " is out of stock." };
+          if (st === "low") return { ui: "⚠️ <b>" + esc(nm) + ":</b> Low Stock (" + it.qty + " " + it.unit + ")", hi: nm + " \u0915\u092E \u0939\u0948, \u0938\u093F\u0930\u094D\u092B " + it.qty + " " + un + " \u092C\u091A\u093E \u0939\u0948\u0964", en: nm + " is low, only " + it.qty + " " + un + " left." };
+          return { ui: "✅ <b>" + esc(nm) + ":</b> In Stock (" + it.qty + " " + it.unit + ")", hi: "\u0939\u093E\u0901, " + nm + " " + it.qty + " " + un + " \u0930\u0916\u093E \u0939\u0948\u0964", en: "Yes, " + nm + " has " + it.qty + " " + un + " in stock." };
+        }
+
+        if (!scored.length) {
+          if (isAdd || isSet) {
+            var newNm = stripped.replace(/\b(add|aid|jod|jodo|badha|plus|set|kar|karo|kardo|do|naya|item|samaan|mein|ko|le|aaye|hai)\b/g, " ").replace(/[^a-z0-9\s]+/g, " ").trim().replace(/\b\w/g, function(ch){return ch.toUpperCase();});
+            if (!newNm) return { ui: "⚠️ Item ka naam saaf bolein.", hi: "\u0906\u0907\u091F\u092E \u0915\u093E \u0928\u093E\u092E \u092C\u0924\u093E\u090F\u0902\u0964", en: "Please say the item name." };
+            var uNew = spU || "pkt", qNew = rnd(amt || 1), maxId = list.reduce(function(m, x){ return Math.max(m, Number(x.id)||0); }, 0);
+            saveSnap("New item " + newNm);
+            list.unshift({ id: maxId + 1, name: newNm, cat: "Grains & Atta", qty: qNew, unit: uNew, min: (uNew==="g"||uNew==="ml") ? 100 : 1 });
+            syncAll();
+            return { ui: "🆕 <b>Naya Item Added:</b> " + esc(newNm) + " (" + qNew + " " + uNew + ")", hi: "\u0928\u092F\u093E \u0906\u0907\u091F\u092E " + newNm + " " + qNew + " " + cUnit(uNew) + " \u091C\u094B\u0921\u093C \u0926\u093F\u092F\u093E\u0964", en: "Added new item " + newNm + ", " + qNew + " " + cUnit(uNew) + "." };
+          }
+          return { ui: "❓ Item list mein nahi mila.", hi: "\u0906\u0907\u091F\u092E \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E\u0964", en: "Item not found." };
+        }
+
+        var t = scored[0].it, tNm = cName(t.name), oldQ = Number(t.qty) || 0;
+        if (isDel) {
+          saveSnap("Delete " + tNm);
+          list.splice(list.indexOf(t), 1);
+          syncAll();
+          return { ui: "🗑️ <b>" + esc(tNm) + "</b> list se delete kar diya.", hi: tNm + " \u0939\u091F\u093E \u0926\u093F\u092F\u093E \u0917\u092F\u093E\u0964", en: "Deleted " + tNm + "." };
+        }
+        if (isZero) {
+          saveSnap(tNm + " -> 0");
+          t.qty = 0; syncAll();
+          return { ui: "❌ <b>" + esc(tNm) + ":</b> Marked Out of Stock (0 " + t.unit + ")", hi: tNm + " \u0916\u0924\u094D\u092E \u092E\u093E\u0930\u094D\u0915 \u0915\u0930 \u0926\u093F\u092F\u093E\u0964", en: "Marked " + tNm + " out of stock." };
+        }
+
+        var d = hasN ? convQ(amt, spU, t.unit) : ((t.unit === "g" || t.unit === "ml") ? 100 : 1);
+        var newQ = isAdd ? rnd(oldQ + d) : (isSub ? rnd(Math.max(0, oldQ - d)) : rnd(Math.max(0, d)));
+        saveSnap(tNm + " (" + oldQ + " -> " + newQ + " " + t.unit + ")");
+        t.qty = newQ; syncAll();
+        var uW = cUnit(t.unit);
+        return {
+          ui: (isAdd ? "➕ " : (isSub ? "➖ " : "✅ ")) + "<b>" + esc(tNm) + ":</b> " + oldQ + " " + t.unit + " → <b>" + newQ + " " + t.unit + "</b>",
+          hi: tNm + " \u0905\u092C " + newQ + " " + uW + " \u0939\u0948\u0964",
+          en: tNm + " is now " + newQ + " " + uW + "."
+        };
+      }
+
+      window.rtRunCmd = function(rawText, hideHdr, delayMs) {
+        var raw = String(rawText || "").trim();
+        if (!raw) return;
+        var res = runClause(normText(raw), raw);
+        if (!res) return;
+        var hdr = hideHdr ? "" : "<div style='font-size:12px;color:#64748b;margin-bottom:4px;'>🎙 \"<i>" + esc(raw) + "</i>\"</div>";
+        lastHi = res.hi; lastEn = res.en;
+        showReply(hdr + res.ui, true);
+        if (delayMs > 0) setTimeout(function() { speakOut(res.hi, res.en); }, delayMs);
+        else speakOut(res.hi, res.en);
+      };
+
+      window.rtRunTyped = function() {
+        var inp = document.getElementById("rtCmdInput");
+        if (!inp || !inp.value.trim()) return;
+        var v = inp.value.trim(); inp.value = ""; inp.blur();
+        window.rtRunCmd(v, false, 0);
+      };
+
+      window.rtStop = function() {
+        clearTimeout(silTimer); liveText = ""; isListening = false;
+        if (activeRec) { try { activeRec.abort(); } catch(e) {} activeRec = null; }
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        var btn = document.getElementById("rtMicBtn");
+        if (btn) { btn.innerHTML = "🎤 Voice Command"; btn.style.background = "#0f766e"; }
+      };
+
+      window.rtToggleMic = function() {
+        var btn = document.getElementById("rtMicBtn"), inp = document.getElementById("rtCmdInput");
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (isListening && activeRec) { clearTimeout(silTimer); try { activeRec.stop(); } catch(e) {} return; }
+        if (!SR || isIosChrome) {
+          showReply("ℹ️ Niche box mein iPhone keyboard ka 🎙 mic daba kar bolein aur <b>Run</b> dabayein, ya <b>Safari</b> kholein.", false);
+          if (inp) inp.focus();
+          return;
+        }
+        if ("speechSynthesis" in window && window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+        var rec = new SR(); activeRec = rec; liveText = "";
+        var hiChk = document.getElementById("rtLangHi");
+        rec.lang = (hiChk && hiChk.checked) ? "hi-IN" : (isIOS ? "en-IN" : "hi-IN");
+        rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 1;
+
+        if (btn) { btn.innerHTML = "🛑 Bol Liya (Tap)"; btn.style.background = "#dc2626"; }
+        showReply("🎙 <b>Ab bolein...</b> (e.g. <i>'Sooji 500 gram add karo'</i>, <i>'Mix daal kitni hai?'</i>)", false);
+
+        rec.onstart = function() { isListening = true; };
+        rec.onresult = function(ev) {
+          var t = "";
+          for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + " ";
+          liveText = t.trim();
+          if (liveText) {
+            showReply("🎙 Sun raha hoon: <b>" + esc(liveText) + "</b>", false);
+            clearTimeout(silTimer);
+            silTimer = setTimeout(function() { if (isListening && activeRec) { try { activeRec.stop(); } catch(e) {} } }, 1200);
+          }
+        };
+        rec.onerror = function(ev) {
+          window.rtStop();
+          if (ev.error === "network") showReply("⚠️ Brave browser mein live mic blocked hai — <b>Chrome, Edge ya Safari</b> kholein, ya niche box mein likh kar <b>Run</b> dabayein!", false);
+          else showReply("⚠️ Mic error (" + esc(ev.error) + "). Safari <b>Website Settings → Microphone: Allow</b> check karein.", false);
+        };
+        rec.onend = function() {
+          clearTimeout(silTimer); isListening = false; activeRec = null;
+          if (btn) { btn.innerHTML = "🎤 Voice Command"; btn.style.background = "#0f766e"; }
+          if (liveText) { var cap = liveText; liveText = ""; window.rtRunCmd(cap, false, isIOS ? 280 : 0); }
+        };
+        try { rec.start(); } catch(e) { window.rtStop(); }
+      };
+
+      syncAll();
+    })();
+  </script>
+</body>
+</html>
