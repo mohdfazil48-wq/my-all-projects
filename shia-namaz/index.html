@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Shia Namaz" />
+  <meta name="theme-color" content="#064e3b" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Gowali Shia App | Shia Ithna Ashari Namaz, Tasbeeh, Duas & Calendar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef7f2;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cde7d8;
+      --primary: #065f46;
+      --gold: #d97706;
+      --wiladat-bg: #ecfdf5;
+      --wiladat-txt: #047857;
+      --shahadat-bg: #fef2f2;
+      --shahadat-txt: #b91c1c;
+    }
+    body.dark {
+      --bg: #030b08;
+      --surface: #0b1c16;
+      --surface-soft: #07130f;
+      --text: #f0fdf4;
+      --muted: #94a3b8;
+      --border: #15382b;
+      --primary: #10b981;
+      --gold: #fbbf24;
+      --wiladat-bg: rgba(16, 185, 129, 0.15);
+      --wiladat-txt: #34d399;
+      --shahadat-bg: rgba(239, 68, 68, 0.16);
+      --shahadat-txt: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px 10px 84px;
+      display: flex;
+      justify-content: center;
+      transition: background 0.25s, color 0.25s;
+    }
+    .wrap { width: 100%; max-width: 500px; }
+
+    /* Hero Header - overflow visible so search dropdown never clips */
+    .hero {
+      background: linear-gradient(145deg, #022c22 0%, #064e3b 58%, #047857 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 18px 16px;
+      box-shadow: 0 14px 32px -8px rgba(6, 78, 59, 0.4);
+      position: relative;
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .fiqh-badge {
+      background: rgba(251,191,36,0.18);
+      border: 1px solid rgba(251,191,36,0.45);
+      color: #fde68a;
+      font-size: 10.5px; font-weight: 800;
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .top-btns { display: flex; gap: 5px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    .bismillah {
+      font-family: 'Amiri', serif;
+      font-size: 22px;
+      color: #fde68a;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .hijri-box { text-align: center; margin-top: 2px; }
+    .hijri-main { font-size: 17px; font-weight: 800; color: #fff; }
+    .greg-sub { font-size: 11.5px; color: #a7f3d0; margin-top: 2px; }
+
+    .countdown-card {
+      margin-top: 12px;
+      background: rgba(0,0,0,0.28);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px;
+      padding: 11px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .cd-lbl { font-size: 10.5px; color: #a7f3d0; text-transform: uppercase; font-weight: 700; }
+    .cd-name { font-size: 15px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .cd-timer { font-size: 20px; font-weight: 800; color: #fbbf24; font-variant-numeric: tabular-nums; }
+
+    .loc-bar {
+      margin-top: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .city-select {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 12px; font-weight: 700;
+      flex: 1;
+      outline: none;
+    }
+    .city-select option, .city-select optgroup { color: #0f172a; background: #fff; }
+    .gps-btn {
+      background: #fbbf24;
+      border: none; color: #0f172a;
+      padding: 7px 10px; border-radius: 9px;
+      font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+
+    /* All-India Search Box (Uncropped Inline Results) */
+    .india-search-wrap { margin-top: 8px; }
+    .india-search-row { display: flex; gap: 6px; }
+    .india-search-inp {
+      flex: 1; background: rgba(255,255,255,0.16); color: #fff;
+      border: 1px solid rgba(255,255,255,0.32); border-radius: 9px;
+      padding: 8px 10px; font-size: 12px; font-weight: 600; outline: none;
+    }
+    .india-search-inp::placeholder { color: rgba(255,255,255,0.78); }
+    .india-search-btn {
+      background: rgba(255,255,255,0.24); color: #fff;
+      border: 1px solid rgba(255,255,255,0.35); border-radius: 9px;
+      padding: 8px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .search-results-box {
+      display: none;
+      margin-top: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.3);
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid #cbd5e1;
+    }
+    .s-res-item {
+      padding: 10px 12px; font-size: 12px; font-weight: 600;
+      border-bottom: 1px solid #f1f5f9; cursor: pointer; text-align: left;
+    }
+    .s-res-item:last-child { border-bottom: none; }
+    .s-res-item:hover { background: #ecfdf5; color: #065f46; }
+
+    /* Masoomeen Upcoming Alert */
+    .event-banner {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 11px 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 6px 16px -6px rgba(0,0,0,0.08);
+    }
+    .eb-left { display: flex; align-items: center; gap: 10px; }
+    .eb-icon { font-size: 22px; }
+    .eb-tag { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--gold); }
+    .eb-title { font-size: 13px; font-weight: 700; margin-top: 2px; line-height: 1.35; }
+
+    /* Panels */
+    .panel { display: none; margin-top: 12px; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .sec-title {
+      font-size: 14px; font-weight: 800; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* Namaz Rows */
+    .prayer-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      background: var(--surface-soft);
+      border: 1px solid transparent;
+    }
+    .prayer-row:last-child { margin-bottom: 0; }
+    .prayer-row.next-up {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .prayer-row.highlight-jafari { border-left: 3.5px solid var(--gold); }
+    .p-left { display: flex; align-items: center; gap: 8px; }
+    .p-name { font-size: 13.5px; font-weight: 700; }
+    .p-urdu { font-family: 'Noto Nastaliq Urdu', serif; font-size: 13.5px; color: var(--muted); margin-left: 4px; }
+    .p-time { font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .wa-share-btn {
+      width: 100%; padding: 12px; border-radius: 13px; border: none;
+      background: #16a34a; color: #fff; font-size: 13px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 10px;
+    }
+
+    .masoom-day-box {
+      background: linear-gradient(135deg, rgba(6,95,70,0.1), rgba(217,119,6,0.1));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .md-lbl { font-size: 10.5px; font-weight: 800; color: var(--gold); text-transform: uppercase; }
+    .md-val { font-size: 13.5px; font-weight: 800; margin-top: 3px; }
+    .md-zikr { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Tasbeeh */
+    .tasbeeh-wrap { text-align: center; padding: 10px 6px; }
+    .t-mode-row { display: flex; gap: 6px; margin-bottom: 12px; }
+    .chip-btn {
+      flex: 1; padding: 8px 6px; border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text);
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .chip-btn.active { background: #065f46; color: #fff; border-color: #065f46; }
+    .zikr-arabic { font-family: 'Amiri', serif; font-size: 30px; color: var(--primary); margin: 6px 0 2px; }
+    .zikr-roman { font-size: 15px; font-weight: 800; }
+    .zikr-step { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tasbeeh-ring {
+      width: 186px; height: 186px; border-radius: 50%;
+      margin: 16px auto;
+      background: radial-gradient(circle at 30% 30%, #047857, #022c22);
+      border: 6px solid #fbbf24;
+      color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; user-select: none;
+      box-shadow: 0 14px 28px -8px rgba(6, 78, 59, 0.55);
+      transition: transform 0.08s;
+    }
+    .tasbeeh-ring:active { transform: scale(0.95); }
+    .t-count { font-size: 48px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .t-target { font-size: 12px; color: #fde68a; margin-top: 6px; font-weight: 700; }
+    .t-tap-hint { font-size: 10.5px; color: #a7f3d0; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.6px; }
+
+    /* Duas */
+    .dua-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .dua-head {
+      padding: 13px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; font-weight: 800; font-size: 13.5px;
+      background: var(--surface-soft);
+    }
+    .dua-body { display: none; padding: 14px; border-top: 1px solid var(--border); }
+    .dua-card.open .dua-body { display: block; }
+    .arabic-block {
+      font-family: 'Amiri', serif;
+      font-size: 22px; line-height: 2;
+      text-align: right; direction: rtl;
+      color: var(--text);
+      background: var(--surface-soft);
+      padding: 12px; border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .roman-block { font-size: 12.5px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .trans-block { font-size: 12px; line-height: 1.6; color: var(--muted); }
+
+    /* Calendar */
+    .search-inp {
+      width: 100%; padding: 10px 12px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      font-size: 13px; margin-bottom: 10px;
+    }
+    .event-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .ev-badge {
+      font-size: 10px; font-weight: 800;
+      padding: 3px 7px; border-radius: 6px;
+      text-transform: uppercase; display: inline-block; margin-bottom: 4px;
+    }
+    .ev-wiladat { background: var(--wiladat-bg); color: var(--wiladat-txt); }
+    .ev-shahadat { background: var(--shahadat-bg); color: var(--shahadat-txt); }
+    .ev-days-pill { font-size: 10px; font-weight: 700; color: var(--muted); margin-left: 6px; }
+    .ev-name { font-size: 13px; font-weight: 700; line-height: 1.35; }
+    .ev-date { font-size: 12px; font-weight: 800; color: var(--gold); text-align: right; white-space: nowrap; }
+
+    /* Qibla */
+    .compass {
+      width: 170px; height: 170px; border-radius: 50%;
+      border: 4px solid #065f46;
+      margin: 12px auto;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface-soft);
+    }
+    .needle {
+      width: 6px; height: 126px;
+      background: linear-gradient(to bottom, #dc2626 50%, #94a3b8 50%);
+      border-radius: 4px;
+      transition: transform 0.2s ease-out;
+    }
+    .kaaba-dot { position: absolute; top: 6px; font-size: 17px; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 99;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.08);
+    }
+    .nav-item {
+      border: none; background: transparent;
+      color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10.5px; font-weight: 700;
+      padding: 4px 8px; border-radius: 10px; cursor: pointer;
+    }
+    .nav-item .ni { font-size: 18px; }
+    .nav-item.active { color: var(--primary); font-weight: 800; }
+  </style>
+<link rel="apple-touch-icon" href="/icon-192.png" /><script>var deferredPrompt=null; if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js");} window.addEventListener("beforeinstallprompt",function(e){e.preventDefault(); deferredPrompt=e; var b=document.getElementById("appInstallBar"); if(b)b.style.display="flex";}); function installNativePWA(){ if(deferredPrompt){deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){deferredPrompt=null; document.getElementById("appInstallBar").style.display="none";});} else { alert("iPhone par install karne ke liye:\n1. Neeche Safari ka Share button dabayein\n2. Add to Home Screen par tap karein!"); } }</script></head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="top-bar">
+        <span class="fiqh-badge">☪ Gowali Shia App • Ithna Ashari</span>
+        <div class="top-btns">
+          <button type="button" class="icon-btn" onclick="adjustHijri(-1)">-1d</button>
+          <button type="button" class="icon-btn" onclick="adjustHijri(1)">+1d</button>
+          <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+        </div>
+      </div>
+
+      <div class="bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ</div>
+
+      <div class="hijri-box">
+        <div class="hijri-main" id="hijriDateDisplay">Loading Hijri Date...</div>
+        <div class="greg-sub" id="gregDateDisplay"></div>
+      </div>
+
+      <div class="countdown-card">
+        <div>
+          <div class="cd-lbl">Agli Namaz (Next)</div>
+          <div class="cd-name" id="nextPrayerName">--</div>
+        </div>
+        <div class="cd-timer" id="nextPrayerTimer">--:--:--</div>
+      </div>
+
+      <div class="loc-bar">
+        <select class="city-select" id="citySelector" onchange="selectPresetCity(this.value)">
+          <optgroup label="Delhi NCR">
+            <option value="28.5993,77.4542,Noida / Greater Noida">Noida / Greater Noida</option>
+            <option value="28.6139,77.2090,New Delhi / Old Delhi">New Delhi / Old Delhi</option>
+            <option value="28.6692,77.4538,Ghaziabad (UP)">Ghaziabad</option>
+            <option value="28.4595,77.0266,Gurugram (HR)">Gurugram</option>
+            <option value="28.4089,77.3178,Faridabad (HR)">Faridabad</option>
+          </optgroup>
+          <optgroup label="Uttar Pradesh (All Major Cities & Shia Markaz)">
+            <option value="26.8467,80.9462,Lucknow (UP)">Lucknow</option>
+            <option value="28.9044,78.4673,Amroha (UP)">Amroha</option>
+            <option value="28.9950,78.4050,Naugawan Sadat (Amroha, UP)">Naugawan Sadat (Nauganwa)</option>
+            <option value="29.4727,77.7085,Muzaffarnagar (UP)">Muzaffarnagar</option>
+            <option value="29.3255,77.8480,Jansath (Muzaffarnagar)">Jansath</option>
+            <option value="28.9845,77.7064,Meerut (UP)">Meerut</option>
+            <option value="28.8386,78.7733,Moradabad (UP)">Moradabad</option>
+            <option value="28.7983,79.0220,Rampur (UP)">Rampur</option>
+            <option value="29.9680,77.5552,Saharanpur (UP)">Saharanpur</option>
+            <option value="29.3724,78.1358,Bijnor (UP)">Bijnor</option>
+            <option value="28.3670,79.4304,Bareilly (UP)">Bareilly</option>
+            <option value="27.8974,78.0880,Aligarh (UP)">Aligarh</option>
+            <option value="27.1767,78.0081,Agra (UP)">Agra</option>
+            <option value="26.4499,80.3319,Kanpur (UP)">Kanpur</option>
+            <option value="26.5464,80.4885,Unnao (UP)">Unnao</option>
+            <option value="26.9239,81.1966,Barabanki / Zaidpur (UP)">Barabanki / Zaidpur</option>
+            <option value="26.7531,81.7483,Rudauli (Ayodhya)">Rudauli</option>
+            <option value="26.7730,82.1458,Faizabad / Ayodhya (UP)">Faizabad / Ayodhya</option>
+            <option value="27.1818,82.7235,Hallaur (Siddharthnagar)">Hallaur (Siddharthnagar)</option>
+            <option value="26.2647,82.0727,Sultanpur (UP)">Sultanpur</option>
+            <option value="26.2345,81.2409,Rae Bareli / Nasirabad (UP)">Rae Bareli / Nasirabad</option>
+            <option value="27.5619,80.6828,Sitapur / Mahmudabad (UP)">Sitapur / Mahmudabad</option>
+            <option value="27.1751,80.0468,Bilgram / Hardoi (UP)">Bilgram / Hardoi</option>
+            <option value="25.4358,81.8463,Prayagraj / Allahabad (UP)">Prayagraj (Allahabad)</option>
+            <option value="25.7464,82.6837,Jaunpur (UP)">Jaunpur</option>
+            <option value="26.0680,83.1836,Azamgarh / Mubarakpur (UP)">Azamgarh / Mubarakpur</option>
+            <option value="25.5840,83.5770,Ghazipur (UP)">Ghazipur</option>
+            <option value="25.3176,82.9739,Varanasi / Banaras (UP)">Varanasi (Banaras)</option>
+            <option value="26.7606,83.3732,Gorakhpur (UP)">Gorakhpur</option>
+            <option value="25.4484,78.5685,Jhansi (UP)">Jhansi</option>
+          </optgroup>
+          <optgroup label="Jammu, Kashmir & Ladakh">
+            <option value="34.0837,74.7973,Srinagar (J&K)">Srinagar</option>
+            <option value="34.0156,74.7230,Budgam (J&K)">Budgam</option>
+            <option value="34.1526,74.3836,Baramulla / Pattan (J&K)">Baramulla / Pattan</option>
+            <option value="32.7266,74.8570,Jammu">Jammu</option>
+            <option value="34.5539,76.1349,Kargil (Ladakh)">Kargil</option>
+            <option value="34.1526,77.5771,Leh (Ladakh)">Leh</option>
+          </optgroup>
+          <optgroup label="Bihar, Jharkhand & West Bengal">
+            <option value="25.5941,85.1376,Patna (Bihar)">Patna</option>
+            <option value="26.1542,85.8918,Darbhanga / Muzaffarpur (Bihar)">Darbhanga / Muzaffarpur</option>
+            <option value="25.2425,86.9842,Bhagalpur / Purnia (Bihar)">Bhagalpur / Purnia</option>
+            <option value="24.7914,85.0002,Gaya (Bihar)">Gaya</option>
+            <option value="23.3441,85.3096,Ranchi (Jharkhand)">Ranchi</option>
+            <option value="22.8046,86.2029,Jamshedpur (Jharkhand)">Jamshedpur</option>
+            <option value="22.5726,88.3639,Kolkata (WB)">Kolkata</option>
+            <option value="24.1759,88.2802,Murshidabad (WB)">Murshidabad</option>
+          </optgroup>
+          <optgroup label="Maharashtra, Gujarat & Goa">
+            <option value="19.0760,72.8777,Mumbai / Dongri (MH)">Mumbai</option>
+            <option value="19.2813,72.8685,Mira Road / Thane (MH)">Mira Road / Thane</option>
+            <option value="18.5204,73.8567,Pune (MH)">Pune</option>
+            <option value="21.1458,79.0882,Nagpur (MH)">Nagpur</option>
+            <option value="19.8762,75.3433,Aurangabad (MH)">Aurangabad</option>
+            <option value="23.0225,72.5714,Ahmedabad (GJ)">Ahmedabad</option>
+            <option value="21.7645,72.1519,Bhavnagar / Mahuva (GJ)">Bhavnagar / Mahuva</option>
+            <option value="21.1702,72.8311,Surat (GJ)">Surat</option>
+            <option value="23.8493,72.1266,Patan / Sidhpur (GJ)">Patan / Sidhpur</option>
+          </optgroup>
+          <optgroup label="South, Central & Rest of India">
+            <option value="17.3850,78.4867,Hyderabad (TS)">Hyderabad</option>
+            <option value="12.9716,77.5946,Bengaluru (KA)">Bengaluru</option>
+            <option value="13.4317,77.5150,Alipur (Karnataka)">Alipur (Karnataka)</option>
+            <option value="13.0827,80.2707,Chennai (TN)">Chennai</option>
+            <option value="9.9312,76.2673,Kochi (Kerala)">Kochi (Kerala)</option>
+            <option value="23.2599,77.4126,Bhopal (MP)">Bhopal</option>
+            <option value="22.7196,75.8577,Indore / Ujjain (MP)">Indore / Ujjain</option>
+            <option value="26.9124,75.7873,Jaipur / Ajmer (RJ)">Jaipur / Ajmer</option>
+            <option value="30.7333,76.7794,Chandigarh (PB/HR)">Chandigarh</option>
+            <option value="30.3165,78.0322,Dehradun / Haridwar (UK)">Dehradun / Haridwar</option>
+            <option value="21.2514,81.6296,Raipur (CG)">Raipur</option>
+            <option value="20.2961,85.8245,Bhubaneswar (Odisha)">Bhubaneswar</option>
+            <option value="26.1445,91.7362,Guwahati (Assam)">Guwahati</option>
+          </optgroup>
+          <optgroup label="Ziyarat Holy Cities">
+            <option value="32.0168,44.3146,Najaf / Karbala (Iraq)">Najaf / Karbala (Iraq)</option>
+            <option value="36.2880,59.6157,Mashhad-e-Muqaddas (Iran)">Mashhad (Iran)</option>
+            <option value="34.6416,50.8746,Qum-e-Muqaddas (Iran)">Qum (Iran)</option>
+            <option value="21.4225,39.8262,Makkah / Madinah">Makkah-e-Mukarramah</option>
+          </optgroup>
+        </select>
+        <button type="button" class="gps-btn" onclick="detectLocation()">📡 Live GPS</button>
+      </div>
+
+      <div class="india-search-wrap">
+        <div class="india-search-row">
+          <input type="text" class="india-search-inp" id="indiaPlaceInput" placeholder="🔍 Search ANY Village, Town, District or PIN..." oninput="autoSuggestIndia()" onkeydown="if(event.key==='Enter')searchIndiaPlace()" />
+          <button type="button" class="india-search-btn" onclick="searchIndiaPlace()">Find Place</button>
+        </div>
+        <div class="search-results-box" id="indiaSearchResults"></div>
+      </div>
+    </div>
+
+    <div id="appInstallBar" style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fef3c7;color:#78350f;border:1.5px solid #f59e0b;border-radius:14px;padding:10px 13px;margin-top:10px;font-size:12px;font-weight:700;"><span>📱 Get Gowali Shia App</span><div style="display:flex;gap:6px;"><a href="/Gowali%20Shia%20App.apk" download="Gowali Shia App.apk" style="background:#065f46;color:#fff;text-decoration:none;padding:6px 11px;border-radius:8px;font-weight:800;">⬇ Android APK</a><button type="button" onclick="installNativePWA()" style="background:#d97706;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:800;cursor:pointer;">iOS / App</button></div></div>
+    <!-- Upcoming Banner -->
+    <div class="event-banner" onclick="switchTab('calendar', document.getElementById('nav-cal'))" style="cursor:pointer;">
+      <div class="eb-left">
+        <div class="eb-icon" id="upIcon">🕌</div>
+        <div>
+          <div class="eb-tag" id="upTag">Upcoming Masoomeen Event</div>
+          <div class="eb-title" id="upTitle">Loading...</div>
+        </div>
+      </div>
+      <span style="font-size:13px;color:var(--muted);font-weight:800;">→</span>
+    </div>
+
+    <!-- PANEL 1: NAMAZ -->
+    <div class="panel active" id="panel-namaz">
+      <div class="card">
+        <div class="sec-title">
+          <span>🕐 Today’s Jafari Timings</span>
+          <span style="font-size:11.5px;color:var(--primary);font-weight:800;" id="activeCityLabel">Noida / Greater Noida</span>
+        </div>
+        <div id="prayerList">
+          <div style="text-align:center;padding:20px;color:var(--muted);">Loading Qum Jafari Timings...</div>
+        </div>
+
+        <button type="button" class="wa-share-btn" onclick="shareTodayTimings()">
+          💬 Share Today’s Namaz Timings on WhatsApp
+        </button>
+
+        <div class="masoom-day-box">
+          <div class="md-lbl">Today’s Nisbat (Masoom of the Day)</div>
+          <div class="md-val" id="dayMasoomVal">--</div>
+          <div class="md-zikr" id="dayZikrVal">--</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: TASBEEH -->
+    <div class="panel" id="panel-tasbeeh">
+      <div class="card tasbeeh-wrap">
+        <div class="t-mode-row">
+          <button type="button" class="chip-btn active" id="modeZahraBtn" onclick="setTasbeehMode('zahra')">📿 Tasbeeh Bibi Zahra (s.a.)</button>
+          <button type="button" class="chip-btn" id="modeFreeBtn" onclick="setTasbeehMode('free')">♾ Salawat / Free Counter</button>
+        </div>
+        <div class="zikr-arabic" id="zikrArabic">اللّٰهُ أَكْبَرُ</div>
+        <div class="zikr-roman" id="zikrRoman">Allahu Akbar</div>
+        <div class="zikr-step" id="zikrStepInfo">Step 1 of 3 • Target: 34</div>
+
+        <div class="tasbeeh-ring" onclick="tapTasbeeh()">
+          <div class="t-count" id="tasbeehCount">0</div>
+          <div class="t-target" id="tasbeehTarget">/ 34</div>
+          <div class="t-tap-hint">Tap Circle to Count</div>
+        </div>
+
+        <button type="button" class="chip-btn" style="max-width:160px;margin:0 auto;" onclick="resetTasbeeh()">↻ Reset Tasbeeh</button>
+      </div>
+    </div>
+
+    <!-- PANEL 3: DUAS -->
+    <div class="panel" id="panel-duas">
+      <div class="dua-card open">
+        <div class="dua-head" onclick="this.parentElement.classList.toggle('open')">
+          <span>🤲 Dua-e-Faraj (Imam-e-Zamana a.t.f.s.)</span><span>▾</span>
+        </div>
+        <div class="dua-body">
+          <div class="arabic-block">اَللّٰهُمَّ كُنْ لِوَلِيِّكَ الْحُجَّةِ بْنِ الْحَسَنِ، صَلَوَاتُكَ عَلَيْهِ وَعَلٰى آلِبَائِهِ، فِي هٰذِهِ السَّاعَةِ وَفِي كُلِّ سَاعَةٍ، وَلِيّاً وَحَافِظاً، وَقَائِداً وَنَاصِراً، وَدَلِيلاً وَعَيْناً، حَتّٰى تُسْكِنَهُ أَرْضَكَ طَوْعاً، وَتُمَتِّعَهُ فِيهَا طَوِيلاً</div>
+          <div class="roman-block">Allahumma kun li-waliyyikal Hujjatibnil Hasan, salawatuka alayhi wa ala aabaa-ihi, fi hazihis-sa'ati wa fi kulli sa'ah, waliyyan wa hafizan, wa qa'idan wa nasiran, wa dalilan wa ayna, hatta tuskinahu ardaka taw'a, wa tumatti'ahu fiha tawila.</div>
+        </div>
+      </div>
+
+      <div class="dua-card">
+        <div class="dua-head" onclick="this.parentElement.classList.toggle('open')">
+          <span>🖤 Daily Salam-e-Imam Hussain (a.s.)</span><span>▾</span>
+        </div>
+        <div class="dua-body">
+          <div class="arabic-block">اَلسَّلَامُ عَلَيْكَ يَا أَبَا عَبْدِ اللّٰهِ وَعَلٰى الْحُسَيْنِ وَعَلٰى عَلِيِّ بْنِ الْحُسَيْنِ وَعَلٰى أَوْلَادِ الْحُسَيْنِ وَعَلٰى أَصْحَابِ الْحُسَيْنِ</div>
+          <div class="roman-block">Assalamu alayka ya Aba Abdillah. Assalamu alal-Hussain, wa ala Aliyyibnil-Hussain, wa ala Awladil-Hussain, wa ala Ashabil-Hussain (a.s.).</div>
+        </div>
+      </div>
+
+      <div class="dua-card">
+        <div class="dua-head" onclick="this.parentElement.classList.toggle('open')">
+          <span>🛡 Nad-e-Ali Sagheer</span><span>▾</span>
+        </div>
+        <div class="dua-body">
+          <div class="arabic-block">نَادِ عَلِيّاً مُظْهِرَ الْعَجَائِبِ، تَجِدْهُ عَوْناً لَكَ فِي النَّوَائِبِ، كُلُّ هَمٍّ وَغَمٍّ سَيَنْجَلِي بِوَلَايَتِكَ يَا عَلِيُّ يَا عَلِيُّ يَا عَلِيُّ</div>
+          <div class="roman-block">Nadi Aliyyan muzhiral aja'ib, tajid-hu awnan laka fin-nawa'ib, kullu hammin wa ghammin sayanjali, bi-walayatika Ya Ali, Ya Ali, Ya Ali (a.s.).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 4: CALENDAR -->
+    <div class="panel" id="panel-calendar">
+      <div class="t-mode-row">
+        <button type="button" class="chip-btn active" onclick="filterEvents('all', this)">All (42)</button>
+        <button type="button" class="chip-btn" onclick="filterEvents('wiladat', this)">🌹 Wiladat</button>
+        <button type="button" class="chip-btn" onclick="filterEvents('shahadat', this)">🖤 Shahadat</button>
+      </div>
+      <input type="text" class="search-inp" id="evSearch" placeholder="Search Imam Ali, Fatima (s.a.), Muharram, Rajab..." oninput="renderEvents()" />
+      <div id="eventsContainer"></div>
+    </div>
+
+    <!-- PANEL 5: QIBLA -->
+    <div class="panel" id="panel-qibla">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:15px;font-weight:800;">Qibla Compass (Kaaba, Makkah)</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:4px;" id="qiblaDegText">Qibla Angle: ~266° West</div>
+        <div class="compass">
+          <div class="kaaba-dot">🕋</div>
+          <div class="needle" id="qiblaNeedle"></div>
+        </div>
+        <button type="button" class="chip-btn" style="max-width:230px;margin:0 auto;" onclick="enableCompass()">🧭 Activate Live Phone Compass</button>
+
+        <div class="masoom-day-box" style="text-align:left;margin-top:16px;">
+          <div class="md-lbl">🍎 Install on iPhone / Android</div>
+          <div class="md-zikr" style="color:var(--text);margin-top:6px;line-height:1.55;">
+            Open in <strong>Safari</strong> (iPhone) or <strong>Chrome</strong> (Android) → Tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" id="nav-namaz" onclick="switchTab('namaz', this)"><span class="ni">🕐</span><span>Namaz</span></button>
+    <button type="button" class="nav-item" id="nav-tasbeeh" onclick="switchTab('tasbeeh', this)"><span class="ni">📿</span><span>Tasbeeh</span></button>
+    <button type="button" class="nav-item" id="nav-duas" onclick="switchTab('duas', this)"><span class="ni">📖</span><span>Duas</span></button>
+    <button type="button" class="nav-item" id="nav-cal" onclick="switchTab('calendar', this)"><span class="ni">📅</span><span>Calendar</span></button>
+    <button type="button" class="nav-item" id="nav-qibla" onclick="switchTab('qibla', this)"><span class="ni">🧭</span><span>Qibla</span></button>
+  </nav>
+
+  <script>
+    var userLat = 28.5993;
+    var userLng = 77.4542;
+    var activeCityName = "Noida / Greater Noida";
+    var hijriOffset = -1;
+    try {
+      var savedOff = localStorage.getItem("shia_hijri_offset");
+      if (savedOff !== null) hijriOffset = parseInt(savedOff, 10);
+    } catch(e) {}
+
+    var HIJRI_MONTHS_URDU = [
+      "Muharram-ul-Haram", "Safar-ul-Muzaffar", "Rabi-ul-Awwal", "Rabi-us-Sani",
+      "Jamadi-ul-Awwal", "Jamadi-us-Sani", "Rajab-ul-Murajjab", "Shaban-ul-Moazzam",
+      "Ramazan-ul-Mubarak", "Shawwal-ul-Mukarram", "Ziqad-ul-Haram", "Zilhajj-ul-Haram"
+    ];
+
+    var DAY_MASOOM = [
+      { masoom: "Sunday: Amir-ul-Momineen Imam Ali (a.s.) & Bibi Fatima Zahra (s.a.)", zikr: "100x Ya Zal-Jalali wal-Ikram" },
+      { masoom: "Monday: Imam Hasan (a.s.) & Imam Hussain (a.s.)", zikr: "100x Ya Qazi-al-Hajat" },
+      { masoom: "Tuesday: Imam Zain-ul-Abideen, Imam Baqir & Imam Sadiq (a.s.)", zikr: "100x Ya Arhamar-Rahimeen" },
+      { masoom: "Wednesday: Imam Musa Kazim, Imam Rida, Imam Taqi & Imam Naqi (a.s.)", zikr: "100x Ya Hayyu Ya Qayyum" },
+      { masoom: "Thursday: Imam Hasan al-Askari (a.s.)", zikr: "100x La ilaha illallahul Malikul Haqqul Mubeen" },
+      { masoom: "Friday: Imam Muhammad al-Mahdi Sahib-uz-Zaman (a.t.f.s.)", zikr: "100x Allahumma Salli ala Muhammad wa Aali Muhammad" },
+      { masoom: "Saturday: Holy Prophet Muhammad Mustafa (s.a.w.w.)", zikr: "100x Ya Rabbal Aalameen" }
+    ];
+
+    var MASOOMEEN_EVENTS = [
+      { m: 1, d: 1, type: "shahadat", title: "Start of Aza-e-Hussaini (1st Muharram)" },
+      { m: 1, d: 7, type: "shahadat", title: "Water Bandish on Ahlulbayt (a.s.) in Karbala" },
+      { m: 1, d: 9, type: "shahadat", title: "Shab-e-Ashura / Tasua-e-Hussaini" },
+      { m: 1, d: 10, type: "shahadat", title: "Roz-e-Ashura: Shahadat of Imam Hussain (a.s.)" },
+      { m: 1, d: 25, type: "shahadat", title: "Shahadat of 4th Imam Ali Zain-ul-Abideen (a.s.)" },
+      { m: 2, d: 7, type: "wiladat", title: "Wiladat of 7th Imam Musa al-Kazim (a.s.)" },
+      { m: 2, d: 17, type: "shahadat", title: "Shahadat of 8th Imam Ali al-Rida (a.s.)" },
+      { m: 2, d: 20, type: "shahadat", title: "Chehlum / Arbaeen of Imam Hussain (a.s.)" },
+      { m: 2, d: 28, type: "shahadat", title: "Wafat of Prophet Muhammad (s.a.w.w.) & Shahadat of 2nd Imam Hasan (a.s.)" },
+      { m: 3, d: 8, type: "shahadat", title: "Shahadat of 11th Imam Hasan al-Askari (a.s.)" },
+      { m: 3, d: 9, type: "wiladat", title: "Eid-e-Zahra (s.a.) / Imamat of Imam Mahdi (a.t.f.s.)" },
+      { m: 3, d: 17, type: "wiladat", title: "Wiladat of Prophet Muhammad (s.a.w.w.) & 6th Imam Jafar al-Sadiq (a.s.)" },
+      { m: 4, d: 8, type: "wiladat", title: "Wiladat of 11th Imam Hasan al-Askari (a.s.)" },
+      { m: 5, d: 5, type: "wiladat", title: "Wiladat of Bibi Zainab bint Ali (s.a.)" },
+      { m: 5, d: 13, type: "shahadat", title: "Shahadat of Bibi Fatima Zahra (s.a.) (Fatimiyah I)" },
+      { m: 6, d: 3, type: "shahadat", title: "Shahadat of Bibi Fatima Zahra (s.a.) (Fatimiyah II)" },
+      { m: 6, d: 20, type: "wiladat", title: "Wiladat of Khatoon-e-Jannat Bibi Fatima Zahra (s.a.)" },
+      { m: 7, d: 1, type: "wiladat", title: "Wiladat of 5th Imam Muhammad al-Baqir (a.s.)" },
+      { m: 7, d: 3, type: "shahadat", title: "Shahadat of 10th Imam Ali al-Naqi al-Hadi (a.s.)" },
+      { m: 7, d: 10, type: "wiladat", title: "Wiladat of 9th Imam Muhammad al-Taqi al-Jawad (a.s.)" },
+      { m: 7, d: 13, type: "wiladat", title: "Wiladat of 1st Imam Ali ibn Abi Talib (a.s.) inside Kaaba" },
+      { m: 7, d: 15, type: "shahadat", title: "Wafat of Bibi Zainab bint Ali (s.a.)" },
+      { m: 7, d: 25, type: "shahadat", title: "Shahadat of 7th Imam Musa al-Kazim (a.s.)" },
+      { m: 7, d: 27, type: "wiladat", title: "Eid-e-Mab'ath (Declaration of Prophethood)" },
+      { m: 8, d: 3, type: "wiladat", title: "Wiladat of 3rd Imam Hussain ibn Ali (a.s.)" },
+      { m: 8, d: 4, type: "wiladat", title: "Wiladat of Hazrat Abbas Alamdar (a.s.)" },
+      { m: 8, d: 5, type: "wiladat", title: "Wiladat of 4th Imam Ali Zain-ul-Abideen (a.s.)" },
+      { m: 8, d: 11, type: "wiladat", title: "Wiladat of Hazrat Ali Akbar (a.s.)" },
+      { m: 8, d: 15, type: "wiladat", title: "Wiladat of 12th Imam Mahdi (a.t.f.s.) (15 Shaban)" },
+      { m: 9, d: 15, type: "wiladat", title: "Wiladat of 2nd Imam Hasan al-Mujtaba (a.s.)" },
+      { m: 9, d: 19, type: "shahadat", title: "Shab-e-Zarbat of Imam Ali (a.s.)" },
+      { m: 9, d: 21, type: "shahadat", title: "Shahadat of Amir-ul-Momineen Imam Ali (a.s.)" },
+      { m: 10, d: 1, type: "wiladat", title: "Eid-ul-Fitr" },
+      { m: 10, d: 25, type: "shahadat", title: "Shahadat of 6th Imam Jafar al-Sadiq (a.s.)" },
+      { m: 11, d: 11, type: "wiladat", title: "Wiladat of 8th Imam Ali al-Rida (a.s.)" },
+      { m: 11, d: 29, type: "shahadat", title: "Shahadat of 9th Imam Muhammad al-Taqi al-Jawad (a.s.)" },
+      { m: 12, d: 7, type: "shahadat", title: "Shahadat of 5th Imam Muhammad al-Baqir (a.s.)" },
+      { m: 12, d: 9, type: "shahadat", title: "Shahadat of Hazrat Muslim ibn Aqeel (a.s.) & Arafah" },
+      { m: 12, d: 10, type: "wiladat", title: "Eid-ul-Azha" },
+      { m: 12, d: 15, type: "wiladat", title: "Wiladat of 10th Imam Ali al-Naqi al-Hadi (a.s.)" },
+      { m: 12, d: 18, type: "wiladat", title: "Eid-e-Ghadeer-e-Khum (Announcement of Wilayat)" },
+      { m: 12, d: 24, type: "wiladat", title: "Eid-e-Mubahila" }
+    ];
+
+    var currentFilter = "all";
+    var currentHijri = { day: 1, month: 1, year: 1448 };
+    var prayerTimingsToday = null;
+    var countdownInterval = null;
+    var hijriLookupMap = {};
+
+    function saveUserLocation() {
+      try { localStorage.setItem("shia_saved_loc", JSON.stringify({ lat: userLat, lng: userLng, name: activeCityName })); } catch(e) {}
+    }
+
+    function loadSavedLocation() {
+      try {
+        var raw = localStorage.getItem("shia_saved_loc");
+        if (raw) {
+          var obj = JSON.parse(raw);
+          if (obj && obj.lat && obj.lng && obj.name) {
+            userLat = obj.lat; userLng = obj.lng; activeCityName = obj.name;
+            saveUserLocation(); document.getElementById("activeCityLabel").innerHTML = activeCityName; var sel = document.getElementById("citySelector"); var matched = false; for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value.indexOf(activeCityName)!==-1){ sel.selectedIndex=i; matched=true; break; } } if(!matched){ var customOpt = document.createElement("option"); customOpt.value = userLat+","+userLng+","+activeCityName; customOpt.text = activeCityName; customOpt.selected = true; sel.insertBefore(customOpt, sel.firstChild); }
+          }
+        }
+      } catch(e) {}
+    }
+
+    function selectPresetCity(val) {
+      var p = val.split(",");
+      userLat = parseFloat(p[0]);
+      userLng = parseFloat(p[1]);
+      activeCityName = p.slice(2).join(",");
+      saveUserLocation(); document.getElementById("activeCityLabel").innerHTML = activeCityName; var sel = document.getElementById("citySelector"); var matched = false; for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value.indexOf(activeCityName)!==-1){ sel.selectedIndex=i; matched=true; break; } } if(!matched){ var customOpt = document.createElement("option"); customOpt.value = userLat+","+userLng+","+activeCityName; customOpt.text = activeCityName; customOpt.selected = true; sel.insertBefore(customOpt, sel.firstChild); }
+      document.getElementById("indiaSearchResults").style.display = "none";
+      saveUserLocation();
+      fetchNamazTimings();
+    }
+
+    function getLocalPresetMatches(q) {
+      var ql = q.toLowerCase();
+      var matches = [];
+      document.querySelectorAll("#citySelector option").forEach(function(opt) {
+        var txt = (opt.text + " " + opt.value).toLowerCase();
+        if (txt.indexOf(ql) !== -1 || (ql.indexOf("naug") !== -1 && txt.indexOf("naug") !== -1)) {
+          var sp = opt.value.split(",");
+          matches.push({ lat: sp[0], lon: sp[1], label: sp.slice(2).join(",") });
+        }
+      });
+      return matches;
+    }
+
+    function renderSearchDropdown(items) {
+      var resBox = document.getElementById("indiaSearchResults");
+      if (!items || items.length === 0) {
+        resBox.innerHTML = '<div class="s-res-item" style="color:#b91c1c;">No place found. Try entering District name or 6-digit PIN code.</div>';
+        resBox.style.display = "block";
+        return;
+      }
+      var html = "";
+      items.forEach(function(it) {
+        var safe = it.label.replace(/'/g, "").replace(/"/g, "");
+        html += '<div class="s-res-item" onclick="applySearchedPlace(' + it.lat + ',' + it.lon + ',\'' + safe + '\')">📍 ' + it.label + '</div>';
+      });
+      resBox.innerHTML = html;
+      resBox.style.display = "block";
+    }
+
+    function autoSuggestIndia() {
+      var q = (document.getElementById("indiaPlaceInput").value || "").trim();
+      var resBox = document.getElementById("indiaSearchResults");
+      if (q.length < 2) { resBox.style.display = "none"; return; }
+      var loc = getLocalPresetMatches(q);
+      if (loc.length > 0) renderSearchDropdown(loc);
+    }
+
+    function searchIndiaPlace() {
+      var q = (document.getElementById("indiaPlaceInput").value || "").trim();
+      var resBox = document.getElementById("indiaSearchResults");
+      if (q.length < 2) { resBox.style.display = "none"; return; }
+
+      var combined = getLocalPresetMatches(q);
+      resBox.style.display = "block";
+      resBox.innerHTML = '<div class="s-res-item">Searching all over India for "' + q + '"...</div>';
+
+      // Fast OpenStreetMap Nominatim + Photon dual lookup for any Indian village, town, or PIN code
+      var nomUrl = "https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=6&q=" + encodeURIComponent(q);
+      fetch(nomUrl)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data && data.length > 0) {
+            data.forEach(function(d) {
+              var shortLbl = d.display_name.split(",").slice(0, 3).join(",").trim();
+              combined.push({ lat: d.lat, lon: d.lon, label: shortLbl });
+            });
+            renderSearchDropdown(combined);
+          } else {
+            return fetch("https://photon.komoot.io/api/?q=" + encodeURIComponent(q + " India") + "&limit=6")
+              .then(function(r2) { return r2.json(); })
+              .then(function(pData) {
+                if (pData && pData.features) {
+                  pData.features.forEach(function(ft) {
+                    var pr = ft.properties || {};
+                    var gm = ft.geometry || {};
+                    if (gm.coordinates) {
+                      var nm = [pr.name, pr.city || pr.county || pr.district, pr.state].filter(Boolean).join(", ");
+                      combined.push({ lat: gm.coordinates[1], lon: gm.coordinates[0], label: nm });
+                    }
+                  });
+                }
+                renderSearchDropdown(combined);
+              });
+          }
+        })
+        .catch(function() {
+          renderSearchDropdown(combined);
+        });
+    }
+
+    function applySearchedPlace(lat, lon, label) {
+      userLat = parseFloat(lat);
+      userLng = parseFloat(lon);
+      activeCityName = label;
+      saveUserLocation(); document.getElementById("activeCityLabel").innerHTML = activeCityName; var sel = document.getElementById("citySelector"); var matched = false; for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value.indexOf(activeCityName)!==-1){ sel.selectedIndex=i; matched=true; break; } } if(!matched){ var customOpt = document.createElement("option"); customOpt.value = userLat+","+userLng+","+activeCityName; customOpt.text = activeCityName; customOpt.selected = true; sel.insertBefore(customOpt, sel.firstChild); }
+      document.getElementById("indiaPlaceInput").value = label;
+      document.getElementById("indiaSearchResults").style.display = "none";
+      saveUserLocation();
+      fetchNamazTimings();
+    }
+
+    function detectLocation() {
+      document.getElementById("activeCityLabel").innerHTML = "Detecting GPS...";
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          userLat = pos.coords.latitude;
+          userLng = pos.coords.longitude;
+          activeCityName = "GPS (" + userLat.toFixed(3) + ", " + userLng.toFixed(3) + ")";
+          saveUserLocation(); document.getElementById("activeCityLabel").innerHTML = activeCityName; var sel = document.getElementById("citySelector"); var matched = false; for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value.indexOf(activeCityName)!==-1){ sel.selectedIndex=i; matched=true; break; } } if(!matched){ var customOpt = document.createElement("option"); customOpt.value = userLat+","+userLng+","+activeCityName; customOpt.text = activeCityName; customOpt.selected = true; sel.insertBefore(customOpt, sel.firstChild); }
+          fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat=" + userLat + "&lon=" + userLng)
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+              if (d && d.address) {
+                var a = d.address;
+                var locName = a.suburb || a.village || a.town || a.city || a.county || "";
+                var stName = a.state_district || a.state || "";
+                if (locName) {
+                  activeCityName = locName + (stName ? ", " + stName : "");
+                  saveUserLocation(); document.getElementById("activeCityLabel").innerHTML = activeCityName; var sel = document.getElementById("citySelector"); var matched = false; for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value.indexOf(activeCityName)!==-1){ sel.selectedIndex=i; matched=true; break; } } if(!matched){ var customOpt = document.createElement("option"); customOpt.value = userLat+","+userLng+","+activeCityName; customOpt.text = activeCityName; customOpt.selected = true; sel.insertBefore(customOpt, sel.firstChild); }
+                }
+              }
+              saveUserLocation();
+            })
+            .catch(function() { saveUserLocation(); });
+          fetchNamazTimings();
+        },
+        function() { saveUserLocation(); document.getElementById("activeCityLabel").innerHTML = activeCityName; var sel = document.getElementById("citySelector"); var matched = false; for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value.indexOf(activeCityName)!==-1){ sel.selectedIndex=i; matched=true; break; } } if(!matched){ var customOpt = document.createElement("option"); customOpt.value = userLat+","+userLng+","+activeCityName; customOpt.text = activeCityName; customOpt.selected = true; sel.insertBefore(customOpt, sel.firstChild); } },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function getHijriFromDate(dateObj) {
+      var d = new Date(dateObj.getTime());
+      d.setDate(d.getDate() + hijriOffset);
+      try {
+        var fmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" });
+        var parts = fmt.formatToParts(d);
+        var hDay = 1, hMonth = 1, hYear = 1448;
+        parts.forEach(function(p) {
+          if (p.type === "day") hDay = parseInt(p.value, 10);
+          if (p.type === "month") hMonth = parseInt(p.value, 10);
+          if (p.type === "year") hYear = parseInt(p.value, 10);
+        });
+        return { day: hDay, month: hMonth, year: hYear };
+      } catch (e) {
+        return { day: 15, month: 6, year: 1448 };
+      }
+    }
+
+    function buildExactGregorianMap() {
+      hijriLookupMap = {};
+      var base = new Date();
+      base.setHours(12, 0, 0, 0);
+      for (var i = 0; i <= 370; i++) {
+        var cand = new Date(base.getTime());
+        cand.setDate(base.getDate() + i);
+        var h = getHijriFromDate(cand);
+        var key = h.month + "-" + h.day;
+        if (!hijriLookupMap[key]) {
+          hijriLookupMap[key] = {
+            daysAway: i,
+            dateStr: "~" + cand.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+          };
+        }
+      }
+    }
+
+    function getEventMatch(m, d) {
+      var key = m + "-" + d;
+      if (hijriLookupMap[key]) return hijriLookupMap[key];
+      var fbKey = m + "-" + Math.max(1, d - 1);
+      if (hijriLookupMap[fbKey]) return { daysAway: hijriLookupMap[fbKey].daysAway + 1, dateStr: hijriLookupMap[fbKey].dateStr };
+      return { daysAway: 365, dateStr: "Tentative" };
+    }
+
+    function updateDates() {
+      var now = new Date();
+      currentHijri = getHijriFromDate(now);
+      buildExactGregorianMap();
+
+      var mName = HIJRI_MONTHS_URDU[currentHijri.month - 1] || "Hijri";
+      document.getElementById("hijriDateDisplay").innerHTML = currentHijri.day + " " + mName + " " + currentHijri.year + " AH";
+      document.getElementById("gregDateDisplay").innerHTML = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " (India Moon: " + (hijriOffset >= 0 ? "+" + hijriOffset : hijriOffset) + "d)";
+
+      var dm = DAY_MASOOM[now.getDay()];
+      document.getElementById("dayMasoomVal").innerHTML = dm.masoom;
+      document.getElementById("dayZikrVal").innerHTML = "📿 Recommended Zikr: <strong>" + dm.zikr + "</strong>";
+
+      updateUpcomingBanner();
+      renderEvents();
+    }
+
+    function adjustHijri(delta) {
+      hijriOffset += delta;
+      try { localStorage.setItem("shia_hijri_offset", String(hijriOffset)); } catch(e) {}
+      updateDates();
+    }
+
+    function updateUpcomingBanner() {
+      var best = null, bestDays = 9999;
+      MASOOMEEN_EVENTS.forEach(function(ev) {
+        var info = getEventMatch(ev.m, ev.d);
+        if (info.daysAway < bestDays) { bestDays = info.daysAway; best = { ev: ev, info: info }; }
+      });
+      if (best) {
+        var mName = HIJRI_MONTHS_URDU[best.ev.m - 1];
+        var dayLabel = best.info.daysAway === 0 ? "TODAY!" : "In " + best.info.daysAway + " days (" + best.info.dateStr + ")";
+        document.getElementById("upIcon").innerHTML = best.ev.type === "wiladat" ? "🌹" : "🖤";
+        document.getElementById("upTag").innerHTML = best.ev.d + " " + mName.split("-")[0] + " • " + dayLabel;
+        document.getElementById("upTitle").innerHTML = best.ev.title;
+      }
+    }
+
+    function renderEvents() {
+      var q = (document.getElementById("evSearch").value || "").toLowerCase();
+      var box = document.getElementById("eventsContainer");
+      var enriched = MASOOMEEN_EVENTS.map(function(ev) { return { ev: ev, info: getEventMatch(ev.m, ev.d) }; });
+      enriched.sort(function(a, b) { return a.info.daysAway - b.info.daysAway; });
+
+      var html = "";
+      enriched.forEach(function(item) {
+        var ev = item.ev, info = item.info;
+        if (currentFilter !== "all" && ev.type !== currentFilter) return;
+        var mName = HIJRI_MONTHS_URDU[ev.m - 1];
+        var fullText = (ev.title + " " + mName + " " + ev.d + " " + info.dateStr).toLowerCase();
+        if (q && fullText.indexOf(q) === -1) return;
+
+        var badgeCls = ev.type === "wiladat" ? "ev-wiladat" : "ev-shahadat";
+        var badgeTxt = ev.type === "wiladat" ? "Wiladat / Eid" : "Shahadat / Aza";
+        var leftDaysTxt = info.daysAway === 0 ? "TODAY" : "in " + info.daysAway + "d";
+
+        html += '<div class="event-item">' +
+          '<div><span class="ev-badge ' + badgeCls + '">' + badgeTxt + '</span><span class="ev-days-pill">• ' + leftDaysTxt + '</span><div class="ev-name">' + ev.title + '</div></div>' +
+          '<div class="ev-date">' + ev.d + ' ' + mName.split("-")[0] + '<br><span style="font-size:11px;color:var(--muted);font-weight:600;">' + info.dateStr + '</span></div>' +
+        '</div>';
+      });
+      box.innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--muted);">No matching event found.</div>';
+    }
+
+    function filterEvents(type, btn) {
+      currentFilter = type;
+      btn.parentElement.querySelectorAll(".chip-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      renderEvents();
+    }
+
+    function format12h(hhmm) {
+      var clean = hhmm.split(" ")[0];
+      var parts = clean.split(":");
+      var h = parseInt(parts[0], 10), m = parts[1];
+      var ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12; if (h === 0) h = 12;
+      return (h < 10 ? "0" + h : h) + ":" + m + " " + ampm;
+    }
+
+    function fetchNamazTimings() {
+      var url = "https://api.aladhan.com/v1/timings?latitude=" + userLat + "&longitude=" + userLng + "&method=0&midnightMode=1";
+      fetch(url)
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          if (!res || !res.data || !res.data.timings) throw new Error("API error");
+          prayerTimingsToday = res.data.timings;
+          renderNamazList();
+          startCountdown();
+          computeQibla();
+        })
+        .catch(function() {
+          document.getElementById("prayerList").innerHTML = '<div style="text-align:center;padding:16px;color:#ef4444;">Unable to load timings. Check internet connection.</div>';
+        });
+    }
+
+    function renderNamazList() {
+      if (!prayerTimingsToday) return;
+      var t = prayerTimingsToday;
+      var items = [
+        { key: "Imsak", label: "Sehri / Imsak", urdu: "سحری", jafari: false },
+        { key: "Fajr", label: "Subh-e-Sadiq (Fajr)", urdu: "فجر", jafari: true },
+        { key: "Sunrise", label: "Tulu-e-Aftab (Sunrise)", urdu: "طلوع", jafari: false },
+        { key: "Dhuhr", label: "Zawal / Zohr", urdu: "ظهر", jafari: true },
+        { key: "Asr", label: "Asr (Fazilat)", urdu: "عصر", jafari: false },
+        { key: "Sunset", label: "Ghuroob-e-Aftab", urdu: "غروب", jafari: false },
+        { key: "Maghrib", label: "Maghrib (Shia Jafari)", urdu: "مغرب", jafari: true },
+        { key: "Isha", label: "Isha (Fazilat)", urdu: "عشاء", jafari: false },
+        { key: "Midnight", label: "Nisf-e-Shab (Shia Midnight)", urdu: "نصف شب", jafari: false }
+      ];
+      var html = "";
+      items.forEach(function(it) {
+        if (!t[it.key]) return;
+        var cls = "prayer-row" + (it.jafari ? " highlight-jafari" : "");
+        html += '<div class="' + cls + '" id="row-' + it.key + '">' +
+          '<div class="p-left"><span class="p-name">' + it.label + '</span><span class="p-urdu">' + it.urdu + '</span></div>' +
+          '<div class="p-time">' + format12h(t[it.key]) + '</div>' +
+        '</div>';
+      });
+      document.getElementById("prayerList").innerHTML = html;
+    }
+
+    function shareTodayTimings() {
+      if (!prayerTimingsToday) return;
+      var t = prayerTimingsToday;
+      var hTxt = document.getElementById("hijriDateDisplay").innerText;
+      var msg = "*Gowali Shia App (" + activeCityName + ")*\n" +
+        "Date: " + hTxt + "\n\n" +
+        "- Sehri (Imsak): " + format12h(t.Imsak) + "\n" +
+        "- Fajr: " + format12h(t.Fajr) + "\n" +
+        "- Sunrise: " + format12h(t.Sunrise) + "\n" +
+        "- Zohr: " + format12h(t.Dhuhr) + "\n" +
+        "- Maghrib (Jafari): " + format12h(t.Maghrib) + "\n" +
+        "- Nisf-e-Shab: " + format12h(t.Midnight) + "\n\n" +
+        "Live App & Masoomeen Calendar:\nhttps://shianamaz.surge.sh";
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    function startCountdown() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      var trackKeys = [
+        { key: "Fajr", name: "Fajr (Subh-e-Sadiq)" },
+        { key: "Sunrise", name: "Tulu-e-Aftab (Qaza Fajr)" },
+        { key: "Dhuhr", name: "Zohr & Asr" },
+        { key: "Maghrib", name: "Maghrib & Isha" }
+      ];
+      function tick() {
+        if (!prayerTimingsToday) return;
+        var now = new Date();
+        var nextObj = null, targetDate = null;
+        for (var i = 0; i < trackKeys.length; i++) {
+          var raw = prayerTimingsToday[trackKeys[i].key].split(" ")[0].split(":");
+          var cand = new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(raw[0], 10), parseInt(raw[1], 10), 0);
+          if (cand > now) { nextObj = trackKeys[i]; targetDate = cand; break; }
+        }
+        if (!nextObj) {
+          var rawF = prayerTimingsToday["Fajr"].split(" ")[0].split(":");
+          nextObj = trackKeys[0];
+          targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, parseInt(rawF[0], 10), parseInt(rawF[1], 10), 0);
+        }
+        document.querySelectorAll(".prayer-row").forEach(function(r) { r.classList.remove("next-up"); });
+        var activeRow = document.getElementById("row-" + nextObj.key);
+        if (activeRow) activeRow.classList.add("next-up");
+
+        var diffSec = Math.max(0, Math.floor((targetDate - now) / 1000));
+        var hh = Math.floor(diffSec / 3600), mm = Math.floor((diffSec % 3600) / 60), ss = diffSec % 60;
+        document.getElementById("nextPrayerName").innerHTML = nextObj.name;
+        document.getElementById("nextPrayerTimer").innerHTML =
+          (hh < 10 ? "0" + hh : hh) + ":" + (mm < 10 ? "0" + mm : mm) + ":" + (ss < 10 ? "0" + ss : ss);
+      }
+      tick();
+      countdownInterval = setInterval(tick, 1000);
+    }
+
+    var tasbeehMode = "zahra", zahraStage = 0, tCount = 0;
+    var ZAHRA_STAGES = [
+      { ar: "اللّٰهُ أَكْبَرُ", ro: "Allahu Akbar", max: 34, step: "Step 1 of 3" },
+      { ar: "اَلْحَمْدُ لِلّٰهِ", ro: "Alhamdulillah", max: 33, step: "Step 2 of 3" },
+      { ar: "سُبْحَانَ اللّٰهِ", ro: "SubhanAllah", max: 33, step: "Step 3 of 3" }
+    ];
+
+    function setTasbeehMode(m) {
+      tasbeehMode = m;
+      document.getElementById("modeZahraBtn").classList.toggle("active", m === "zahra");
+      document.getElementById("modeFreeBtn").classList.toggle("active", m === "free");
+      resetTasbeeh();
+    }
+
+    function updateTasbeehUI() {
+      if (tasbeehMode === "free") {
+        document.getElementById("zikrArabic").innerHTML = "اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَآلِ مُحَمَّدٍ";
+        document.getElementById("zikrRoman").innerHTML = "Salawat / Open Zikr";
+        document.getElementById("zikrStepInfo").innerHTML = "Continuous Counter";
+        document.getElementById("tasbeehCount").innerHTML = tCount;
+        document.getElementById("tasbeehTarget").innerHTML = "Total";
+        return;
+      }
+      if (zahraStage >= 3) {
+        document.getElementById("zikrArabic").innerHTML = "مَا شَاءَ اللّٰهُ";
+        document.getElementById("zikrRoman").innerHTML = "Tasbeeh Mukammal! (100/100)";
+        document.getElementById("zikrStepInfo").innerHTML = "Recite 1x La ilaha illallah & Salawat";
+        document.getElementById("tasbeehCount").innerHTML = "100";
+        document.getElementById("tasbeehTarget").innerHTML = "Completed";
+        return;
+      }
+      var st = ZAHRA_STAGES[zahraStage];
+      document.getElementById("zikrArabic").innerHTML = st.ar;
+      document.getElementById("zikrRoman").innerHTML = st.ro;
+      document.getElementById("zikrStepInfo").innerHTML = st.step + " • Target: " + st.max;
+      document.getElementById("tasbeehCount").innerHTML = tCount;
+      document.getElementById("tasbeehTarget").innerHTML = "/ " + st.max;
+    }
+
+    function tapTasbeeh() {
+      if (navigator.vibrate) navigator.vibrate(25);
+      if (tasbeehMode === "free") { tCount++; updateTasbeehUI(); return; }
+      if (zahraStage >= 3) { resetTasbeeh(); return; }
+      tCount++;
+      if (tCount >= ZAHRA_STAGES[zahraStage].max) {
+        if (navigator.vibrate) navigator.vibrate([60, 40, 80]);
+        zahraStage++; tCount = 0;
+      }
+      updateTasbeehUI();
+    }
+
+    function resetTasbeeh() { zahraStage = 0; tCount = 0; updateTasbeehUI(); }
+
+    var qiblaBearing = 266;
+    function computeQibla() {
+      var kLat = 21.4225 * Math.PI / 180, kLng = 39.8262 * Math.PI / 180;
+      var pLat = userLat * Math.PI / 180, pLng = userLng * Math.PI / 180;
+      var dLng = kLng - pLng;
+      var y = Math.sin(dLng);
+      var x = Math.cos(pLat) * Math.tan(kLat) - Math.sin(pLat) * Math.cos(dLng);
+      qiblaBearing = Math.round((Math.atan2(y, x) * 180 / Math.PI + 360) % 360);
+      document.getElementById("qiblaDegText").innerHTML = "Qibla Angle from North: <strong>" + qiblaBearing + "°</strong> (" + activeCityName + ")";
+      document.getElementById("qiblaNeedle").style.transform = "rotate(" + qiblaBearing + "deg)";
+    }
+
+    var compassActive = false;
+    function enableCompass() {
+      var btn = document.querySelector("#panel-qibla .chip-btn");
+      function startListening() {
+        if (compassActive) return;
+        compassActive = true;
+        if ("ondeviceorientationabsolute" in window) {
+          window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+        } else {
+          window.addEventListener("deviceorientation", handleOrientation, true);
+        }
+        if (btn) btn.innerHTML = "✅ Live Compass Active (Phone flat rakhein)";
+      }
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        DeviceOrientationEvent.requestPermission().then(function(state) {
+          if (state === "granted") startListening();
+          else alert("Compass permission denied.");
+        }).catch(function() { alert("Compass permission error."); });
+      } else {
+        startListening();
+      }
+    }
+    function handleOrientation(e) {
+      var heading = null;
+      if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) {
+        heading = e.webkitCompassHeading;
+      } else if (typeof e.alpha === "number" && !isNaN(e.alpha)) {
+        heading = (360 - e.alpha) % 360;
+      }
+      if (heading !== null) {
+        var rot = (qiblaBearing - heading + 360) % 360;
+        var needle = document.getElementById("qiblaNeedle");
+        if (needle) needle.style.transform = "rotate(" + rot + "deg)";
+      }
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".nav-item").forEach(function(b) { b.classList.remove("active"); });
+      document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+      document.getElementById("panel-" + id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleTheme() {
+      var isDark = document.body.classList.toggle("dark");
+      document.getElementById("themeBtn").innerHTML = isDark ? "☀ Light" : "🌙 Dark";
+      try { localStorage.setItem("shia_app_theme", isDark ? "dark" : "light"); } catch(e) {}
+    }
+    try { if (localStorage.getItem("shia_app_theme") === "dark") toggleTheme(); } catch(e) {}
+
+    loadSavedLocation();
+    updateDates();
+    updateTasbeehUI();
+    fetchNamazTimings();
+  </script>
+</body>
+</html>
