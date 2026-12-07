@@ -1,0 +1,977 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#022c22" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Rose Help Desk" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Rose Tower Help Desk | Rose 1 (RT01) & Rose 2 (RT02)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --emerald-950: #022c22;
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-600: #059669;
+      --gold: #d4af37;
+      --gold-soft: #fef3c7;
+      --gold-text: #92400e;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at top center, #e2e8f0 0%, #f1f5f9 55%, #f8fafc 100%);
+      color: var(--text); min-height: 100vh; padding: 14px 12px 96px; display: flex; justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 640px; }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(145deg, #022c22 0%, #064e3b 58%, #065f46 100%);
+      color: #fff; border-radius: 24px; padding: 20px 18px;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      box-shadow: 0 20px 40px -16px rgba(2, 44, 34, 0.55);
+      position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: ""; position: absolute; top: -45px; right: -45px; width: 150px; height: 150px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, transparent 70%); pointer-events: none;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; position: relative; z-index: 2; }
+    .gold-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(212, 175, 55, 0.16); border: 1px solid rgba(212, 175, 55, 0.5);
+      color: #f3d98b; font-size: 10.5px; font-weight: 800; letter-spacing: 0.4px;
+      padding: 4px 10px; border-radius: 999px; text-transform: uppercase;
+    }
+    .hero h1 { font-size: 22px; font-weight: 800; margin-top: 8px; letter-spacing: -0.3px; }
+    .hero-sub { font-size: 12px; color: #a7f3d0; margin-top: 2px; font-weight: 500; }
+    .admin-btn {
+      background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px);
+      color: #fff; border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 12px; border-radius: 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .admin-btn.on { background: linear-gradient(135deg, #d4af37, #f3d98b); color: #022c22; border-color: #f3d98b; }
+
+    /* Glassmorphic KPI Cards */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; position: relative; z-index: 2; }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 10px 6px; text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 800; color: #fff; line-height: 1.1; }
+    .stat-lbl { font-size: 10px; color: #a7f3d0; font-weight: 700; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+
+    /* Tower Switcher */
+    .tower-filter { display: flex; gap: 6px; margin-top: 14px; background: rgba(0,0,0,0.22); padding: 4px; border-radius: 14px; position: relative; z-index: 2; }
+    .tf-btn {
+      flex: 1; padding: 8px 6px; border-radius: 10px; border: none;
+      background: transparent; color: #d1fae5; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    }
+    .tf-btn.active { background: #fff; color: var(--emerald-900); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+    /* Panels & Cards */
+    .panel { display: none; margin-top: 14px; }
+    .panel.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; margin-bottom: 12px; box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.08);
+    }
+    .sec-title { font-size: 15.5px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; color: var(--emerald-950); }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .inp, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 12px;
+      font-size: 13px; color: var(--text); background: var(--soft); outline: none; transition: border-color 0.15s;
+    }
+    .inp:focus, select:focus, textarea:focus { border-color: var(--emerald-600); background: #fff; }
+    textarea { resize: vertical; min-height: 82px; }
+
+    /* Visual 22-Flat Interactive Grid */
+    .picker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+    .picker-legend { font-size: 10.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .amber-dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; display: inline-block; }
+    .flat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin-bottom: 12px; }
+    .flat-tile {
+      position: relative; padding: 8px 4px; border-radius: 10px; border: 1.5px solid #e2e8f0;
+      background: #f8fafc; color: #334155; font-size: 11px; font-weight: 800; cursor: pointer;
+      text-align: center; transition: all 0.15s ease;
+    }
+    .flat-tile:hover { border-color: var(--emerald-600); background: #ecfdf5; }
+    .flat-tile.selected {
+      background: linear-gradient(135deg, #064e3b, #065f46); color: #f3d98b;
+      border-color: var(--gold); box-shadow: 0 4px 10px rgba(6, 78, 59, 0.28);
+    }
+    .flat-tile .dot {
+      position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: #f59e0b;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%; padding: 13px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+      color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 20px -8px rgba(6, 78, 59, 0.5);
+    }
+    .btn-wa {
+      padding: 8px 13px; border: none; border-radius: 10px; background: #16a34a; color: #fff;
+      font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-sm { padding: 7px 11px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .btn-del { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+    /* Chips & Tickets */
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
+      color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--emerald-900); color: #f3d98b; border-color: var(--emerald-900); }
+
+    .ticket-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 15px; margin-bottom: 11px; box-shadow: 0 6px 18px -12px rgba(15, 23, 42, 0.12);
+    }
+    .t-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .t-id { font-size: 12px; font-weight: 800; color: var(--emerald-800); }
+    .t-flat { font-size: 11.5px; font-weight: 800; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 2px 9px; border-radius: 8px; }
+    .status-pill { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .st-open { background: #fef2f2; color: #b91c1c; }
+    .st-progress { background: #fffbeb; color: #b45309; }
+    .st-resolved { background: #ecfdf5; color: #047857; }
+    .prio-pill { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 7px; background: #f1f5f9; color: #334155; }
+    .prio-Emergency { background: #dc2626; color: #fff; }
+    .prio-Urgent { background: #d97706; color: #fff; }
+    .t-cat { font-size: 14.5px; font-weight: 800; margin-top: 8px; color: var(--text); }
+    .t-desc { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.55; }
+    .t-meta { font-size: 11.5px; color: #64748b; margin-top: 9px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .t-note { margin-top: 9px; background: #f0fdf4; border-left: 3px solid #10b981; padding: 8px 11px; border-radius: 10px; font-size: 12px; color: #065f46; }
+    .t-actions { margin-top: 11px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .admin-box { margin-top: 11px; padding-top: 11px; border-top: 1px dashed #cbd5e1; display: grid; gap: 7px; }
+
+    /* Notices */
+    .notice-card {
+      background: var(--surface); border-left: 4px solid var(--gold); border-radius: 18px;
+      padding: 14px 15px; margin-bottom: 10px; border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .n-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .n-tag { font-size: 10.5px; font-weight: 800; color: #065f46; background: #ecfdf5; padding: 3px 9px; border-radius: 999px; }
+    .n-title { font-size: 16.5px; font-weight: 800; color: #022c22; margin-top: 8px; }
+    .n-body { font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 5px; line-height: 1.55; }
+
+    /* Contacts */
+    .contact-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 12px 13px;
+      border-radius: 14px; background: var(--soft); border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .c-name { font-size: 13.5px; font-weight: 800; }
+    .c-role { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .call-btn {
+      text-decoration: none; background: var(--emerald-900); color: #f3d98b;
+      padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 800; white-space: nowrap;
+    }
+
+    /* Modals */
+    .modal-bg { position: fixed; inset: 0; background: rgba(2, 44, 34, 0.62); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 22px; padding: 22px 20px; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 24px 48px rgba(0,0,0,0.28); }
+    .pin-err { color: #dc2626; font-size: 12px; font-weight: 700; margin-top: 6px; min-height: 16px; }
+
+    /* Floating Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 616px;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9); border-radius: 20px;
+      display: flex; justify-content: space-around; padding: 8px 6px; z-index: 99;
+      box-shadow: 0 14px 32px -10px rgba(2, 44, 34, 0.22);
+    }
+    .nav-btn { border: none; background: transparent; color: #64748b; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 700; cursor: pointer; padding: 5px 12px; border-radius: 12px; transition: all 0.15s; }
+    .nav-btn .ni { font-size: 18px; }
+    .nav-btn.active { color: var(--emerald-900); background: #ecfdf5; font-weight: 800; }
+
+    @media (max-width: 440px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <span class="gold-badge">✨ Rose 1 (RT01) • Rose 2 (RT02)</span>
+          <h1>Rose Tower Help Desk</h1>
+          <div class="hero-sub">44 Flats Resident Care & Maintenance Portal</div>
+        </div>
+        <button type="button" class="admin-btn" id="adminToggleBtn" onclick="openAdminModal()">🔒 Admin</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="stTotal">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-box"><div class="stat-num" id="stOpen" style="color:#fca5a5;">0</div><div class="stat-lbl">Open</div></div>
+        <div class="stat-box"><div class="stat-num" id="stProg" style="color:#fde68a;">0</div><div class="stat-lbl">In Prog</div></div>
+        <div class="stat-box"><div class="stat-num" id="stRes" style="color:#6ee7b7;">0</div><div class="stat-lbl">Resolved</div></div>
+      </div>
+
+      <div class="tower-filter">
+        <button type="button" class="tf-btn active" onclick="setTowerFilter('ALL', this)">All Towers</button>
+        <button type="button" class="tf-btn" onclick="setTowerFilter('RT01', this)">Rose 1 (RT01)</button>
+        <button type="button" class="tf-btn" onclick="setTowerFilter('RT02', this)">Rose 2 (RT02)</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: LIVE TICKETS -->
+    <div class="panel active" id="panel-tickets"><div id="frontNoticesBox"></div>
+      <div class="card" style="padding:13px;">
+        <input type="text" class="inp" id="searchTickets" placeholder="🔍 Search Ticket ID, RT01-101, Name, Category..." oninput="renderTickets()" style="margin-bottom:10px;" />
+        <div class="chip-row">
+          <button type="button" class="chip active" onclick="setStatusFilter('ALL', this)">All Status</button>
+          <button type="button" class="chip" onclick="setStatusFilter('Open', this)">Open</button>
+          <button type="button" class="chip" onclick="setStatusFilter('In Progress', this)">In Progress</button>
+          <button type="button" class="chip" onclick="setStatusFilter('Resolved', this)">Resolved</button>
+        </div>
+      </div>
+      <div id="ticketsList"></div>
+    </div>
+
+    <!-- TAB 2: RAISE COMPLAINT -->
+    <div class="panel" id="panel-new">
+      <div class="card">
+        <div class="sec-title"><span>📝 Log a New Complaint</span></div>
+        <form onsubmit="submitComplaint(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Select Tower</label>
+              <select id="fTower" onchange="onTowerChange()">
+                <option value="RT01">Rose 1 (RT01 • 22 Flats)</option>
+                <option value="RT02">Rose 2 (RT02 • 22 Flats)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Selected Flat</label>
+              <select id="fFlat" onchange="syncGridFromSelect()"></select>
+            </div>
+          </div>
+
+          <div class="picker-header">
+            <span style="font-size:11.5px;font-weight:800;color:#064e3b;">Quick Flat Picker (Tap Your Flat)</span>
+            <span class="picker-legend"><span class="amber-dot"></span> Active ticket</span>
+          </div>
+          <div class="flat-grid" id="flatGrid"></div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Resident Name</label>
+              <input type="text" class="inp" id="fName" placeholder="Full name" required />
+            </div>
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <input type="tel" class="inp" id="fPhone" placeholder="10-digit mobile" required />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Issue Category</label>
+              <select id="fCategory">
+                <option value="Plumbing">🚰 Plumbing & Water</option>
+                <option value="Electrical">⚡ Electrical & DG</option>
+                <option value="Lift / Elevator">🛗 Lift / Elevator</option>
+                <option value="Security">🛡 Security & Gate</option>
+                <option value="Housekeeping">🧹 Housekeeping</option>
+                <option value="Parking">🚗 Parking</option>
+                <option value="Intercom / Wi-Fi">📞 Intercom / Wi-Fi</option>
+                <option value="Other">🔧 Other Maintenance</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Priority</label>
+              <select id="fPriority">
+                <option value="Normal">Normal</option>
+                <option value="Urgent">Urgent</option>
+                <option value="Emergency">Emergency</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Issue Details</label>
+            <textarea id="fDesc" placeholder="Describe the issue clearly (room/area, timing, etc.)..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary">✔ Submit Complaint & Generate Ticket</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 3: NOTICE BOARD -->
+    <div class="panel" id="panel-notices">
+      <div class="card" id="adminNoticeForm" style="display:none;">
+        <div class="sec-title"><span>📢 Post Society Notice</span></div>
+        <div class="form-group">
+          <label>Target Tower</label>
+          <select id="nTower">
+            <option value="ALL">All Towers (Rose 1 & Rose 2)</option>
+            <option value="RT01">Rose 1 (RT01) Only</option>
+            <option value="RT02">Rose 2 (RT02) Only</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Notice Heading</label>
+          <input type="text" class="inp" id="nTitle" placeholder="e.g. Overhead Water Tank Cleaning" />
+        </div>
+        <div class="form-group">
+          <label>Details</label>
+          <textarea id="nBody" placeholder="Date, timing, and instructions for residents..."></textarea>
+        </div>
+        <button type="button" class="btn-primary" onclick="addNotice()">Publish Notice</button>
+      </div>
+      <div id="noticesList"></div>
+    </div>
+
+    <!-- TAB 4: CONTACTS -->
+    <div class="panel" id="panel-contacts">
+      <div class="card">
+        <div class="sec-title"><span>📞 Emergency & Society Staff</span></div>
+        <div id="contactsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Masked Admin PIN Modal -->
+  <div class="modal-bg" id="adminModal">
+    <div class="modal-box">
+      <div style="font-size:30px;">🔐</div>
+      <h2 style="font-size:17px;margin-top:6px;color:#022c22;">Society Admin Access</h2>
+      <p style="font-size:12.5px;color:#64748b;margin-top:4px;">Enter Society Admin PIN to manage tickets & notices.</p>
+      <input type="password" inputmode="numeric" maxlength="8" class="inp" id="adminPinInput" placeholder="Enter PIN" style="margin-top:14px;text-align:center;font-size:18px;letter-spacing:6px;font-weight:800;" onkeydown="if(event.key==='Enter') verifyAdminPin();" />
+      <div class="pin-err" id="pinErr"></div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
+        <button type="button" class="btn-primary" style="width:auto;padding:10px 22px;" onclick="verifyAdminPin()">Unlock</button>
+        <button type="button" class="btn-sm" onclick="closeAdminModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticket Confirmation Modal -->
+  <div class="modal-bg" id="confirmModal">
+    <div class="modal-box">
+      <div style="font-size:36px;">✅</div>
+      <h2 style="font-size:18px;margin-top:6px;color:#022c22;">Complaint Registered!</h2>
+      <p style="font-size:13px;color:#475569;margin-top:6px;line-height:1.5;" id="modalSummary"></p>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;">
+        <button type="button" class="btn-wa" id="modalWaBtn">💬 Share on WhatsApp</button>
+        <button type="button" class="btn-sm" onclick="closeConfirmModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" id="nav-tickets" onclick="switchTab('tickets', this)"><span class="ni">📋</span><span>Tickets</span></button>
+    <button type="button" class="nav-btn" id="nav-new" onclick="switchTab('new', this)"><span class="ni">➕</span><span>Complaint</span></button>
+    <button type="button" class="nav-btn" id="nav-notices" onclick="switchTab('notices', this)"><span class="ni">📢</span><span>Notices</span></button>
+    <button type="button" class="nav-btn" id="nav-contacts" onclick="switchTab('contacts', this)"><span class="ni">📞</span><span>Contacts</span></button>
+  </nav>
+
+  <script>
+    var ADMIN_PIN = "4321";
+    var isAdmin = false;
+    var towerFilter = "ALL";
+    var statusFilter = "ALL";
+
+    var DEFAULT_TICKETS = [];
+
+    var DEFAULT_NOTICES = [];
+
+    var CONTACTS = [
+      { name: "Rose 1 Security Gate", role: "24x7 Main Gate (RT01)", phone: "+919800000001" },
+      { name: "Rose 2 Security Gate", role: "24x7 Main Gate (RT02)", phone: "+919800000002" },
+      { name: "Society Estate Manager", role: "Office & Escalations", phone: "+919800000003" },
+      { name: "Society Electrician", role: "Power / DG / Corridor Lights", phone: "+919800000004" },
+      { name: "Society Plumber", role: "Water Supply & Leakage", phone: "+919800000005" },
+      { name: "Lift Maintenance Helpline", role: "24x7 Elevator Emergency", phone: "+919800000006" },
+      { name: "Housekeeping Supervisor", role: "Cleaning & Garbage Collection", phone: "+919800000007" },
+      { name: "Police / Fire / Ambulance", role: "National Emergency", phone: "112" }
+    ];
+
+    function loadData(key, fallback) {
+      try { var raw = localStorage.getItem(key); if (raw) return JSON.parse(raw); } catch(e) {}
+      return JSON.parse(JSON.stringify(fallback));
+    }
+    function saveData(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
+    }
+
+    var tickets = loadData("rose_tickets_v3", DEFAULT_TICKETS);
+    var notices = loadData("rose_notices_v3", DEFAULT_NOTICES);
+
+    function getActiveFlatMap() {
+      var map = {};
+      tickets.forEach(function(t) {
+        if (t.status !== "Resolved") map[t.flat] = true;
+      });
+      return map;
+    }
+
+    function onTowerChange() {
+      populateFlats();
+      renderFlatGrid();
+    }
+
+    function populateFlats() { var tower = document.getElementById('fTower').value; var sel = document.getElementById('fFlat'); var flats = ["004","005","101","102","103","104","105","201","202","203","204","205","301","302","303","304","305","401","402","403","404","405"]; var html = ''; flats.forEach(function(n){ var code = tower + '-' + n; html += '<option value="' + code + '">' + code + '</option>'; }); sel.innerHTML = html; }
+
+    function renderFlatGrid() { var tower = document.getElementById('fTower').value; var selected = document.getElementById('fFlat').value; var activeMap = getActiveFlatMap(); var flats = ["004","005","101","102","103","104","105","201","202","203","204","205","301","302","303","304","305","401","402","403","404","405"]; var html = ''; flats.forEach(function(n){ var code = tower + '-' + n; var cls = 'flat-tile' + (code === selected ? ' selected' : ''); var dot = activeMap[code] ? '<span class="dot" title="Active ticket"></span>' : ''; html += '<button type="button" class="' + cls + '" onclick="selectFlat(\'' + code + '\')">' + code + dot + '</button>'; }); document.getElementById('flatGrid').innerHTML = html; }
+
+    function selectFlat(code) {
+      document.getElementById("fFlat").value = code;
+      renderFlatGrid();
+    }
+
+    function syncGridFromSelect() {
+      renderFlatGrid();
+    }
+
+    function updateStats() {
+      var list = tickets.filter(function(t) { return towerFilter === "ALL" || t.tower === towerFilter; });
+      document.getElementById("stTotal").innerText = list.length;
+      document.getElementById("stOpen").innerText = list.filter(function(t) { return t.status === "Open"; }).length;
+      document.getElementById("stProg").innerText = list.filter(function(t) { return t.status === "In Progress"; }).length;
+      document.getElementById("stRes").innerText = list.filter(function(t) { return t.status === "Resolved"; }).length;
+    }
+
+    function setTowerFilter(tw, btn) {
+      towerFilter = tw;
+      document.querySelectorAll(".tf-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      updateStats();
+      renderTickets();
+      renderNotices();
+    }
+
+    function setStatusFilter(st, btn) {
+      statusFilter = st;
+      btn.parentElement.querySelectorAll(".chip").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      renderTickets();
+    }
+
+    function shareTicketWA(id) {
+      var t = tickets.find(function(x) { return x.id === id; });
+      if (!t) return;
+      var msg = "*Rose Tower Help Desk Ticket*\n" +
+        "Ticket ID: *" + t.id + "*\n" +
+        "Flat: *" + t.flat + "*\n" +
+        "Resident: " + t.name + " (" + t.phone + ")\n" +
+        "Category: " + t.category + " (" + t.priority + ")\n" +
+        "Status: *" + t.status + "*\n" +
+        "Issue: " + t.desc + "\n" +
+        (t.tech ? "Assigned To: " + t.tech + "\n" : "") +
+        (t.note ? "Update: " + t.note + "\n" : "") +
+        "\nPortal: https://helpdesk-rose.surge.sh";
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    function renderTickets() {
+      var q = (document.getElementById("searchTickets").value || "").toLowerCase();
+      var box = document.getElementById("ticketsList");
+      var list = tickets.filter(function(t) {
+        if (towerFilter !== "ALL" && t.tower !== towerFilter) return false;
+        if (statusFilter !== "ALL" && t.status !== statusFilter) return false;
+        if (q) {
+          var hay = (t.id + " " + t.flat + " " + t.name + " " + t.category + " " + t.desc).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      if (!list.length) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;padding:28px;">No tickets found for this filter.</div>';
+        return;
+      }
+
+      var html = "";
+      list.forEach(function(t) {
+        var stCls = t.status === "Resolved" ? "st-resolved" : (t.status === "In Progress" ? "st-progress" : "st-open");
+        html += '<div class="ticket-card">' +
+          '<div class="t-head">' +
+            '<div><span class="t-id">' + t.id + '</span>  <span class="t-flat">' + t.flat + '</span></div>' +
+            '<div style="display:flex;gap:5px;align-items:center;"><span class="prio-pill prio-' + t.priority + '">' + t.priority + '</span><span class="status-pill ' + stCls + '">' + t.status + '</span></div>' +
+          '</div>' +
+          '<div class="t-cat">' + t.category + '</div>' +
+          '<div class="t-desc">' + t.desc + '</div>' +
+          '<div class="t-meta"><span>👤 ' + t.name + ' (' + t.phone + ')</span><span>🕑 ' + t.created + '</span></div>' +
+          (t.tech ? '<div class="t-meta"><span>🔧 Technician: <strong>' + t.tech + '</strong></span></div>' : '') +
+          (t.note ? '<div class="t-note"><strong>Update:</strong> ' + t.note + '</div>' : '') +
+          '<div class="t-actions">' +
+            '<button type="button" class="btn-wa" onclick="shareTicketWA(\'' + t.id + '\')">💬 WhatsApp</button>' +
+          '</div>';
+
+        if (isAdmin) {
+          html += '<div class="admin-box">' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+              '<select id="adm-st-' + t.id + '">' +
+                '<option value="Open"' + (t.status === "Open" ? " selected" : "") + '>Open</option>' +
+                '<option value="In Progress"' + (t.status === "In Progress" ? " selected" : "") + '>In Progress</option>' +
+                '<option value="Resolved"' + (t.status === "Resolved" ? " selected" : "") + '>Resolved</option>' +
+              '</select>' +
+              '<input type="text" class="inp" id="adm-tech-' + t.id + '" value="' + (t.tech || "").replace(/"/g, "") + '" placeholder="Assign technician" />' +
+            '</div>' +
+            '<input type="text" class="inp" id="adm-note-' + t.id + '" value="' + (t.note || "").replace(/"/g, "") + '" placeholder="Resolution / update note..." />' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button type="button" class="btn-sm" style="background:#064e3b;color:#f3d98b;border-color:#064e3b;" onclick="saveTicketAdmin(\'' + t.id + '\')">Save Update</button>' +
+              '<button type="button" class="btn-sm btn-del" onclick="deleteTicket(\'' + t.id + '\')">Delete</button>' +
+            '</div>' +
+          '</div>';
+        }
+        html += '</div>';
+      });
+      box.innerHTML = html;
+    }
+
+    function submitComplaint(e) {
+      e.preventDefault();
+      var maxNum = 1000;
+      tickets.forEach(function(t) {
+        var n = parseInt(t.id.replace("TKT-", ""), 10);
+        if (!isNaN(n) && n > maxNum) maxNum = n;
+      });
+      var newId = "TKT-" + (maxNum + 1);
+      var nowStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      var tObj = {
+        id: newId,
+        tower: document.getElementById("fTower").value,
+        flat: document.getElementById("fFlat").value,
+        name: document.getElementById("fName").value.trim(),
+        phone: document.getElementById("fPhone").value.trim(),
+        category: document.getElementById("fCategory").value,
+        priority: document.getElementById("fPriority").value,
+        desc: document.getElementById("fDesc").value.trim(),
+        status: "Open",
+        tech: "",
+        note: "",
+        created: "Today, " + nowStr
+      };
+      tickets.unshift(tObj);
+      saveData("rose_tickets_v3", tickets);
+      updateStats();
+      renderTickets();
+      e.target.reset();
+      onTowerChange();
+
+      document.getElementById("modalSummary").innerHTML = "Ticket <strong>" + tObj.id + "</strong> created for flat <strong>" + tObj.flat + "</strong> (" + tObj.category + ").";
+      document.getElementById("modalWaBtn").onclick = function() { shareTicketWA(tObj.id); };
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.remove("open");
+      switchTab("tickets", document.getElementById("nav-tickets"));
+    }
+
+    function openAdminModal() {
+      if (isAdmin) {
+        isAdmin = false;
+        applyAdminState();
+        return;
+      }
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("pinErr").innerText = "";
+      document.getElementById("adminModal").classList.add("open");
+      setTimeout(function() { document.getElementById("adminPinInput").focus(); }, 80);
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.remove("open");
+    }
+
+    function verifyAdminPin() {
+      var val = document.getElementById("adminPinInput").value.trim();
+      if (val !== ADMIN_PIN) {
+        document.getElementById("pinErr").innerText = "Incorrect PIN. Please try again.";
+        return;
+      }
+      isAdmin = true;
+      closeAdminModal();
+      applyAdminState();
+    }
+
+    function applyAdminState() {
+      var btn = document.getElementById("adminToggleBtn");
+      btn.classList.toggle("on", isAdmin);
+      btn.innerHTML = isAdmin ? "🔓 Admin ON" : "🔒 Admin";
+      document.getElementById("adminNoticeForm").style.display = isAdmin ? "block" : "none";
+      renderTickets();
+      renderNotices();
+    }
+
+    function saveTicketAdmin(id) {
+      var t = tickets.find(function(x) { return x.id === id; });
+      if (!t) return;
+      t.status = document.getElementById("adm-st-" + id).value;
+      t.tech = document.getElementById("adm-tech-" + id).value.trim();
+      t.note = document.getElementById("adm-note-" + id).value.trim();
+      saveData("rose_tickets_v3", tickets);
+      updateStats();
+      renderTickets();
+      renderFlatGrid();
+    }
+
+    function deleteTicket(id) {
+      if (!confirm("Delete ticket " + id + "?")) return;
+      tickets = tickets.filter(function(x) { return x.id !== id; });
+      saveData("rose_tickets_v3", tickets);
+      updateStats();
+      renderTickets();
+      renderFlatGrid();
+    }
+
+    function renderNotices() {
+      var box = document.getElementById("noticesList");
+      var list = notices.filter(function(n) { return towerFilter === "ALL" || n.tower === "ALL" || n.tower === towerFilter; });
+      var html = "";
+      list.forEach(function(n) {
+        var tag = n.tower === "ALL" ? "All Towers" : (n.tower === "RT01" ? "Rose 1 (RT01)" : "Rose 2 (RT02)");
+        html += '<div class="notice-card">' +
+          '<div class="n-top"><span class="n-tag">📢 NOTICE • ' + tag + ' • ' + n.date + '</span>' +
+          (isAdmin ? '<button type="button" class="btn-sm btn-del" onclick="deleteNotice(' + n.id + ')">Delete</button>' : '') +
+          '</div>' +
+          '<div class="n-title">' + n.title + '</div>' +
+          '<div class="n-body">' + n.body + '</div>' +
+        '</div>';
+      });
+      box.innerHTML = html || '<div class="card" style="text-align:center;color:#64748b;">No notices right now.</div>'; var fBox = document.getElementById("frontNoticesBox"); if (fBox) { fBox.innerHTML = list.length ? "<div class=\"card\" style=\"border:1.5px solid #d4af37;background:linear-gradient(135deg,#fffbeb,#ffffff);padding:13px 15px;margin-bottom:12px;\"><div style=\"font-size:12px;font-weight:800;color:#92400e;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.4px;\">📢 Latest Announcements</div>" + html + "</div>" : ""; }
+    }
+
+    function addNotice() {
+      var title = document.getElementById("nTitle").value.trim();
+      var body = document.getElementById("nBody").value.trim();
+      if (!title || !body) { alert("Please enter both heading and details."); return; }
+      notices.unshift({
+        id: Date.now(),
+        tower: document.getElementById("nTower").value,
+        title: title,
+        body: body,
+        date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+      });
+      saveData("rose_notices_v3", notices);
+      document.getElementById("nTitle").value = "";
+      document.getElementById("nBody").value = "";
+      renderNotices();
+    }
+
+    function deleteNotice(id) {
+      notices = notices.filter(function(n) { return n.id !== id; });
+      saveData("rose_notices_v3", notices);
+      renderNotices();
+    }
+
+    function renderContacts() {
+      var html = "";
+      CONTACTS.forEach(function(c) {
+        html += '<div class="contact-row">' +
+          '<div><div class="c-name">' + c.name + '</div><div class="c-role">' + c.role + '</div></div>' +
+          '<a class="call-btn" href="tel:' + c.phone + '">📞 Call</a>' +
+        '</div>';
+      });
+      document.getElementById("contactsList").innerHTML = html;
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".nav-btn").forEach(function(b) { b.classList.remove("active"); });
+      document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+      document.getElementById("panel-" + id).classList.add("active");
+      if (id === "new") renderFlatGrid();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    onTowerChange();
+    updateStats();
+    renderTickets();
+    renderNotices();
+    renderContacts();
+  </script>
+<style id="rt-veh-tab-style">
+  #rt-veh-drawer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    background: #f8fafc;
+    overflow-y: auto;
+    padding: 14px 12px 92px 12px;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+  #rt-veh-drawer.open { display: block; }
+  #rt-veh-drawer * { box-sizing: border-box; }
+  .rtv-card {
+    max-width: 680px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 28px rgba(2,44,34,0.08);
+  }
+  .rtv-head {
+    background: linear-gradient(135deg, #022c22, #064e3b);
+    color: #fff;
+    padding: 14px 16px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .rtv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    background: #f8fafc;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+  }
+  @media (max-width: 520px) {
+    .rtv-grid { grid-template-columns: 1fr; }
+  }
+  .rtv-lbl { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .rtv-inp { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; background: #fff; }
+  .rtv-btn { width: 100%; padding: 11px 14px; border: none; border-radius: 11px; background: #064e3b; color: #f3d98b; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .rtv-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-top: 8px;
+    background: #fff;
+  }
+  /* Floating tab pill agar bottom nav mein auto-inject na ho paye */
+  #rt-veh-float-tab {
+    position: fixed;
+    right: 14px;
+    bottom: 78px;
+    z-index: 9995;
+    background: linear-gradient(135deg, #022c22, #065f46);
+    color: #f3d98b;
+    border: 1.5px solid #d4af37;
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(2,44,34,0.28);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+</style>
+
+<div id="rt-veh-drawer" aria-hidden="true">
+  <div class="rtv-card">
+    <div class="rtv-head">
+      <div>
+        <div style="font-size:16px;font-weight:800;">🚗 Car & Bike Directory</div>
+        <div style="font-size:11.5px;color:#a7f3d0;">Rose Tower — Self-Service Vehicle Registration</div>
+      </div>
+      <button type="button" onclick="rtCloseVehTab()" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.3);padding:6px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">✕ Close</button>
+    </div>
+
+    <form onsubmit="rtSaveVehicle(event)" class="rtv-grid">
+      <div>
+        <label class="rtv-lbl">Tower</label>
+        <select id="rtVehTower" class="rtv-inp">
+          <option value="RT01">Rose 1 (RT01)</option>
+          <option value="RT02">Rose 2 (RT02)</option>
+        </select>
+      </div>
+      <div>
+        <label class="rtv-lbl">Flat Number</label>
+        <select id="rtVehFlat" class="rtv-inp"></select>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <label class="rtv-lbl">Resident Name</label>
+        <input type="text" id="rtVehName" class="rtv-inp" required placeholder="Apna naam likhein" />
+      </div>
+      <div>
+        <label class="rtv-lbl">Car Number (Optional)</label>
+        <input type="text" id="rtVehCar" class="rtv-inp" placeholder="e.g. HR26DQ1234" style="text-transform:uppercase;" />
+      </div>
+      <div>
+        <label class="rtv-lbl">Bike Number (Optional)</label>
+        <input type="text" id="rtVehBike" class="rtv-inp" placeholder="e.g. HR26AB5678" style="text-transform:uppercase;" />
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <button type="submit" class="rtv-btn">Save My Car / Bike</button>
+      </div>
+    </form>
+
+    <div id="rtVehStatus" style="margin-top:8px;font-size:12px;font-weight:700;color:#047857;min-height:18px;"></div>
+
+    <div style="margin-top:8px;">
+      <input type="text" id="rtVehSearch" class="rtv-inp" oninput="rtRenderVehicles()" placeholder="🔍 Search flat, name, car or bike..." />
+    </div>
+
+    <div id="rtVehList" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  if (window.__rtVehTabInit) return;
+  window.__rtVehTabInit = true;
+
+  var K = "rt_rose_tower_vehicles_v1";
+  var FL = ["004", "005"];
+  for (var i = 1; i <= 4; i++) for (var j = 1; j <= 5; j++) FL.push(i + "0" + j);
+  var sel = document.getElementById("rtVehFlat");
+  if (sel && !sel.options.length) {
+    FL.forEach(function(x) {
+      var o = document.createElement("option");
+      o.value = x; o.textContent = x;
+      sel.appendChild(o);
+    });
+  }
+
+  function rL() { try { return JSON.parse(localStorage.getItem(K) || "{}"); } catch(e) { return {}; } }
+  function wL(v) { try { localStorage.setItem(K, JSON.stringify(v)); } catch(e) {} }
+  function hasDb() { return typeof firebase !== "undefined" && firebase.apps && firebase.apps.length && typeof firebase.firestore === "function"; }
+
+  window.rtOpenVehTab = function() {
+    var d = document.getElementById("rt-veh-drawer");
+    if (d) { d.classList.add("open"); d.setAttribute("aria-hidden", "false"); }
+    rtRenderVehicles();
+  };
+  window.rtCloseVehTab = function() {
+    var d = document.getElementById("rt-veh-drawer");
+    if (d) { d.classList.remove("open"); d.setAttribute("aria-hidden", "true"); }
+  };
+
+  window.rtSaveVehicle = function(e) {
+    e.preventDefault();
+    var t = document.getElementById("rtVehTower").value;
+    var fl = document.getElementById("rtVehFlat").value;
+    var n = document.getElementById("rtVehName").value.trim();
+    var c = (document.getElementById("rtVehCar").value || "").trim().toUpperCase();
+    var b = (document.getElementById("rtVehBike").value || "").trim().toUpperCase();
+    if (!n) return;
+    var id = t + "-" + fl;
+    var m = rL();
+    m[id] = { id: id, tower: t, flat: fl, name: n, car: c, bike: b, updatedAt: Date.now() };
+    wL(m);
+    if (hasDb()) firebase.firestore().collection("roseTowerVehicles").doc(id).set(m[id], { merge: true }).catch(function(){});
+    document.getElementById("rtVehStatus").textContent = "Saved for " + id + " (" + n + ").";
+    rtRenderVehicles();
+  };
+
+  window.rtEditFlat = function(id) {
+    var x = rL()[id];
+    if (!x) return;
+    document.getElementById("rtVehTower").value = x.tower;
+    document.getElementById("rtVehFlat").value = x.flat;
+    document.getElementById("rtVehName").value = x.name || "";
+    document.getElementById("rtVehCar").value = x.car || "";
+    document.getElementById("rtVehBike").value = x.bike || "";
+    document.getElementById("rtVehName").focus();
+  };
+
+  window.rtDeleteFlat = function(id) {
+    if (prompt("Enter Admin PIN:") !== "4321") return;
+    var m = rL(); delete m[id]; wL(m);
+    if (hasDb()) firebase.firestore().collection("roseTowerVehicles").doc(id).delete().catch(function(){});
+    rtRenderVehicles();
+  };
+
+  window.rtRenderVehicles = function() {
+    var box = document.getElementById("rtVehList");
+    if (!box) return;
+    var q = (document.getElementById("rtVehSearch").value || "").trim().toLowerCase();
+    var m = rL();
+    var rows = Object.keys(m).sort().map(function(k) { return m[k]; }).filter(function(x) {
+      return !q || (x.id + " " + (x.name || "") + " " + (x.car || "") + " " + (x.bike || "")).toLowerCase().indexOf(q) !== -1;
+    });
+    if (!rows.length) {
+      box.innerHTML = '<div style="text-align:center;color:#64748b;font-size:13px;padding:18px;">Abhi koi entry nahi hai. Upar apna flat select karke Car/Bike add karein.</div>';
+      return;
+    }
+    box.innerHTML = rows.map(function(r) {
+      var veh = [r.car ? '🚗 ' + r.car : '', r.bike ? '🏍 ' + r.bike : ''].filter(Boolean).join('  |  ') || 'No vehicle added';
+      return '<div class="rtv-item">' +
+        '<div style="min-width:0;">' +
+          '<div style="font-size:13.5px;font-weight:800;color:#022c22;">' + r.id + ' • ' + (r.name || '-') + '</div>' +
+          '<div style="font-size:12.5px;font-weight:700;color:#065f46;margin-top:3px;">' + veh + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:5px;flex-shrink:0;">' +
+          '<button type="button" onclick="rtEditFlat(\'' + r.id + '\')" style="padding:5px 10px;border:1px solid #064e3b;background:#ecfdf5;color:#064e3b;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;">Edit</button>' +
+          '<button type="button" onclick="rtDeleteFlat(\'' + r.id + '\')" style="padding:5px 10px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;">Del</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  };
+
+  // Bottom navigation bar mein "Vehicles" tab inject karein
+  function mountNavTab() {
+    var contactsEl = Array.prototype.slice.call(document.querySelectorAll("button, a, div")).find(function(el) {
+      return el.children.length <= 3 && /\bContacts\b/i.test((el.textContent || "").trim()) && el.parentElement;
+    });
+    if (contactsEl && contactsEl.parentElement && !document.getElementById("rt-nav-vehicles-btn")) {
+      var navBar = contactsEl.parentElement;
+      Array.prototype.slice.call(navBar.children).forEach(function(item) {
+        item.addEventListener("click", function() { rtCloseVehTab(); });
+      });
+      var btn = contactsEl.cloneNode(true);
+      btn.id = "rt-nav-vehicles-btn";
+      btn.classList.remove("active");
+      btn.innerHTML = '<div style="font-size:16px;line-height:1;">🚗</div><div style="font-size:11px;font-weight:700;margin-top:2px;">Vehicles</div>';
+      btn.onclick = function(e) { e.preventDefault(); e.stopPropagation(); rtOpenVehTab(); };
+      navBar.appendChild(btn);
+    } else if (!document.getElementById("rt-nav-vehicles-btn") && !document.getElementById("rt-veh-float-tab")) {
+      var fb = document.createElement("button");
+      fb.id = "rt-veh-float-tab";
+      fb.type = "button";
+      fb.innerHTML = '🚗 Car / Bike';
+      fb.onclick = rtOpenVehTab;
+      document.body.appendChild(fb);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountNavTab);
+  } else {
+    mountNavTab();
+  }
+
+  if (hasDb()) {
+    firebase.firestore().collection("roseTowerVehicles").onSnapshot(function(sn) {
+      var m = rL(); sn.forEach(function(d) { m[d.id] = d.data(); }); wL(m); rtRenderVehicles();
+    }, rtRenderVehicles);
+  } else {
+    rtRenderVehicles();
+  }
+})();
+</script>
+</body>
+</html>
