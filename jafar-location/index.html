@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jafar Abbas Zaidi | N-164, Sector 23, Sanjay Nagar, Ghaziabad</title>
+  <meta property="og:title" content="Jafar Abbas Zaidi - N-164, 2nd Floor, HIG Flats (Sector 23, Sanjay Nagar)" />
+  <meta property="og:description" content="Verified Address, Route Guide, Live Distance Finder & 1-Tap Arrival Alert - Sector 23, Sanjay Nagar, Ghaziabad." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jafarhome.surge.sh" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f3ff;
+      --surface: #ffffff;
+      --surface-soft: #faf9ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e9d5ff;
+      --accent: #6d28d9;
+      --accent-dark: #5b21b6;
+      --shadow: 0 10px 25px -5px rgba(76, 29, 149, 0.08), 0 4px 10px -6px rgba(76, 29, 149, 0.05);
+    }
+    body.dark {
+      --bg: #0c0a1d;
+      --surface: #171333;
+      --surface-soft: #100d24;
+      --text: #f5f3ff;
+      --muted: #a5b4fc;
+      --border: #2e2559;
+      --shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.5);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px 14px 96px; transition: background 0.25s, color 0.25s; }
+    .container { max-width: 660px; margin: 0 auto; }
+
+    /* Hero Header - Royal Indigo & Violet Theme */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #7c3aed 100%);
+      color: #fff;
+      padding: 28px 22px 24px;
+      border-radius: 22px;
+      box-shadow: 0 16px 34px -8px rgba(76, 29, 149, 0.42);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 190px; height: 190px;
+      background: radial-gradient(circle, rgba(196,181,253,0.35), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .verified-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(8px);
+      padding: 5px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase;
+    }
+    .theme-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: 0.2s;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,0.26); }
+    .hero h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 6px; }
+    .hero-sub { font-size: 14px; color: #ede9fe; font-weight: 500; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 18px; padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.16);
+    }
+    .stat-box { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; color: #ddd6fe; font-weight: 700; }
+    .stat-val { font-size: 12px; font-weight: 700; color: #fff; margin-top: 3px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-head h2 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .tag-soft { font-size: 11px; font-weight: 700; background: #ede9fe; color: #5b21b6; padding: 3px 9px; border-radius: 999px; }
+    body.dark .tag-soft { background: rgba(124,58,237,0.25); color: #c4b5fd; }
+
+    .addr-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+    .addr-box strong { color: var(--text); }
+
+    /* Buttons */
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 12px 14px; border-radius: 12px;
+      font-weight: 700; font-size: 13.5px; text-decoration: none;
+      border: none; cursor: pointer; transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #7c3aed, #5b21b6); color: #fff; box-shadow: 0 6px 14px -4px rgba(109,40,217,0.45); }
+    .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-wa { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; box-shadow: 0 6px 14px -4px rgba(22,163,74,0.4); }
+    .btn-dark { background: #1e1b4b; color: #fff; }
+    body.dark .btn-dark { background: #312e81; }
+    .btn-gate { width: 100%; background: linear-gradient(135deg, #db2777, #be185d); color: #fff; padding: 14px; font-size: 14px; box-shadow: 0 8px 18px -4px rgba(190,24,93,0.4); }
+    .btn-dist { width: 100%; margin-top: 10px; background: linear-gradient(135deg, #4f46e5, #6d28d9); color: #fff; }
+
+    .dist-result {
+      display: none;
+      margin-top: 10px; padding: 12px 14px;
+      border-radius: 12px; background: #ede9fe; color: #4c1d95;
+      border: 1px solid #c4b5fd; font-size: 13.5px; font-weight: 600;
+      line-height: 1.5;
+    }
+    body.dark .dist-result { background: rgba(124,58,237,0.18); color: #ddd6fe; border-color: rgba(139,92,246,0.35); }
+
+    /* Route Tabs & Stepper */
+    .route-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .rtab {
+      padding: 10px 6px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-soft);
+      font-weight: 700; font-size: 12.5px; cursor: pointer; color: var(--muted);
+      transition: 0.2s;
+    }
+    .rtab.active { background: #5b21b6; color: #fff; border-color: #5b21b6; box-shadow: 0 6px 14px -4px rgba(91,33,182,0.4); }
+    body.dark .rtab.active { background: #7c3aed; border-color: #7c3aed; }
+
+    .route-meta {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #ede9fe; color: #5b21b6;
+      font-weight: 700; font-size: 12px;
+      padding: 5px 11px; border-radius: 999px; margin-bottom: 14px;
+    }
+    body.dark .route-meta { background: rgba(124,58,237,0.22); color: #c4b5fd; }
+
+    .stepper { list-style: none; display: grid; gap: 12px; }
+    .step-item {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.6;
+    }
+    .step-num {
+      flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+      background: #6d28d9; color: #fff; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; margin-top: 2px;
+    }
+
+    /* Landmarks */
+    .landmarks { list-style: none; display: grid; gap: 10px; }
+    .landmarks li {
+      background: var(--surface-soft); padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); display: flex; justify-content: space-between;
+      align-items: center; gap: 10px;
+    }
+    .lm-name { font-weight: 700; font-size: 14px; }
+    .lm-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge { background: #ede9fe; color: #5b21b6; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    body.dark .badge { background: rgba(124,58,237,0.22); color: #c4b5fd; }
+    body.dark .badge-green { background: rgba(22,163,74,0.22); color: #86efac; }
+
+    .map-frame { width: 100%; height: 270px; border: 0; border-radius: 14px; }
+    .qr-box { text-align: center; padding: 16px; background: var(--surface-soft); border-radius: 14px; border: 1px dashed var(--border); }
+    .qr-box img { width: 156px; height: 156px; border-radius: 12px; background: #fff; padding: 8px; border: 1px solid #e2e8f0; }
+    .qr-cap { font-size: 12.5px; color: var(--muted); margin-top: 10px; font-weight: 600; }
+    .coords { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+
+    /* Sticky Bottom Action Bar */
+    .dock {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 640px;
+      background: rgba(30, 27, 75, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px; padding: 8px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.28);
+      z-index: 100;
+    }
+    .dock a {
+      text-decoration: none; color: #fff; font-size: 12.5px; font-weight: 700;
+      padding: 10px 8px; border-radius: 11px; text-align: center;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .dock-nav { background: #7c3aed; }
+    .dock-call { background: #16a34a; }
+    .dock-gate { background: #db2777; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="hero-top">
+        <span class="verified-pill">✅ Verified Location Guide</span>
+        <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()">🌙 Dark</button>
+      </div>
+      <h1>📍 Jafar Abbas Zaidi</h1>
+      <div class="hero-sub">N-164, 2nd Floor, HIG Flats • Sector 23, Sanjay Nagar, Ghaziabad</div>
+      <div class="hero-stats">
+        <div class="stat-box"><div class="stat-label">🚇 Nearest Metro</div><div class="stat-val">Shaheed Sthal</div></div>
+        <div class="stat-box"><div class="stat-label">🏢 Floor</div><div class="stat-val">2nd Floor (HIG)</div></div>
+        <div class="stat-box"><div class="stat-label">🅿 Parking</div><div class="stat-val">Colony Parking</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🏠 Complete Address</h2>
+        <span class="tag-soft">Pin: 201002</span>
+      </div>
+      <div class="addr-box" id="fullAddress">
+        <strong>Jafar Abbas Zaidi — N-164 (2nd Floor), HIG Flats</strong><br>
+        Sector 23, Sanjay Nagar,<br>
+        Ghaziabad, Uttar Pradesh - 201002<br>
+        <strong>WhatsApp / Call:</strong> +91 8373969112
+      </div>
+      <div class="btn-grid">
+        <a class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&query=28.696525,77.452642" target="_blank" rel="noopener">🧭 Open Maps</a>
+        <button class="btn btn-soft" id="copyBtn" type="button" onclick="copyAddr()">📋 Copy Address</button>
+        <a class="btn btn-wa" href="https://wa.me/918373969112?text=Hello%20Jafar%2C%20I%20am%20on%20my%20way%20to%20N-164%2C%202nd%20Floor%2C%20HIG%20Flats%2C%20Sector%2023%2C%20Sanjay%20Nagar%2C%20Ghaziabad." target="_blank" rel="noopener">💬 WhatsApp</a>
+        <a class="btn btn-dark" href="tel:+918373969112">📞 Call Jafar</a>
+      </div>
+      <button type="button" class="btn btn-dist" onclick="checkDistance()">📡 Check Live Distance from My Location</button>
+      <div class="dist-result" id="distResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🚗 Step-by-Step Route Guide</h2>
+        <span class="tag-soft">3 Entry Points</span>
+      </div>
+      <div class="route-tabs"><button type="button" class="rtab active" id="tab_mzn" onclick="showRoute('mzn')">Highway NH-58</button><button type="button" class="rtab" id="tab_nh9" onclick="showRoute('nh9')">NH-9</button><button type="button" class="rtab" id="tab_delhinoida" onclick="showRoute('delhinoida')">Delhi / Noida</button></div>
+      <div id="routeContent"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🏢 Nearby Landmarks</h2>
+      </div>
+      <ul class="landmarks">
+        <li>
+          <div>
+            <div class="lm-name">N-Block HIG Flats, Sector 23</div>
+            <div class="lm-sub">Sanjay Nagar residential block — Flat N-164, 2nd Floor</div>
+          </div>
+          <span class="badge badge-green">Destination</span>
+        </li>
+        <li>
+          <div>
+            <div class="lm-name">District Combined Hospital & ALT Centre</div>
+            <div class="lm-sub">Major landmark in Sanjay Nagar / Sector 23 belt</div>
+          </div>
+          <span class="badge">Nearby</span>
+        </li>
+        <li>
+          <div>
+            <div class="lm-name">Hapur Chungi / Raj Nagar</div>
+            <div class="lm-sub">Key intersection connecting NH-9 and Sanjay Nagar</div>
+          </div>
+          <span class="badge">Main Hub</span>
+        </li>
+        <li>
+          <div>
+            <div class="lm-name">Shaheed Sthal (New Bus Adda) Metro</div>
+            <div class="lm-sub">Nearest Red Line Metro station for Ghaziabad</div>
+          </div>
+          <span class="badge">Metro</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🗺 Interactive Map</h2>
+      </div>
+      <iframe
+        class="map-frame"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?q=28.696525,77.452642&z=15&output=embed">
+      </iframe>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🚨 Arrived Nearby?</h2>
+      </div>
+      <a class="btn btn-gate" href="https://wa.me/918373969112?text=Hi%20Jafar%2C%20I%20have%20reached%20Sector%2023%2C%20Sanjay%20Nagar%20near%20HIG%20Flats%20(N-164)." target="_blank" rel="noopener">
+        🔔 Reached Near N-164 — Notify Jafar
+      </a>
+      <a class="btn btn-wa" style="width:100%;margin-top:10px;" href="https://wa.me/?text=Jafar%20Abbas%20Zaidi%20%E2%80%94%20N-164%2C%202nd%20Floor%2C%20HIG%20Flats%2C%20Sector%2023%2C%20Sanjay%20Nagar%2C%20Ghaziabad%20Location%20Guide%3A%20https%3A%2F%2Fjafarhome.surge.sh" target="_blank" rel="noopener">
+        🔗 Share jafarhome.surge.sh on WhatsApp
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>📱 Scan for Instant Navigation</h2>
+      </div>
+      <div class="qr-box">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fwww.google.com%2Fmaps%2Fsearch%2F%3Fapi%3D1%26query%3D28.696525%2C77.452642" alt="Google Maps QR Code" loading="lazy" />
+        <div class="qr-cap">Point your phone camera here to launch Google Maps</div>
+      </div>
+    </div>
+
+    <div class="coords">N-164, 2nd Floor, HIG Flats • Sector 23, Sanjay Nagar, Ghaziabad (201002)</div>
+  </div>
+
+  <div class="dock">
+    <a class="dock-nav" href="https://www.google.com/maps/dir/?api=1&destination=28.696525,77.452642" target="_blank" rel="noopener">🧭 Navigate</a>
+    <a class="dock-call" href="tel:+918373969112">📞 Call</a>
+    <a class="dock-gate" href="https://wa.me/918373969112?text=Hi%20Jafar%2C%20I%20have%20reached%20Sector%2023%2C%20Sanjay%20Nagar%20near%20HIG%20Flats%20(N-164)." target="_blank" rel="noopener">🔔 Arrived</a>
+  </div>
+
+  <script>
+    var DEST_LAT = 28.696525;
+    var DEST_LNG = 77.452642;
+
+    var routes = { mzn: { meta: '📏 Via Highway NH-58 (Delhi-Meerut Rd) • ⏱ 15–20 Mins from Duhai', steps: ['Coming via <strong>Highway NH-58 (Delhi–Meerut Road)</strong>, drive straight toward Ghaziabad.', 'Cross <strong>Duhai / Raj Nagar Extension</strong> and take the <strong>ALT / Raj Nagar</strong> connecting road toward Ghaziabad.', 'Cross <strong>ALT Centre</strong>, turn into <strong>Sector 23, Sanjay Nagar</strong>, and proceed to <strong>HIG Flats, N-Block — Flat N-164 (2nd Floor)</strong>.'] }, nh9: { meta: '📏 Via NH-9 & Hapur Chungi • ⏱ 15–20 Mins from Highway', steps: ['Drive on <strong>NH-9 (Delhi–Meerut Expressway)</strong> and take the exit for <strong>Hapur Chungi / Shastri Nagar</strong>.', 'From <strong>Hapur Chungi</strong>, head straight toward <strong>ALT Centre / Sanjay Nagar</strong>.', 'Enter <strong>Sector 23, Sanjay Nagar</strong> and proceed to <strong>HIG Flats, N-Block — Flat N-164 (2nd Floor)</strong>.'] }, delhinoida: { meta: '📏 Via NH-9 / Sector 62 & Hapur Chungi • ⏱ 25–40 Mins', steps: ['From <strong>Delhi / Noida (Sector 62 or Crossings Republik)</strong>, merge onto <strong>NH-9 (Delhi–Meerut Expressway)</strong> toward Ghaziabad.', 'Take the <strong>Hapur Chungi / Shastri Nagar</strong> exit and head straight toward <strong>Sanjay Nagar</strong>.', 'Enter <strong>Sector 23, Sanjay Nagar</strong> and reach <strong>HIG Flats, N-Block — Flat N-164 (2nd Floor)</strong>.'] } }; function showRoute(key) { var keys = ['mzn', 'nh9', 'delhinoida']; for (var i = 0; i < keys.length; i++) { document.getElementById('tab_' + keys[i]).className = (keys[i] === key) ? 'rtab active' : 'rtab'; } var r = routes[key]; var html = '<div class="route-meta">' + r.meta + '</div><ol class="stepper">'; for (var j = 0; j < r.steps.length; j++) { html += '<li class="step-item"><span class="step-num">' + (j + 1) + '</span><div>' + r.steps[j] + '</div></li>'; } html += '</ol>'; document.getElementById('routeContent').innerHTML = html; } showRoute('mzn');
+
+    function copyAddr() {
+      var text = "Jafar Abbas Zaidi - N-164 (2nd Floor), HIG Flats, Sector 23, Sanjay Nagar, Ghaziabad, Uttar Pradesh - 201002\nMobile/WhatsApp: +91 8373969112\nGoogle Maps: https://www.google.com/maps/search/?api=1&query=28.696525,77.452642";
+      navigator.clipboard.writeText(text).then(function() {
+        var btn = document.getElementById('copyBtn');
+        btn.innerHTML = "✅ Copied!";
+        setTimeout(function() { btn.innerHTML = "📋 Copy Address"; }, 2000);
+      });
+    }
+
+    function checkDistance() {
+      var box = document.getElementById('distResult');
+      box.style.display = 'block';
+      box.innerHTML = 'Calculating your distance...';
+      if (!navigator.geolocation) {
+        box.innerHTML = 'Location access is not supported on this browser.';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        var lat1 = pos.coords.latitude, lon1 = pos.coords.longitude;
+        var R = 6371;
+        var dLat = (DEST_LAT - lat1) * Math.PI / 180;
+        var dLon = (DEST_LNG - lon1) * Math.PI / 180;
+        var a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180)*Math.cos(DEST_LAT*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+        var km = (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))).toFixed(1);
+        var navUrl = 'https://www.google.com/maps/dir/?api=1&origin=' + lat1 + ',' + lon1 + '&destination=28.696525,77.452642';
+        box.innerHTML = '📍 You are approx. <strong>' + km + ' km</strong> away. <a href="' + navUrl + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;margin-left:6px;">Start Turn-by-Turn Directions →</a>';
+      }, function() {
+        box.innerHTML = 'Please allow location permission to see your live distance.';
+      });
+    }
+
+    function toggleTheme() {
+      var isDark = document.body.classList.toggle('dark');
+      var btn = document.getElementById('themeToggle');
+      if (btn) btn.innerHTML = isDark ? '☀ Light' : '🌙 Dark';
+      try { localStorage.setItem('loc_theme_jafar', isDark ? 'dark' : 'light'); } catch(e) {}
+    }
+    try {
+      if (localStorage.getItem('loc_theme_jafar') === 'dark') { toggleTheme(); }
+    } catch(e) {}
+  </script>
+</body>
+</html>
