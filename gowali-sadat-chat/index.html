@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#075e54" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Gowali Sadat Messenger</title>
+  <title>Gowali Call Messenger</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
@@ -253,7 +253,7 @@
     <aside class="sidebar">
       <div class="side-head">
         <div class="sh-top">
-          <div class="brand-title">🌙 Gowali Sadat</div>
+          <div class="brand-title">🌙 Gowali Call</div>
           <div class="head-actions">
             <button type="button" class="pill-btn" onclick="openAddMemberModal()">+ Contact</button>
             <button type="button" class="pill-btn" onclick="openGroupModal()">+ Group</button>
@@ -281,7 +281,7 @@
           <div class="avatar" id="activeAvatar" style="width:40px;height:40px;font-size:15px;">👥</div>
           <div style="min-width:0;">
             <div class="ch-title" id="activeTitle">General Group</div>
-            <div class="ch-sub" id="activeSub">Gowali Sadat Community</div>
+            <div class="ch-sub" id="activeSub">Gowali Call</div>
           </div>
         </div>
         <div class="call-actions" id="chatHeadActions"></div>
@@ -327,7 +327,7 @@
   <!-- LOGIN MODAL -->
   <div class="modal-bg" id="loginModal">
     <div class="modal-card">
-      <h3>🌙 Gowali Sadat Messenger</h3>
+      <h3>🌙 Gowali Call Messenger</h3>
       <p>Enter your name & 10-digit mobile number to join live chat & calling.</p>
       <div class="fg">
         <label>Your Full Name</label>
@@ -420,7 +420,7 @@
     var members = [];
     var groups = [{ id: "grp_general", name: "General Group", members: [] }];
     var activeChatId = "grp_general";
-    var activeChatMeta = { id: "grp_general", name: "General Group", sub: "Gowali Sadat Community", type: "group" };
+    var activeChatMeta = { id: "grp_general", name: "General Group", sub: "Gowali Call", type: "group" };
     var replyObj = null;
     var isAdmin = false;
     var unsubMessages = null, unsubUsers = null, unsubGroups = null, unsubCalls = null;
@@ -735,7 +735,7 @@
     function inviteMemberWA(e, name, phone) {
       if (e) e.stopPropagation();
       var digits = "91" + norm10(phone);
-      var msg = "Assalam-o-Alaikum " + name + "! 🌙\nJoin our private *Gowali Sadat Messenger* (Chat + Free Voice & Video Call):\nhttps://gowalisadat.surge.sh";
+      var msg = "Assalam-o-Alaikum " + name + "! 🌙\nJoin our private *Gowali Call Messenger* (Chat + Free Voice & Video Call):\nhttps://gowalisadat.surge.sh";
       window.open("https://wa.me/" + digits + "?text=" + encodeURIComponent(msg), "_blank");
     }
 
@@ -772,7 +772,7 @@
 
     function selectGroupChat(id, name) {
       activeChatId = id;
-      activeChatMeta = { id: id, name: name, sub: "Gowali Sadat Group Chat", type: "group" };
+      activeChatMeta = { id: id, name: name, sub: "Gowali Call Group Chat", type: "group" };
       document.getElementById("activeAvatar").innerText = "👥";
       openChatView();
     }
@@ -836,7 +836,7 @@
         .limitToLast(100)
         .onSnapshot(function(snap) {
           if (snap.empty) {
-            box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.8);padding:8px 14px;border-radius:12px;align-self:center;">🔒 Messages & calls are private to Gowali Sadat community. Say Assalam-o-Alaikum!</div>';
+            box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.8);padding:8px 14px;border-radius:12px;align-self:center;">🔒 Messages & calls are private to Gowali Call. Say Assalam-o-Alaikum!</div>';
             return;
           }
           var html = "";
@@ -1502,7 +1502,7 @@
           .limitToLast(100)
           .onSnapshot(function(snap) {
             if (snap.empty) {
-              box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.85);padding:8px 14px;border-radius:12px;align-self:center;">🔒 Messages & calls are private to Gowali Sadat community.</div>';
+              box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.85);padding:8px 14px;border-radius:12px;align-self:center;">🔒 Messages & calls are private to Gowali Call.</div>';
               return;
             }
             var html = "";
