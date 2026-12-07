@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "sh.surge.shianamaz.twa",
+        "sha256_cert_fingerprints": ["3E:23:7E:E1:87:41:CA:67:61:90:D9:0B:85:CE:1F:0C:A8:2B:C4:B8:00:52:B9:25:34:18:26:25:A8:53:23:2B"]
+      }
+    }]
