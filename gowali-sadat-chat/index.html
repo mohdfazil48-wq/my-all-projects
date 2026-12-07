@@ -2094,5 +2094,95 @@
       })();
     </script>
     
-    </body>
+        <script id="gowali-chat-notify">
+      (function() {
+        var PUSH_SERVER_URL = "https://gowali-push-server.onrender.com";
+
+        function getMeInfo() {
+          try {
+            if (window.me && window.me.phone10) return window.me;
+            var saved = JSON.parse(localStorage.getItem("gs_fb_me") || "null");
+            if (saved) return saved;
+          } catch (e) {}
+          return {};
+        }
+
+        function triggerChatPush(docData) {
+          try {
+            if (!docData || typeof docData !== "object") return;
+            var meObj = getMeInfo();
+            var senderPhone10 = String(meObj.phone10 || meObj.phone || "").replace(/\D/g, "").slice(-10);
+            var senderName = docData.senderName || docData.name || meObj.name || "Member";
+            var msgText = docData.text || docData.message || docData.msg || "";
+            if (!msgText) {
+              if (docData.audio || docData.audioUrl || docData.type === "audio") msgText = "🎤 Voice message";
+              else if (docData.image || docData.imageUrl || docData.type === "image") msgText = "📷 Photo";
+              else msgText = "New message";
+            }
+
+            var meta = window.activeChatMeta || {};
+            var isGroup = (meta.type !== "dm");
+            var targetPhone10 = isGroup ? "" : String(meta.phone10 || meta.phone || "").replace(/\D/g, "").slice(-10);
+            var groupName = isGroup ? (meta.name || "General Group") : "";
+
+            fetch(PUSH_SERVER_URL + "/notify-chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                targetPhone10: targetPhone10,
+                senderPhone10: senderPhone10,
+                senderName: senderName,
+                text: msgText,
+                isGroup: isGroup,
+                groupName: groupName
+              })
+            }).catch(function(){});
+          } catch (e) {}
+        }
+
+        function wrapCollectionRef(colRef, colName) {
+          if (!colRef || colRef.__gowaliChatWrapped) return colRef;
+          colRef.__gowaliChatWrapped = true;
+
+          if (colName === "messages" && typeof colRef.add === "function") {
+            var origAdd = colRef.add.bind(colRef);
+            colRef.add = function(docData) {
+              return origAdd(docData).then(function(docRef) {
+                triggerChatPush(docData);
+                return docRef;
+              });
+            };
+          }
+
+          if (typeof colRef.doc === "function") {
+            var origDoc = colRef.doc.bind(colRef);
+            colRef.doc = function(docId) {
+              var docRef = origDoc(docId);
+              if (docRef && typeof docRef.collection === "function" && !docRef.__gowaliDocWrapped) {
+                docRef.__gowaliDocWrapped = true;
+                var origSubCol = docRef.collection.bind(docRef);
+                docRef.collection = function(subName) {
+                  return wrapCollectionRef(origSubCol(subName), subName);
+                };
+              }
+              return docRef;
+            };
+          }
+          return colRef;
+        }
+
+        var hookTimer = setInterval(function() {
+          if (typeof window.db !== "undefined" && window.db && typeof window.db.collection === "function") {
+            clearInterval(hookTimer);
+            if (window.db.__gowaliChatDbWrapped) return;
+            window.db.__gowaliChatDbWrapped = true;
+            var origDbCol = window.db.collection.bind(window.db);
+            window.db.collection = function(colName) {
+              return wrapCollectionRef(origDbCol(colName), colName);
+            };
+          }
+        }, 300);
+      })();
+    </script>
+</body>
 </html>
