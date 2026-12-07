@@ -1,9 +1,17 @@
+const CACHE_NAME = "gowali-call-app-v2";
+
 self.addEventListener("install", function(event) {
   self.skipWaiting();
 });
 
 self.addEventListener("activate", function(event) {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then(function(names) {
+      return Promise.all(names.map(function(n) { return caches.delete(n); }));
+    }).then(function() {
+      return self.clients.claim();
+    })
+  );
 });
 
 self.addEventListener("push", function(event) {
