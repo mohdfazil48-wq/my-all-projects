@@ -1,0 +1,670 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#022c22" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Rose Ideal Meter" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Rose Tower Ideal Meter & Expense Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --emerald-950: #022c22;
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-600: #059669;
+      --gold: #d4af37;
+      --gold-light: #f3d98b;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at top center, #e2e8f0 0%, #f1f5f9 55%, #f8fafc 100%);
+      color: var(--text); min-height: 100vh; padding: 14px 12px 96px; display: flex; justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 680px; }
+
+    .hero {
+      background: linear-gradient(145deg, #022c22 0%, #064e3b 58%, #065f46 100%);
+      color: #fff; border-radius: 24px; padding: 20px 18px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      box-shadow: 0 20px 40px -16px rgba(2, 44, 34, 0.55);
+      position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: ""; position: absolute; top: -45px; right: -45px; width: 160px; height: 160px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.24) 0%, transparent 70%); pointer-events: none;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; position: relative; z-index: 2; }
+    .gold-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(212, 175, 55, 0.16); border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold-light); font-size: 10.5px; font-weight: 800; letter-spacing: 0.4px;
+      padding: 4px 10px; border-radius: 999px; text-transform: uppercase;
+    }
+    .hero h1 { font-size: 20.5px; font-weight: 800; margin-top: 8px; letter-spacing: -0.3px; }
+    .hero-sub { font-size: 12px; color: #a7f3d0; margin-top: 2px; font-weight: 500; }
+    .admin-btn {
+      background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px);
+      color: #fff; border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 12px; border-radius: 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .admin-btn.on { background: linear-gradient(135deg, #d4af37, #f3d98b); color: #022c22; border-color: #f3d98b; }
+
+    .month-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; position: relative; z-index: 2; }
+    .month-select {
+      background: rgba(0, 0, 0, 0.28); color: #fff; border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 11px; padding: 7px 11px; font-size: 12.5px; font-weight: 700; outline: none;
+    }
+    .month-select option { color: #0f172a; background: #fff; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; position: relative; z-index: 2; }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 11px 6px; text-align: center;
+    }
+    .stat-num { font-size: 16px; font-weight: 800; color: #fff; line-height: 1.15; }
+    .stat-lbl { font-size: 9.5px; color: #a7f3d0; font-weight: 700; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+
+    .panel { display: none; margin-top: 14px; }
+    .panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; margin-bottom: 12px; box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.08);
+    }
+    .sec-title { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; color: var(--emerald-950); gap: 8px; flex-wrap: wrap; }
+
+    .prog-row { margin-bottom: 11px; }
+    .prog-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+    .prog-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #064e3b, #10b981); border-radius: 999px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .inp, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 12px;
+      font-size: 13px; color: var(--text); background: var(--soft); outline: none;
+    }
+    .inp:focus, select:focus, textarea:focus { border-color: var(--emerald-600); background: #fff; }
+
+    .btn-primary {
+      width: 100%; padding: 12px; border: none; border-radius: 13px;
+      background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+      color: #fff; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .btn-wa {
+      padding: 8px 13px; border: none; border-radius: 10px; background: #16a34a; color: #fff;
+      font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-sm { padding: 7px 11px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .btn-del { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
+      color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--emerald-900); color: var(--gold-light); border-color: var(--emerald-900); }
+
+    .tx-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .tx-tag { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; display: inline-block; }
+    .tag-in { background: #ecfdf5; color: #065f46; }
+    .tag-out { background: #fef2f2; color: #991b1b; }
+    .tx-title { font-size: 14px; font-weight: 800; margin-top: 5px; }
+    .tx-meta { font-size: 11.5px; color: #64748b; margin-top: 3px; line-height: 1.4; }
+    .amt-in { font-size: 15.5px; font-weight: 800; color: #059669; white-space: nowrap; text-align: right; }
+    .amt-out { font-size: 15.5px; font-weight: 800; color: #b91c1c; white-space: nowrap; text-align: right; }
+
+    .empty-state { text-align: center; color: #64748b; padding: 26px 14px; font-size: 13px; }
+
+    .rep-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    .rep-table th, .rep-table td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .rep-table th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; }
+    .rep-table td:last-child, .rep-table th:last-child { text-align: right; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(2, 44, 34, 0.62); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 22px; padding: 22px 20px; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 24px 48px rgba(0,0,0,0.28); }
+    .pin-err { color: #dc2626; font-size: 12px; font-weight: 700; margin-top: 6px; min-height: 16px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 656px;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9); border-radius: 20px;
+      display: flex; justify-content: space-around; padding: 8px 6px; z-index: 99;
+      box-shadow: 0 14px 32px -10px rgba(2, 44, 34, 0.22);
+    }
+    .nav-btn { border: none; background: transparent; color: #64748b; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 700; cursor: pointer; padding: 5px 10px; border-radius: 12px; }
+    .nav-btn .ni { font-size: 18px; }
+    .nav-btn.active { color: var(--emerald-900); background: #ecfdf5; font-weight: 800; }
+
+    @media (max-width: 480px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .stat-num { font-size: 14px; }
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .bottom-nav, .admin-btn, .no-print { display: none !important; }
+      .hero { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <span class="gold-badge">⚡ Rose 1 (RT01) • Rose 2 (RT02)</span>
+          <h1>Ideal Meter & Expense Portal</h1>
+          <div class="hero-sub">Rose Tower 44 Flats Fund Collection & Expense Ledger</div>
+        </div>
+        <button type="button" class="admin-btn" id="adminToggleBtn" onclick="openAdminModal()">🔒 Admin</button>
+      </div>
+
+      <div class="month-bar">
+        <select class="month-select" id="monthSelect" onchange="onMonthChange()">
+          <option value="ALL">All Months (Total)</option>
+          <option value="2026-11" selected>November 2026</option>
+          <option value="2026-12">December 2026</option>
+          <option value="2027-01">January 2027</option>
+          <option value="2026-10">October 2026</option>
+        </select>
+        <div style="font-size:11px;color:#fde68a;font-weight:700;" id="entryCountBadge">0 Entries</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="kpiIn" style="color:#6ee7b7;">₹0</div><div class="stat-lbl">Ideal Meter In</div></div>
+        <div class="stat-box"><div class="stat-num" id="kpiOut" style="color:#fca5a5;">₹0</div><div class="stat-lbl">Total Spent</div></div>
+        <div class="stat-box"><div class="stat-num" id="kpiBal" style="color:#fde68a;">₹0</div><div class="stat-lbl">Net Balance</div></div>
+      </div>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <div class="panel active" id="panel-overview">
+      <div class="card">
+        <div class="sec-title">
+          <span>📊 Expense Breakdown</span>
+          <button type="button" class="btn-wa no-print" onclick="shareSummaryWA()">💬 WhatsApp</button>
+        </div>
+        <div id="catBreakdown"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title"><span>🕑 Recent Activity (Income & Expenses)</span></div>
+        <div id="recentActivity"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: IDEAL METER INCOME -->
+    <div class="panel" id="panel-income">
+      <div class="card" id="adminIncomeForm" style="display:none;">
+        <div class="sec-title"><span>➕ Add Ideal Meter Receipt</span></div>
+        <form onsubmit="addReceipt(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Source / Flat</label>
+              <select id="iFlat"></select>
+            </div>
+            <div class="form-group">
+              <label>Amount Received (₹)</label>
+              <input type="number" class="inp" id="iAmount" placeholder="e.g. 25000" min="1" required />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Receipt Title / Description</label>
+              <input type="text" class="inp" id="iTitle" placeholder="e.g. Ideal Meter Weekly Settlement" required />
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" class="inp" id="iDate" required />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Payment Mode</label>
+              <select id="iMode">
+                <option value="Bank Settlement">Bank Settlement</option>
+                <option value="UPI">UPI</option>
+                <option value="NEFT / IMPS">NEFT / IMPS</option>
+                <option value="Cash">Cash</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Reference / UTR No. (Optional)</label>
+              <input type="text" class="inp" id="iRef" placeholder="e.g. UTR123456" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Save Ideal Meter Receipt</button>
+        </form>
+      </div>
+
+      <div class="card" style="padding:13px;">
+        <input type="text" class="inp" id="incSearch" placeholder="🔍 Search flat, UTR, settlement..." oninput="renderIncome()" />
+      </div>
+      <div id="incomeList"></div>
+    </div>
+
+    <!-- TAB 3: EXPENSES -->
+    <div class="panel" id="panel-expenses">
+      <div class="card" id="adminExpenseForm" style="display:none;">
+        <div class="sec-title"><span>➕ Add Expense from Ideal Meter Fund</span></div>
+        <form onsubmit="addExpense(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Expense Title</label>
+              <input type="text" class="inp" id="eTitle" placeholder="e.g. DG Diesel / Lift AMC" required />
+            </div>
+            <div class="form-group">
+              <label>Amount Spent (₹)</label>
+              <input type="number" class="inp" id="eAmount" placeholder="e.g. 8500" min="1" required />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Category</label>
+              <select id="eCat">
+                <option value="Electricity & DG">Electricity & DG</option>
+                <option value="Ideal Meter Charges">Ideal Meter Charges</option>
+                <option value="Security Staff">Security Staff</option>
+                <option value="Housekeeping">Housekeeping</option>
+                <option value="Lift Maintenance">Lift Maintenance</option>
+                <option value="Water & Plumbing">Water & Plumbing</option>
+                <option value="Repairs & Civil">Repairs & Civil</option>
+                <option value="Misc / Admin">Misc / Admin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tower Scope</label>
+              <select id="eTower">
+                <option value="ALL">Common (Rose 1 & 2)</option>
+                <option value="RT01">Rose 1 (RT01)</option>
+                <option value="RT02">Rose 2 (RT02)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Paid To / Vendor</label>
+              <input type="text" class="inp" id="eVendor" placeholder="Vendor or staff name" required />
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" class="inp" id="eDate" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Payment Mode</label>
+            <select id="eMode">
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cash">Cash</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary">Save Expense Entry</button>
+        </form>
+      </div>
+
+      <div class="card" style="padding:13px;">
+        <input type="text" class="inp" id="expSearch" placeholder="🔍 Search bills, vendor, category..." oninput="renderExpenses()" style="margin-bottom:10px;" />
+        <div class="chip-row" id="expChips">
+          <button type="button" class="chip active" onclick="setExpCat('ALL', this)">All</button>
+          <button type="button" class="chip" onclick="setExpCat('Electricity & DG', this)">Electricity & DG</button>
+          <button type="button" class="chip" onclick="setExpCat('Ideal Meter Charges', this)">Meter Charges</button>
+          <button type="button" class="chip" onclick="setExpCat('Security Staff', this)">Security</button>
+          <button type="button" class="chip" onclick="setExpCat('Housekeeping', this)">Housekeeping</button>
+          <button type="button" class="chip" onclick="setExpCat('Lift Maintenance', this)">Lift</button>
+          <button type="button" class="chip" onclick="setExpCat('Water & Plumbing', this)">Water</button>
+          <button type="button" class="chip" onclick="setExpCat('Repairs & Civil', this)">Repairs</button>
+        </div>
+      </div>
+      <div id="expensesList"></div>
+    </div>
+
+    <!-- TAB 4: REPORTS & LEDGER -->
+    <div class="panel" id="panel-reports">
+      <div class="card">
+        <div class="sec-title">
+          <span>📄 Ideal Meter Fund Ledger</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" class="no-print">
+            <button type="button" class="btn-sm" onclick="exportCSV()">⬇ CSV</button>
+            <button type="button" class="btn-sm" onclick="window.print()">🖨 Print / PDF</button>
+            <button type="button" class="btn-wa" onclick="shareSummaryWA()">💬 WhatsApp</button>
+          </div>
+        </div>
+        <div id="reportContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Masked Admin PIN Modal -->
+  <div class="modal-bg" id="adminModal">
+    <div class="modal-box">
+      <div style="font-size:30px;">🔐</div>
+      <h2 style="font-size:17px;margin-top:6px;color:#022c22;">Society Admin Access</h2>
+      <p style="font-size:12.5px;color:#64748b;margin-top:4px;">Enter Society Admin PIN to add or edit entries.</p>
+      <input type="password" inputmode="numeric" maxlength="8" class="inp" id="adminPinInput" placeholder="Enter PIN" style="margin-top:14px;text-align:center;font-size:18px;letter-spacing:6px;font-weight:800;" onkeydown="if(event.key==='Enter') verifyAdminPin();" />
+      <div class="pin-err" id="pinErr"></div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
+        <button type="button" class="btn-primary" style="width:auto;padding:10px 22px;" onclick="verifyAdminPin()">Unlock</button>
+        <button type="button" class="btn-sm" onclick="closeAdminModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" onclick="switchTab('overview', this)"><span class="ni">📊</span><span>Overview</span></button>
+    <button type="button" class="nav-btn" onclick="switchTab('income', this)"><span class="ni">⚡</span><span>Ideal Meter</span></button>
+    <button type="button" class="nav-btn" onclick="switchTab('expenses', this)"><span class="ni">🧾</span><span>Expenses</span></button>
+    <button type="button" class="nav-btn" onclick="switchTab('reports', this)"><span class="ni">📄</span><span>Ledger</span></button>
+  </nav>
+
+  <script>
+    var ADMIN_PIN = "4321";
+    var isAdmin = false;
+    var currentMonth = "2026-11";
+    var expCatFilter = "ALL";
+
+    var STORAGE_KEY = "rose_ideal_meter_v1";
+    var state = loadState();
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch(e) {}
+      return { receipts: [], expenses: [] };
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+    }
+
+    function fmtINR(n) {
+      return "\u20B9" + Number(n || 0).toLocaleString("en-IN");
+    }
+
+    function todayISO() {
+      var d = new Date();
+      var m = String(d.getMonth() + 1).padStart(2, "0");
+      var day = String(d.getDate()).padStart(2, "0");
+      return d.getFullYear() + "-" + m + "-" + day;
+    }
+
+    function populateFlatSelect() { var sel = document.getElementById('iFlat'); var flats = ["004","005","101","102","103","104","105","201","202","203","204","205","301","302","303","304","305","401","402","403","404","405"]; var html = '<option value="Common / All Flats">Common / All Flats (Ideal Meter Settlement)</option>'; flats.forEach(function(n){ html += '<option value="RT01-' + n + '">RT01-' + n + ' (Rose 1)</option>'; }); flats.forEach(function(n){ html += '<option value="RT02-' + n + '">RT02-' + n + ' (Rose 2)</option>'; }); sel.innerHTML = html; }
+
+    function getMonthLabel() {
+      var sel = document.getElementById("monthSelect");
+      return sel.options[sel.selectedIndex].text;
+    }
+
+    function filterByMonth(arr) {
+      if (currentMonth === "ALL") return arr;
+      return arr.filter(function(x) { return (x.date || "").slice(0, 7) === currentMonth; });
+    }
+
+    function onMonthChange() {
+      currentMonth = document.getElementById("monthSelect").value;
+      renderAll();
+    }
+
+    function renderAll() {
+      var recs = filterByMonth(state.receipts);
+      var exps = filterByMonth(state.expenses);
+      var totalIn = recs.reduce(function(s, x) { return s + Number(x.amount); }, 0);
+      var totalOut = exps.reduce(function(s, x) { return s + Number(x.amount); }, 0);
+      var bal = totalIn - totalOut;
+
+      document.getElementById("kpiIn").innerText = fmtINR(totalIn);
+      document.getElementById("kpiOut").innerText = fmtINR(totalOut);
+      document.getElementById("kpiBal").innerText = fmtINR(bal);
+      document.getElementById("entryCountBadge").innerText = (recs.length + exps.length) + " Entries";
+
+      renderOverview(recs, exps, totalOut);
+      renderIncome();
+      renderExpenses();
+      renderReport(recs, exps, totalIn, totalOut, bal);
+    }
+
+    function renderOverview(recs, exps, totalOut) {
+      var byCat = {};
+      exps.forEach(function(e) { byCat[e.cat] = (byCat[e.cat] || 0) + Number(e.amount); });
+      var keys = Object.keys(byCat).sort(function(a, b) { return byCat[b] - byCat[a]; });
+      var html = "";
+      keys.forEach(function(k) {
+        var pct = totalOut > 0 ? Math.round((byCat[k] / totalOut) * 100) : 0;
+        html += '<div class="prog-row"><div class="prog-head"><span>' + k + '</span><span>' + fmtINR(byCat[k]) + ' (' + pct + '%)</span></div><div class="prog-track"><div class="prog-fill" style="width:' + pct + '%;"></div></div></div>';
+      });
+      document.getElementById("catBreakdown").innerHTML = html || '<div class="empty-state">No expenses recorded yet (₹0). Unlock Admin to add entries.</div>';
+
+      var combined = [];
+      recs.forEach(function(r) { combined.push({ type: "IN", date: r.date, title: r.title, sub: r.flat + " • " + r.mode + (r.ref ? " • " + r.ref : ""), amount: r.amount, id: r.id }); });
+      exps.forEach(function(e) { combined.push({ type: "OUT", date: e.date, title: e.title, sub: e.cat + " • " + e.vendor, amount: e.amount, id: e.id }); });
+      combined.sort(function(a, b) { return (b.date || "").localeCompare(a.date || "") || b.id - a.id; });
+
+      var actHtml = "";
+      combined.slice(0, 6).forEach(function(item) {
+        var isIn = item.type === "IN";
+        actHtml += '<div class="tx-card">' +
+          '<div><span class="tx-tag ' + (isIn ? 'tag-in' : 'tag-out') + '">' + (isIn ? 'Ideal Meter In' : 'Expense') + '</span>' +
+          '<div class="tx-title">' + item.title + '</div><div class="tx-meta">' + item.sub + ' • ' + item.date + '</div></div>' +
+          '<div class="' + (isIn ? 'amt-in' : 'amt-out') + '">' + (isIn ? '+' : '-') + fmtINR(item.amount) + '</div></div>';
+      });
+      document.getElementById("recentActivity").innerHTML = actHtml || '<div class="empty-state">No transactions yet.</div>';
+    }
+
+    function renderIncome() {
+      var q = (document.getElementById("incSearch").value || "").toLowerCase();
+      var list = filterByMonth(state.receipts).filter(function(r) {
+        if (q && (r.title + " " + r.flat + " " + r.mode + " " + (r.ref || "")).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      var html = "";
+      list.forEach(function(r) {
+        html += '<div class="tx-card">' +
+          '<div><span class="tx-tag tag-in">' + r.flat + '</span>' +
+          '<div class="tx-title">' + r.title + '</div>' +
+          '<div class="tx-meta">' + r.mode + (r.ref ? ' • Ref: ' + r.ref : '') + ' • ' + r.date + '</div></div>' +
+          '<div><div class="amt-in">+' + fmtINR(r.amount) + '</div>' +
+          (isAdmin ? '<div style="text-align:right;margin-top:6px;"><button type="button" class="btn-sm btn-del" onclick="deleteReceipt(' + r.id + ')">Delete</button></div>' : '') +
+          '</div></div>';
+      });
+      document.getElementById("incomeList").innerHTML = html || '<div class="card empty-state">No Ideal Meter receipts recorded yet (₹0).</div>';
+    }
+
+    function addReceipt(ev) {
+      ev.preventDefault();
+      state.receipts.unshift({
+        id: Date.now(),
+        flat: document.getElementById("iFlat").value,
+        amount: Number(document.getElementById("iAmount").value),
+        title: document.getElementById("iTitle").value.trim(),
+        date: document.getElementById("iDate").value || todayISO(),
+        mode: document.getElementById("iMode").value,
+        ref: document.getElementById("iRef").value.trim()
+      });
+      saveState();
+      ev.target.reset();
+      document.getElementById("iDate").value = todayISO();
+      renderAll();
+    }
+
+    function deleteReceipt(id) {
+      if (!confirm("Delete this Ideal Meter receipt?")) return;
+      state.receipts = state.receipts.filter(function(r) { return r.id !== id; });
+      saveState();
+      renderAll();
+    }
+
+    function setExpCat(cat, btn) {
+      expCatFilter = cat;
+      document.querySelectorAll("#expChips .chip").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      renderExpenses();
+    }
+
+    function renderExpenses() {
+      var q = (document.getElementById("expSearch").value || "").toLowerCase();
+      var list = filterByMonth(state.expenses).filter(function(e) {
+        if (expCatFilter !== "ALL" && e.cat !== expCatFilter) return false;
+        if (q && (e.title + " " + e.vendor + " " + e.cat).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      var html = "";
+      list.forEach(function(e) {
+        var tw = e.tower === "ALL" ? "Common" : e.tower;
+        html += '<div class="tx-card">' +
+          '<div><span class="tx-tag tag-out">' + e.cat + ' • ' + tw + '</span>' +
+          '<div class="tx-title">' + e.title + '</div>' +
+          '<div class="tx-meta">' + e.vendor + ' • ' + e.mode + ' • ' + e.date + '</div></div>' +
+          '<div><div class="amt-out">-' + fmtINR(e.amount) + '</div>' +
+          (isAdmin ? '<div style="text-align:right;margin-top:6px;"><button type="button" class="btn-sm btn-del" onclick="deleteExpense(' + e.id + ')">Delete</button></div>' : '') +
+          '</div></div>';
+      });
+      document.getElementById("expensesList").innerHTML = html || '<div class="card empty-state">No expenses recorded yet (₹0).</div>';
+    }
+
+    function addExpense(ev) {
+      ev.preventDefault();
+      state.expenses.unshift({
+        id: Date.now(),
+        title: document.getElementById("eTitle").value.trim(),
+        amount: Number(document.getElementById("eAmount").value),
+        cat: document.getElementById("eCat").value,
+        tower: document.getElementById("eTower").value,
+        vendor: document.getElementById("eVendor").value.trim(),
+        date: document.getElementById("eDate").value || todayISO(),
+        mode: document.getElementById("eMode").value
+      });
+      saveState();
+      ev.target.reset();
+      document.getElementById("eDate").value = todayISO();
+      renderAll();
+    }
+
+    function deleteExpense(id) {
+      if (!confirm("Delete this expense entry?")) return;
+      state.expenses = state.expenses.filter(function(e) { return e.id !== id; });
+      saveState();
+      renderAll();
+    }
+
+    function renderReport(recs, exps, totalIn, totalOut, bal) {
+      var rows = [];
+      recs.forEach(function(r) { rows.push({ date: r.date, type: "IN", desc: r.title + " (" + r.flat + ")", amount: r.amount }); });
+      exps.forEach(function(e) { rows.push({ date: e.date, type: "OUT", desc: e.title + " (" + e.cat + ")", amount: e.amount }); });
+      rows.sort(function(a, b) { return (a.date || "").localeCompare(b.date || ""); });
+
+      var html = '<p style="font-size:12.5px;color:#475569;margin-bottom:10px;">Statement Period: <strong>' + getMonthLabel() + '</strong></p>' +
+        '<table class="rep-table">' +
+        '<tr><th>Summary</th><th>Amount</th></tr>' +
+        '<tr><td>Total Ideal Meter Fund Received (' + recs.length + ')</td><td style="color:#059669;"><strong>+' + fmtINR(totalIn) + '</strong></td></tr>' +
+        '<tr><td>Total Expenses Spent (' + exps.length + ')</td><td style="color:#b91c1c;"><strong>-' + fmtINR(totalOut) + '</strong></td></tr>' +
+        '<tr><td><strong>Net Remaining Balance</strong></td><td><strong>' + fmtINR(bal) + '</strong></td></tr>' +
+        '</table>';
+
+      if (rows.length) {
+        html += '<table class="rep-table" style="margin-top:16px;"><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th></tr>';
+        rows.forEach(function(r) {
+          var cls = r.type === "IN" ? "color:#059669;font-weight:800;" : "color:#b91c1c;font-weight:800;";
+          html += '<tr><td>' + r.date + '</td><td>' + r.type + '</td><td>' + r.desc + '</td><td style="' + cls + '">' + (r.type === "IN" ? "+" : "-") + fmtINR(r.amount) + '</td></tr>';
+        });
+        html += '</table>';
+      } else {
+        html += '<div class="empty-state">No ledger entries for this period.</div>';
+      }
+      document.getElementById("reportContent").innerHTML = html;
+    }
+
+    function exportCSV() {
+      var rows = [["Date","Type","Title","Flat / Category","Mode","Reference / Vendor","Amount"]];
+      filterByMonth(state.receipts).forEach(function(r) {
+        rows.push([r.date, "IDEAL METER IN", r.title, r.flat, r.mode, r.ref || "", r.amount]);
+      });
+      filterByMonth(state.expenses).forEach(function(e) {
+        rows.push([e.date, "EXPENSE", e.title, e.cat, e.mode, e.vendor, -Number(e.amount)]);
+      });
+      var csv = rows.map(function(r) { return r.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
+      var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Rose-Tower-Ideal-Meter-Ledger-" + currentMonth + ".csv";
+      a.click();
+    }
+
+    function shareSummaryWA() {
+      var recs = filterByMonth(state.receipts);
+      var exps = filterByMonth(state.expenses);
+      var totalIn = recs.reduce(function(s, x) { return s + Number(x.amount); }, 0);
+      var totalOut = exps.reduce(function(s, x) { return s + Number(x.amount); }, 0);
+      var msg = "*Rose Tower Ideal Meter & Expense Summary (" + getMonthLabel() + ")*\n" +
+        "Ideal Meter Received: *" + fmtINR(totalIn) + "*\n" +
+        "Total Expenses Spent: *" + fmtINR(totalOut) + "*\n" +
+        "Net Balance: *" + fmtINR(totalIn - totalOut) + "*\n\n" +
+        "Portal: https://expenses-rose.surge.sh";
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    function openAdminModal() {
+      if (isAdmin) { isAdmin = false; applyAdmin(); return; }
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("pinErr").innerText = "";
+      document.getElementById("adminModal").classList.add("open");
+      setTimeout(function() { document.getElementById("adminPinInput").focus(); }, 80);
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.remove("open");
+    }
+
+    function verifyAdminPin() {
+      if (document.getElementById("adminPinInput").value.trim() !== ADMIN_PIN) {
+        document.getElementById("pinErr").innerText = "Incorrect PIN. Please try again.";
+        return;
+      }
+      isAdmin = true;
+      closeAdminModal();
+      applyAdmin();
+    }
+
+    function applyAdmin() {
+      var btn = document.getElementById("adminToggleBtn");
+      btn.classList.toggle("on", isAdmin);
+      btn.innerHTML = isAdmin ? "🔓 Admin ON" : "🔒 Admin";
+      document.getElementById("adminIncomeForm").style.display = isAdmin ? "block" : "none";
+      document.getElementById("adminExpenseForm").style.display = isAdmin ? "block" : "none";
+      renderAll();
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".nav-btn").forEach(function(b) { b.classList.remove("active"); });
+      document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("panel-" + id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    populateFlatSelect();
+    document.getElementById("iDate").value = todayISO();
+    document.getElementById("eDate").value = todayISO();
+    renderAll();
+  </script>
+</body>
+</html>
