@@ -455,8 +455,9 @@
     document.addEventListener("touchstart", getAudioCtx, { passive: true });
     document.addEventListener("click", getAudioCtx, { passive: true });
 
-    function stopRingAndVib() {
-      stopRingAndVib();
+        function stopRingAndVib() {
+      try { if (window.ringTimer) { clearInterval(window.ringTimer); window.ringTimer = null; } } catch (e) {}
+      try { if (typeof ringTimer !== "undefined" && ringTimer) { clearInterval(ringTimer); ringTimer = null; } } catch (e) {}
       try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
     }
 
