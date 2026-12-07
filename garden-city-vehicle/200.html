@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garden City Vehicle Inventory | Gr. Noida West</title>
+  <meta name="theme-color" content="#065f46" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #065f46;
+      --primary-light: #d1fae5;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      background: linear-gradient(135deg, #064e3b, #047857);
+      color: #fff; padding: 16px; position: sticky; top: 0; z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .hdr-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 900px; margin: 0 auto; }
+    h1 { margin: 0; font-size: 1.2rem; }
+    .sub { font-size: 0.78rem; color: #a7f3d0; margin-top: 2px; }
+    .badge-offline { background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    .container { max-width: 900px; margin: 14px auto; padding: 0 12px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-box { background: var(--card); border-radius: 12px; padding: 10px; text-align: center; border: 1px solid var(--border); }
+    .stat-num { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 11px 6px; border: 1px solid var(--border); background: var(--card); border-radius: 10px;
+      font-weight: 800; font-size: 0.84rem; cursor: pointer; color: var(--text);
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .search-box {
+      width: 100%; padding: 13px 14px; border: 2px solid var(--primary); border-radius: 12px;
+      font-size: 1.05rem; font-weight: 700; background: #f8fafc; margin-bottom: 10px;
+    }
+    .filter-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 0.95rem; background: #fff; color: var(--text);
+    }
+    input.plate { text-transform: uppercase; font-weight: 800; letter-spacing: 1px; font-size: 1.05rem; }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .type-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .pill {
+      padding: 10px; border: 1.5px solid var(--border); border-radius: 10px; text-align: center;
+      font-weight: 800; cursor: pointer; background: #f8fafc; font-size: 0.9rem;
+    }
+    .pill.selected { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 800;
+      font-size: 0.95rem; cursor: pointer; margin-top: 10px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 7px 11px; width: auto; margin: 0; font-size: 0.78rem; border-radius: 8px; font-weight: 700; text-decoration: none; display: inline-block; border: none; cursor: pointer; }
+    .btn-call { background: #0284c7; color: #fff; }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-edit { background: #e2e8f0; color: #0f172a; }
+    .btn-del { background: #fee2e2; color: #b91c1c; }
+    .veh-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 10px;
+      background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .veh-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .plate-tag {
+      display: inline-block; background: #fef3c7; border: 1.5px solid #f59e0b; color: #78350f;
+      padding: 3px 10px; border-radius: 7px; font-weight: 900; font-size: 1rem; letter-spacing: 1px;
+    }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; }
+    .tag-2w { background: #e0f2fe; color: #0369a1; }
+    .tag-4w { background: #ede9fe; color: #5b21b6; }
+    .tag-flat { background: #d1fae5; color: #065f46; }
+    .meta { font-size: 0.85rem; color: var(--text); margin-top: 7px; line-height: 1.5; }
+    .sub-meta { font-size: 0.78rem; color: var(--muted); }
+    .actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .hidden { display: none; }
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-top">
+      <div>
+        <h1>🏡 Garden City Vehicle</h1>
+        <div class="sub">Resident 2W & 4W Directory • Bisrakh–Aimnabad Rd, Gr. Noida West</div>
+      </div>
+      <span class="badge-offline" id="netStatus">● Offline Ready</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">Total Vehicles</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat2W">0</div><div class="stat-lbl">🏍️ 2-Wheelers</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat4W">0</div><div class="stat-lbl">🚗 4-Wheelers</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="btnTabSearch" onclick="switchTab('search', this)">🔍 Find Vehicle</button>
+      <button class="tab-btn" id="btnTabAdd" onclick="switchTab('add', this)">➕ Add / Edit</button>
+      <button class="tab-btn" id="btnTabBackup" onclick="switchTab('backup', this)">📊 Export / Backup</button>
+    </div>
+
+    <!-- TAB 1: SEARCH & IDENTIFY VEHICLE -->
+    <div id="tab-search" class="card">
+      <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search Vehicle No. (e.g. 6008 or UP12...), Tower/Flat, Brand, or Name..." oninput="renderList()" />
+      <div class="filter-row">
+        <button class="chip active" onclick="setFilter('ALL', this)">All Vehicles</button>
+        <button class="chip" onclick="setFilter('4-Wheeler', this)">🚗 4-Wheeler Only</button>
+        <button class="chip" onclick="setFilter('2-Wheeler', this)">🏍️ 2-Wheeler Only</button>
+      </div>
+      <div id="vehicleList"></div>
+    </div>
+
+    <!-- TAB 2: ADD / EDIT RESIDENT VEHICLE -->
+    <div id="tab-add" class="card hidden">
+      <h3 id="formTitle" style="margin-top:0;font-size:1rem;">Add Resident Vehicle</h3>
+      <input type="hidden" id="editId" value="" />
+
+      <label>Vehicle Type *</label>
+      <div class="type-pills">
+        <div class="pill selected" id="pill2W" data-type="2-Wheeler" onclick="selectType('2-Wheeler')">🏍️ 2-Wheeler (Bike/Scooty)</div>
+        <div class="pill" id="pill4W" data-type="4-Wheeler" onclick="selectType('4-Wheeler')">🚗 4-Wheeler (Car/SUV)</div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Vehicle Number *</label>
+          <input type="text" id="vNumber" class="plate" placeholder="UP12 AX 6008" />
+        </div>
+        <div>
+          <label>Tower / Flat No. *</label>
+          <input type="text" id="vFlat" placeholder="e.g. Rose02-104" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label>Resident / Owner Name *</label>
+          <input type="text" id="vOwner" placeholder="Full Name" />
+        </div>
+        <div>
+          <label>Mobile Number *</label>
+          <input type="tel" id="vPhone" placeholder="10-digit Mobile" maxlength="10" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label>Vehicle Brand / Model & Colour</label>
+          <input type="text" id="vModel" placeholder="e.g. Honda Amaze (White) / Activa" oninput="autoDetectType(this.value)" />
+        </div>
+        <div>
+          <label>Sticker No. / Parking Slot</label>
+          <input type="text" id="vSticker" placeholder="e.g. GC-108 / B1-22" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveVehicle()">💾 Save Vehicle to Inventory</button>
+      <button class="btn" id="cancelEditBtn" style="background:#e2e8f0;color:#0f172a;display:none;" onclick="resetForm()">Cancel Edit</button>
+    </div>
+
+    <!-- TAB 3: EXPORT & BACKUP -->
+    <div id="tab-backup" class="card hidden">
+      <h3 style="margin-top:0;font-size:1rem;">Society Inventory Backup & Excel Export</h3>
+      <p class="sub-meta">All resident data is stored safely offline on this device. Export CSV for Excel or share JSON backup with RWA / Guard phones.</p>
+      <button class="btn btn-primary" onclick="exportCSV()">📥 Download Excel Sheet (CSV)</button>
+      <button class="btn btn-accent" onclick="backupJSON()">💾 Download Backup File (JSON)</button>
+      <label class="btn" style="background:#334155;color:#fff;text-align:center;cursor:pointer;display:block;">
+        📂 Import / Restore Backup (JSON)
+        <input type="file" accept=".json" onchange="restoreJSON(event)" style="display:none;" />
+      </label>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "gc_resident_inventory_v1";
+    let selectedType = "2-Wheeler";
+    let currentFilter = "ALL";
+
+    function getInventory() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (e) { return []; }
+    }
+    function setInventory(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+    function norm(str) {
+      return (str || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
+
+    function autoDetectType(val) {
+      const s = (val || "").toLowerCase();
+      const cars = ["amaze", "city", "civic", "elevate", "swift", "dzire", "baleno", "brezza", "wagonr", "alto", "ertiga", "fronx", "grand vitara", "creta", "venue", "i10", "i20", "verna", "aura", "exter", "nexon", "punch", "harrier", "safari", "tiago", "tigor", "altroz", "xuv", "scorpio", "thar", "bolero", "innova", "fortuner", "glanza", "hyryder", "seltos", "sonet", "carens", "hect", "kushaq", "slavia", "taigun", "virtus", "car", "suv", "sedan", "hatchback"];
+      const bikes = ["activa", "jupiter", "ntorq", "access", "splendor", "passion", "hf deluxe", "pulsar", "apache", "shine", "unicorn", "sp 125", "bullet", "classic 350", "hunter", "meteor", "fz", "r15", "mt 15", "chetak", "ola s1", "iqube", "ather", "bike", "scooty", "scooter"];
+      if (cars.some(k => s.includes(k))) selectType("4-Wheeler");
+      else if (bikes.some(k => s.includes(k))) selectType("2-Wheeler");
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["search", "add", "backup"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      renderList();
+    }
+
+    function selectType(type) {
+      selectedType = type;
+      document.getElementById("pill2W").classList.toggle("selected", type === "2-Wheeler");
+      document.getElementById("pill4W").classList.toggle("selected", type === "4-Wheeler");
+    }
+
+    function setFilter(type, btn) {
+      currentFilter = type;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderList();
+    }
+
+    function saveVehicle() {
+      const editId = document.getElementById("editId").value;
+      const number = document.getElementById("vNumber").value.trim().toUpperCase();
+      const flat = document.getElementById("vFlat").value.trim();
+      const owner = document.getElementById("vOwner").value.trim();
+      const phone = document.getElementById("vPhone").value.trim();
+      const model = document.getElementById("vModel").value.trim();
+      const sticker = document.getElementById("vSticker").value.trim();
+
+      if (!number || !flat || !owner) {
+        alert("Please enter Vehicle Number, Tower / Flat No., and Resident Name.");
+        return;
+      }
+
+      let list = getInventory();
+      if (editId) {
+        list = list.map(item => String(item.id) === String(editId)
+          ? { ...item, type: selectedType, number, flat, owner, phone, model, sticker, updatedAt: new Date().toISOString() }
+          : item
+        );
+      } else {
+        const dup = list.find(x => norm(x.number) === norm(number));
+        if (dup && !confirm(`${number} is already registered to ${dup.owner} (${dup.flat}). Overwrite?`)) return;
+        list = list.filter(x => norm(x.number) !== norm(number));
+        list.unshift({
+          id: Date.now(),
+          type: selectedType,
+          number,
+          flat,
+          owner,
+          phone,
+          model,
+          sticker,
+          updatedAt: new Date().toISOString()
+        });
+      }
+
+      setInventory(list);
+      resetForm();
+      alert("✅ Resident Vehicle Saved!");
+      switchTab("search", document.getElementById("btnTabSearch"));
+    }
+
+    function editVehicle(id) {
+      const item = getInventory().find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("editId").value = item.id;
+      selectType(item.type);
+      document.getElementById("vNumber").value = item.number;
+      document.getElementById("vFlat").value = item.flat;
+      document.getElementById("vOwner").value = item.owner;
+      document.getElementById("vPhone").value = item.phone || "";
+      document.getElementById("vModel").value = item.model || "";
+      document.getElementById("vSticker").value = item.sticker || "";
+      document.getElementById("formTitle").textContent = "Edit Resident Vehicle";
+      document.getElementById("cancelEditBtn").style.display = "block";
+      switchTab("add", document.getElementById("btnTabAdd"));
+    }
+
+    function deleteVehicle(id) {
+      if (!confirm("Delete this vehicle from Garden City inventory?")) return;
+      setInventory(getInventory().filter(x => x.id !== id));
+      renderList();
+    }
+
+    function resetForm() {
+      document.getElementById("editId").value = "";
+      ["vNumber", "vFlat", "vOwner", "vPhone", "vModel", "vSticker"].forEach(id => document.getElementById(id).value = "");
+      selectType("2-Wheeler");
+      document.getElementById("formTitle").textContent = "Add Resident Vehicle";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    function renderList() {
+      const list = getInventory();
+      document.getElementById("statTotal").textContent = list.length;
+      document.getElementById("stat2W").textContent = list.filter(x => x.type === "2-Wheeler").length;
+      document.getElementById("stat4W").textContent = list.filter(x => x.type === "4-Wheeler").length;
+
+      const rawQ = document.getElementById("searchInput").value.trim().toLowerCase();
+      const normQ = norm(rawQ);
+
+      const filtered = list.filter(x => {
+        if (currentFilter !== "ALL" && x.type !== currentFilter) return false;
+        if (!rawQ) return true;
+        return (
+          norm(x.number).includes(normQ) ||
+          x.number.toLowerCase().includes(rawQ) ||
+          x.flat.toLowerCase().includes(rawQ) ||
+          x.owner.toLowerCase().includes(rawQ) ||
+          (x.model || "").toLowerCase().includes(rawQ) ||
+          (x.sticker || "").toLowerCase().includes(rawQ) ||
+          (x.phone || "").includes(rawQ)
+        );
+      });
+
+      const container = document.getElementById("vehicleList");
+      if (!filtered.length) {
+        container.innerHTML = `<p style="text-align:center;color:#64748b;padding:20px 0;">
+          ${list.length ? "No matching vehicle found." : "Inventory is empty. Tap '➕ Add / Edit' to register Garden City resident 2W & 4W vehicles."}
+        </p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(x => {
+        const cleanPhone = (x.phone || "").replace(/\D/g, "");
+        const waMsg = encodeURIComponent(`Hello ${x.owner} (${x.flat}), regarding your ${x.model ? x.model + " " : ""}${x.type} (${x.number}) at Garden City, Greater Noida West.`);
+        return `
+          <div class="veh-card">
+            <div class="veh-top">
+              <div>
+                <span class="plate-tag">${x.number}</span>
+                <span class="tag ${x.type === '2-Wheeler' ? 'tag-2w' : 'tag-4w'}">${x.type === '2-Wheeler' ? '🏍️ 2W' : '🚗 4W'}</span>
+              </div>
+              <span class="tag tag-flat">🏢 ${x.flat}</span>
+            </div>
+            <div class="meta">
+              <b>👤 ${x.owner}</b> ${x.phone ? `• 📱 ${x.phone}` : ""}<br/>
+              <span class="sub-meta">
+                ${x.model ? `🚘 Brand/Model: <b>${x.model}</b>` : ""}
+                ${x.sticker ? `${x.model ? " • " : ""}🏷️ Sticker/Slot: <b>${x.sticker}</b>` : ""}
+              </span>
+            </div>
+            <div class="actions">
+              ${cleanPhone ? `<a class="btn-sm btn-call" href="tel:${cleanPhone}">📞 Call</a>` : ""}
+              ${cleanPhone.length >= 10 ? `<a class="btn-sm btn-wa" target="_blank" href="https://wa.me/91${cleanPhone.slice(-10)}?text=${waMsg}">💬 WhatsApp</a>` : ""}
+              <button class="btn-sm btn-edit" onclick="editVehicle(${x.id})">✏️ Edit</button>
+              <button class="btn-sm btn-del" onclick="deleteVehicle(${x.id})">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportCSV() {
+      const list = getInventory();
+      if (!list.length) { alert("No vehicles in inventory."); return; }
+      const headers = ["Vehicle Number", "Type", "Tower/Flat", "Resident Name", "Mobile", "Brand/Model & Colour", "Sticker/Slot"];
+      const rows = list.map(x => [x.number, x.type, x.flat, x.owner, x.phone || "", x.model || "", x.sticker || ""]);
+      const csv = [headers.join(","), ...rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `GardenCity_Vehicle_Inventory_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function backupJSON() {
+      const payload = { society: "Garden City, Bisrakh-Aimnabad Road, Greater Noida West", vehicles: getInventory(), exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `GardenCity_Inventory_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function restoreJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const arr = Array.isArray(data) ? data : data.vehicles;
+          if (!Array.isArray(arr)) throw new Error("Invalid");
+          setInventory(arr);
+          renderList();
+          alert(`✅ ${arr.length} Vehicles Imported Successfully!`);
+        } catch (err) {
+          alert("Invalid JSON backup file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener("online", () => document.getElementById("netStatus").textContent = "● Online + Offline Ready");
+    window.addEventListener("offline", () => document.getElementById("netStatus").textContent = "● Offline Mode Active");
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    renderList();
+  </script>
+</body>
+</html>
