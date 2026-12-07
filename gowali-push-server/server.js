@@ -62,5 +62,47 @@ app.post("/notify-call", async (req, res) => {
   }
 });
 
+app.post("/notify-chat", async (req, res) => {
+  try {
+    if (!PUBLIC_KEY || !PRIVATE_KEY) {
+      return res.status(500).json({ ok: false, error: "VAPID keys missing on server" });
+    }
+    const { targetPhone10, senderPhone10, senderName, text, isGroup, groupName } = req.body || {};
+    const cleanSender = String(senderPhone10 || "").replace(/\D/g, "").slice(-10);
+    const cleanTarget = String(targetPhone10 || "").replace(/\D/g, "").slice(-10);
+    const title = isGroup
+      ? ((groupName || "General Group") + " - " + (senderName || "Member"))
+      : ((senderName || "Member") + " - gowali call app");
+    const body = String(text || "New message").slice(0, 120);
+    const payload = JSON.stringify({
+      title,
+      body,
+      url: "https://gowalicallapp.surge.sh/"
+    });
+
+    if (!isGroup && cleanTarget.length === 10) {
+      const sub = subscriptions.get(cleanTarget);
+      if (!sub) return res.json({ ok: false, reason: "No push subscription for target user" });
+      await webpush.sendNotification(sub, payload);
+      return res.json({ ok: true, sent: 1 });
+    }
+
+    if (isGroup) {
+      let sent = 0;
+      for (const [phone10, sub] of subscriptions.entries()) {
+        if (phone10 === cleanSender) continue;
+        try {
+          await webpush.sendNotification(sub, payload);
+          sent++;
+        } catch (e) {}
+      }
+      return res.json({ ok: true, sent });
+    }
+
+    return res.json({ ok: false, reason: "No valid target" });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || "Chat push failed" });
+  }
+});
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log("Gowali Push Server running on port", PORT));
