@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mohd Fazil | Garden City (Tower Rose 2, Flat 104)</title>
+  <meta property="og:title" content="Mohd Fazil - Garden City (Tower Rose 2, Flat 104)" />
+  <meta property="og:description" content="Verified Route Guide, Live Distance Finder, Landmarks & 1-Tap Gate Entry Alert - Garden City, Bisrakh, Greater Noida West." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://fazilhome.surge.sh" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0fdf4;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dcfce7;
+      --accent: #059669;
+      --accent-dark: #047857;
+      --shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.08), 0 4px 10px -6px rgba(6, 78, 59, 0.05);
+    }
+    body.dark {
+      --bg: #04120e;
+      --surface: #0b221c;
+      --surface-soft: #071713;
+      --text: #f0fdf4;
+      --muted: #94a3b8;
+      --border: #13382e;
+      --shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.5);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px 14px 96px; transition: background 0.25s, color 0.25s; }
+    .container { max-width: 660px; margin: 0 auto; }
+
+    /* Hero Header - Emerald & Teal Theme */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #064e3b 0%, #047857 55%, #0d9488 100%);
+      color: #fff;
+      padding: 28px 22px 24px;
+      border-radius: 22px;
+      box-shadow: 0 16px 34px -8px rgba(4, 120, 87, 0.42);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 190px; height: 190px;
+      background: radial-gradient(circle, rgba(45,212,191,0.35), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .verified-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(8px);
+      padding: 5px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase;
+    }
+    .theme-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: 0.2s;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,0.26); }
+    .hero h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 6px; }
+    .hero-sub { font-size: 14px; color: #ccfbf1; font-weight: 500; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 18px; padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.16);
+    }
+    .stat-box { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; color: #a7f3d0; font-weight: 700; }
+    .stat-val { font-size: 12px; font-weight: 700; color: #fff; margin-top: 3px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-head h2 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .tag-soft { font-size: 11px; font-weight: 700; background: #d1fae5; color: #065f46; padding: 3px 9px; border-radius: 999px; }
+    body.dark .tag-soft { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+
+    .addr-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+    .addr-box strong { color: var(--text); }
+
+    /* Buttons */
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 12px 14px; border-radius: 12px;
+      font-weight: 700; font-size: 13.5px; text-decoration: none;
+      border: none; cursor: pointer; transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #059669, #047857); color: #fff; box-shadow: 0 6px 14px -4px rgba(5,150,105,0.45); }
+    .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-wa { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; box-shadow: 0 6px 14px -4px rgba(22,163,74,0.4); }
+    .btn-dark { background: #0f172a; color: #fff; }
+    body.dark .btn-dark { background: #1e3a34; }
+    .btn-gate { width: 100%; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; padding: 14px; font-size: 14px; box-shadow: 0 8px 18px -4px rgba(217,119,6,0.4); }
+    .btn-dist { width: 100%; margin-top: 10px; background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff; }
+
+    .dist-result {
+      display: none;
+      margin-top: 10px; padding: 12px 14px;
+      border-radius: 12px; background: #ecfdf5; color: #065f46;
+      border: 1px solid #a7f3d0; font-size: 13.5px; font-weight: 600;
+      line-height: 1.5;
+    }
+    body.dark .dist-result { background: rgba(16,185,129,0.14); color: #6ee7b7; border-color: rgba(16,185,129,0.3); }
+
+    /* Route Tabs & Stepper */
+    .route-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .rtab {
+      padding: 10px 6px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-soft);
+      font-weight: 700; font-size: 12.5px; cursor: pointer; color: var(--muted);
+      transition: 0.2s;
+    }
+    .rtab.active { background: #047857; color: #fff; border-color: #047857; box-shadow: 0 6px 14px -4px rgba(4,120,87,0.4); }
+    body.dark .rtab.active { background: #059669; border-color: #059669; }
+
+    .route-meta {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #ccfbf1; color: #115e59;
+      font-weight: 700; font-size: 12px;
+      padding: 5px 11px; border-radius: 999px; margin-bottom: 14px;
+    }
+    body.dark .route-meta { background: rgba(13,148,136,0.22); color: #5eead4; }
+
+    .stepper { list-style: none; display: grid; gap: 12px; }
+    .step-item {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.6;
+    }
+    .step-num {
+      flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+      background: #059669; color: #fff; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; margin-top: 2px;
+    }
+
+    /* Landmarks */
+    .landmarks { list-style: none; display: grid; gap: 10px; }
+    .landmarks li {
+      background: var(--surface-soft); padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); display: flex; justify-content: space-between;
+      align-items: center; gap: 10px;
+    }
+    .lm-name { font-weight: 700; font-size: 14px; }
+    .lm-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge { background: #ccfbf1; color: #115e59; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    body.dark .badge { background: rgba(13,148,136,0.22); color: #5eead4; }
+    body.dark .badge-green { background: rgba(22,163,74,0.22); color: #86efac; }
+
+    .map-frame { width: 100%; height: 270px; border: 0; border-radius: 14px; }
+    .qr-box { text-align: center; padding: 16px; background: var(--surface-soft); border-radius: 14px; border: 1px dashed var(--border); }
+    .qr-box img { width: 156px; height: 156px; border-radius: 12px; background: #fff; padding: 8px; border: 1px solid #e2e8f0; }
+    .qr-cap { font-size: 12.5px; color: var(--muted); margin-top: 10px; font-weight: 600; }
+    .coords { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+
+    /* Sticky Bottom Action Bar */
+    .dock {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 640px;
+      background: rgba(6, 78, 59, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px; padding: 8px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.28);
+      z-index: 100;
+    }
+    .dock a {
+      text-decoration: none; color: #fff; font-size: 12.5px; font-weight: 700;
+      padding: 10px 8px; border-radius: 11px; text-align: center;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .dock-nav { background: #0d9488; }
+    .dock-call { background: #16a34a; }
+    .dock-gate { background: #d97706; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="hero-top">
+        <span class="verified-pill">✅ Verified Location Guide</span>
+        <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()">🌙 Dark</button>
+      </div>
+      <h1>📍 Mohd Fazil’s Residence</h1>
+      <div class="hero-sub">Flat 104, Tower Rose 2 • Garden City, Greater Noida West</div>
+      <div class="hero-stats">
+        <div class="stat-box"><div class="stat-label">🚇 Nearest Metro</div><div class="stat-val">Noida Sec-51</div></div>
+        <div class="stat-box"><div class="stat-label">🏢 Floor</div><div class="stat-val">1st Floor (Lift)</div></div>
+        <div class="stat-box"><div class="stat-label">🅿 Parking</div><div class="stat-val">Visitor Open</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🏠 Complete Address</h2>
+        <span class="tag-soft">Pin: 201306</span>
+      </div>
+      <div class="addr-box" id="fullAddress">
+        <strong>Mohd Fazil — Flat No. 104 (1st Floor), Tower Rose 2</strong><br>
+        Garden City, Bisrakh / Sector 1,<br>
+        Greater Noida West (Noida Extension),<br>
+        Uttar Pradesh - 201306<br><strong>WhatsApp / Call:</strong> +918447227392
+      </div>
+      <div class="btn-grid">
+        <a class="btn btn-primary" href="https://www.google.com/maps?q=28.562174,77.444543" target="_blank" rel="noopener">🧭 Open Maps</a>
+        <button class="btn btn-soft" id="copyBtn" type="button" onclick="copyAddr()">📋 Copy Address</button>
+        <a class="btn btn-wa" href="https://wa.me/918447227392?text=Hello%20Fazil%2C%20I%20am%20on%20my%20way%20to%20Garden%20City%2C%20Tower%20Rose%202%2C%20Flat%20104." target="_blank" rel="noopener">💬 WhatsApp</a>
+        <a class="btn btn-dark" href="tel:+918447227392">📞 Call Fazil</a>
+      </div>
+      <button type="button" class="btn btn-dist" onclick="checkDistance()">📡 Check Live Distance from My Location</button>
+      <div class="dist-result" id="distResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🚗 Step-by-Step Route Guide</h2>
+        <span class="tag-soft">3 Entry Points</span>
+      </div>
+      <div class="route-tabs">
+        <button type="button" class="rtab active" id="tab_noida" onclick="showRoute('noida')">Noida / Delhi</button>
+        <button type="button" class="rtab" id="tab_nh9" onclick="showRoute('nh9')">NH-9 / Ghaziabad</button>
+        <button type="button" class="rtab" id="tab_surajpur" onclick="showRoute('surajpur')">LG / Surajpur</button>
+      </div>
+      <div id="routeContent"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🏢 Verified Nearby Landmarks</h2>
+      </div>
+      <ul class="landmarks">
+        <li>
+          <div>
+            <div class="lm-name">Garden City Main Gate</div>
+            <div class="lm-sub">Ask security for Tower Rose 2 inside the campus</div>
+          </div>
+          <span class="badge badge-green">Entry Point</span>
+        </li>
+        <li>
+          <div>
+            <div class="lm-name">Bisrakh / Sector 1 Belt</div>
+            <div class="lm-sub">Connected via Greater Noida West main link road</div>
+          </div>
+          <span class="badge">Nearby</span>
+        </li>
+        <li>
+          <div>
+            <div class="lm-name">ACE City & Ek Murti Golchakkar</div>
+            <div class="lm-sub">Major roundabouts connecting Noida & Surajpur</div>
+          </div>
+          <span class="badge">Key Hub</span>
+        </li>
+        <li>
+          <div>
+            <div class="lm-name">Gaur Chowk (Char Murti)</div>
+            <div class="lm-sub">Main Greater Noida West entry from Noida / NH-9</div>
+          </div>
+          <span class="badge">Main Entry</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🗺 Interactive Map</h2>
+      </div>
+      <iframe
+        class="map-frame"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?q=28.562174,77.444543&z=16&output=embed">
+      </iframe>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🚨 Arrived at the Society Gate?</h2>
+      </div>
+      <a class="btn btn-gate" href="https://wa.me/918447227392?text=Hi%20Fazil%2C%20I%20have%20reached%20the%20Garden%20City%20Gate.%20Please%20approve%20gate%20entry%20for%20Tower%20Rose%202%2C%20Flat%20104." target="_blank" rel="noopener">
+        🔔 Reached Gate — Request Entry Approval
+      </a>
+      <a class="btn btn-wa" style="width:100%;margin-top:10px;" href="https://wa.me/?text=Mohd%20Fazil%20%E2%80%94%20Garden%20City%20(Tower%20Rose%202%2C%20Flat%20104)%20Location%20%26%20Route%20Guide%3A%20https%3A%2F%2Ffazilhome.surge.sh" target="_blank" rel="noopener">
+        🔗 Share fazilhome.surge.sh on WhatsApp
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>📱 Scan for Instant Navigation</h2>
+      </div>
+      <div class="qr-box">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fwww.google.com%2Fmaps%3Fq%3D28.562174%2C77.444543" alt="Google Maps QR Code" loading="lazy" />
+        <div class="qr-cap">Point your phone camera here to launch Google Maps</div>
+      </div>
+    </div>
+
+    <div class="coords">GPS: 28.562174, 77.444543 • Garden City, Greater Noida West (201306)</div>
+  </div>
+
+  <div class="dock">
+    <a class="dock-nav" href="https://www.google.com/maps/dir/?api=1&destination=28.562174,77.444543" target="_blank" rel="noopener">🧭 Navigate</a>
+    <a class="dock-call" href="tel:+918447227392">📞 Call</a>
+    <a class="dock-gate" href="https://wa.me/918447227392?text=Hi%20Fazil%2C%20I%20have%20reached%20the%20Garden%20City%20Gate.%20Please%20approve%20gate%20entry%20for%20Tower%20Rose%202%2C%20Flat%20104." target="_blank" rel="noopener">🔔 At Gate</a>
+  </div>
+
+  <script>
+    var DEST_LAT = 28.562174;
+    var DEST_LNG = 77.444543;
+
+    var routes = {
+      noida: {
+        meta: '📏 Via Parthala Bridge & Gaur Chowk • ⏱ 20–25 Mins',
+        steps: [
+          'From Delhi / DND / Sector-62, head to <strong>Noida Sector-71 / 51 Metro</strong> and cross the <strong>Parthala Signature Bridge</strong> straight to <strong>Gaur Chowk (Char Murti)</strong>.',
+          'Continue straight toward <strong>Ek Murti Golchakkar</strong> and follow the <strong>Surajpur / Bisrakh</strong> road toward <strong>Sector 1 / Garden City</strong>.',
+          'Enter <strong>Garden City Main Gate</strong> and proceed to <strong>Tower Rose 2, Flat No. 104 (1st Floor)</strong>.'
+        ]
+      },
+      nh9: {
+        meta: '📏 Via Crossings Republik & Gaur Chowk • ⏱ 20–25 Mins',
+        steps: [
+          'Exit <strong>NH-9 (Delhi-Meerut Expressway)</strong> at the ABES College / <strong>Crossings Republik</strong> cut toward <strong>Gaur Chowk</strong>.',
+          'From Gaur Chowk, take the main road toward <strong>Ek Murti Golchakkar</strong> and continue straight toward <strong>Bisrakh / Sector 1</strong>.',
+          'Reach <strong>Garden City Main Gate</strong> and head to <strong>Tower Rose 2, Flat No. 104 (1st Floor)</strong>.'
+        ]
+      },
+      surajpur: {
+        meta: '📏 Via LG Chowk & Surajpur • ⏱ 15–20 Mins',
+        steps: [
+          'From <strong>LG Golchakkar</strong>, drive straight to <strong>Surajpur Chowk</strong>.',
+          'Turn toward <strong>Yamaha Factory</strong> and take the <strong>Surajpur – Greater Noida West Road</strong> past <strong>Surajpur Police Line</strong>.',
+          'Continue toward <strong>Bisrakh / Sector 1</strong> to reach <strong>Garden City Main Gate</strong>, then proceed to <strong>Tower Rose 2, Flat No. 104 (1st Floor)</strong>.'
+        ]
+      }
+    };
+
+    function showRoute(key) {
+      var keys = ['noida', 'nh9', 'surajpur'];
+      for (var i = 0; i < keys.length; i++) {
+        document.getElementById('tab_' + keys[i]).className = (keys[i] === key) ? 'rtab active' : 'rtab';
+      }
+      var r = routes[key];
+      var html = '<div class="route-meta">' + r.meta + '</div><ol class="stepper">';
+      for (var j = 0; j < r.steps.length; j++) {
+        html += '<li class="step-item"><span class="step-num">' + (j + 1) + '</span><div>' + r.steps[j] + '</div></li>';
+      }
+      html += '</ol>';
+      document.getElementById('routeContent').innerHTML = html;
+    }
+    showRoute('noida');
+
+    function copyAddr() {
+      var text = "Mohd Fazil - Flat No. 104 (1st Floor), Tower Rose 2, Garden City, Greater Noida West - 201306\nGoogle Maps: https://www.google.com/maps?q=28.562174,77.444543";
+      navigator.clipboard.writeText(text).then(function() {
+        var btn = document.getElementById('copyBtn');
+        btn.innerHTML = "✅ Copied!";
+        setTimeout(function() { btn.innerHTML = "📋 Copy Address"; }, 2000);
+      });
+    }
+
+    function checkDistance() {
+      var box = document.getElementById('distResult');
+      box.style.display = 'block';
+      box.innerHTML = 'Calculating your distance...';
+      if (!navigator.geolocation) {
+        box.innerHTML = 'Location access is not supported on this browser.';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        var lat1 = pos.coords.latitude, lon1 = pos.coords.longitude;
+        var R = 6371;
+        var dLat = (DEST_LAT - lat1) * Math.PI / 180;
+        var dLon = (DEST_LNG - lon1) * Math.PI / 180;
+        var a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180)*Math.cos(DEST_LAT*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+        var km = (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))).toFixed(1);
+        var navUrl = 'https://www.google.com/maps/dir/?api=1&origin=' + lat1 + ',' + lon1 + '&destination=' + DEST_LAT + ',' + DEST_LNG;
+        box.innerHTML = '📍 You are approx. <strong>' + km + ' km</strong> away (straight-line). <a href="' + navUrl + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;margin-left:6px;">Start Turn-by-Turn Directions →</a>';
+      }, function() {
+        box.innerHTML = 'Please allow location permission to see your live distance.';
+      });
+    }
+
+    function toggleTheme() {
+      var isDark = document.body.classList.toggle('dark');
+      var btn = document.getElementById('themeToggle');
+      if (btn) btn.innerHTML = isDark ? '☀ Light' : '🌙 Dark';
+      try { localStorage.setItem('loc_theme_fazil', isDark ? 'dark' : 'light'); } catch(e) {}
+    }
+    try {
+      if (localStorage.getItem('loc_theme_fazil') === 'dark') { toggleTheme(); }
+    } catch(e) {}
+  </script>
+</body>
+</html>
