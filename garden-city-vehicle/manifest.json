@@ -1,0 +1,17 @@
+{
+  "name": "Garden City Vehicle Directory - Gr Noida West",
+  "short_name": "GC Vehicle",
+  "description": "Offline 2-Wheeler & 4-Wheeler Resident Vehicle Inventory for Garden City, Bisrakh-Aimnabad Road, Greater Noida West",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#064e3b",
+  "theme_color": "#065f46",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
