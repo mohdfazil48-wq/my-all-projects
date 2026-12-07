@@ -50,7 +50,7 @@ app.post("/notify-call", async (req, res) => {
 
     const payload = JSON.stringify({
       title: isVideo ? ("Incoming Video Call - " + (callerName || "Member")) : ("Incoming Voice Call - " + (callerName || "Member")),
-      body: "Tap to open Gowali Sadat Chat call screen",
+      body: "Tap to open Gowali Call Chat call screen",
       callId: String(callId || ""),
       url: callId ? ("https://gowalisadat.surge.sh/?callId=" + encodeURIComponent(callId)) : "https://gowalisadat.surge.sh/"
     });
