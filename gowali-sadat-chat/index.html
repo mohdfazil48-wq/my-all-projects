@@ -2093,5 +2093,124 @@
         }, 5000);
       })();
     </script>
+    <script id="gowali-live-presence">
+      (function() {
+        function normPhone10(val) {
+          return String(val || "").replace(/\D/g, "").slice(-10);
+        }
+
+        function getMePhone10() {
+          try {
+            if (window.me && window.me.phone10) return normPhone10(window.me.phone10);
+            var saved = JSON.parse(localStorage.getItem("gs_fb_me") || "null");
+            if (saved && (saved.phone10 || saved.phone)) return normPhone10(saved.phone10 || saved.phone);
+          } catch (e) {}
+          return "";
+        }
+
+        var presenceMap = new Map();
+
+        function isUserOnline(u) {
+          if (!u) return false;
+          if (u.online === false) return false;
+          var ts = 0;
+          if (u.lastSeen && typeof u.lastSeen.toMillis === "function") ts = u.lastSeen.toMillis();
+          else if (u.lastSeen && typeof u.lastSeen.seconds === "number") ts = u.lastSeen.seconds * 1000;
+          else if (typeof u.lastSeen === "number") ts = u.lastSeen;
+          if (!ts) return Boolean(u.online === true);
+          return (Date.now() - ts) < 45000;
+        }
+
+        function applyBadges() {
+          var badges = document.querySelectorAll("span, div, button, a, small");
+          for (var i = 0; i < badges.length; i++) {
+            var el = badges[i];
+            if (el.children && el.children.length > 0) continue;
+            var txt = (el.textContent || "").trim();
+            if (!/^(•\s*)?(Joined|Online|Offline)$/i.test(txt)) continue;
+
+            var row = el.closest("[data-phone], [data-phone10], li, .member-item, .user-item, .chat-item, .contact-item") || el.parentElement;
+            var phone = "";
+            if (row) {
+              phone = normPhone10(row.getAttribute("data-phone") || row.getAttribute("data-phone10") || "");
+              if (!phone) {
+                var m = (row.textContent || "").match(/\+?\d[\d\s\-()]{8,15}/);
+                if (m) phone = normPhone10(m[0]);
+              }
+            }
+
+            var online = phone && presenceMap.has(phone) ? presenceMap.get(phone) : false;
+            if (online) {
+              el.textContent = "• Online";
+              el.style.backgroundColor = "#dcfce7";
+              el.style.color = "#15803d";
+              el.style.border = "1px solid #86efac";
+              el.style.borderRadius = "999px";
+              el.style.padding = "2px 8px";
+              el.style.fontWeight = "600";
+            } else {
+              el.textContent = "• Offline";
+              el.style.backgroundColor = "#ffffff";
+              el.style.color = "#475569";
+              el.style.border = "1px solid #cbd5e1";
+              el.style.borderRadius = "999px";
+              el.style.padding = "2px 8px";
+              el.style.fontWeight = "600";
+            }
+          }
+        }
+
+        function pingPresence(isOnline) {
+          try {
+            var p10 = getMePhone10();
+            if (p10.length !== 10 || !window.db) return;
+            window.db.collection("users").doc(p10).set({
+              online: Boolean(isOnline),
+              lastSeen: Date.now()
+            }, { merge: true }).catch(function(){});
+          } catch (e) {}
+        }
+
+        function startPresenceListeners() {
+          if (!window.db || window.__gowaliPresenceStarted) return;
+          window.__gowaliPresenceStarted = true;
+
+          window.db.collection("users").onSnapshot(function(snap) {
+            snap.forEach(function(doc) {
+              var d = doc.data() || {};
+              var p10 = normPhone10(d.phone10 || doc.id);
+              if (p10.length === 10) {
+                presenceMap.set(p10, isUserOnline(d));
+              }
+            });
+            applyBadges();
+          }, function(){});
+
+          pingPresence(true);
+          setInterval(function() {
+            pingPresence(document.visibilityState !== "hidden" && navigator.onLine);
+            applyBadges();
+          }, 15000);
+
+          document.addEventListener("visibilitychange", function() {
+            pingPresence(document.visibilityState !== "hidden");
+          });
+          window.addEventListener("beforeunload", function() {
+            pingPresence(false);
+          });
+        }
+
+        var obs = new MutationObserver(function() { applyBadges(); });
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+
+        var timer = setInterval(function() {
+          applyBadges();
+          if (window.db) {
+            startPresenceListeners();
+            clearInterval(timer);
+          }
+        }, 500);
+      })();
+    </script>
 </body>
 </html>
