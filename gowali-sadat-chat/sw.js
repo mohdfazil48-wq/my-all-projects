@@ -8,7 +8,7 @@ self.addEventListener("activate", function(event) {
 
 self.addEventListener("push", function(event) {
   var payload = {
-    title: "Gowali Call - Incoming Call",
+    title: "gowali call app - Incoming Call",
     body: "Tap to open call screen",
     callId: "",
     url: "./"
