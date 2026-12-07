@@ -8,7 +8,7 @@ app.use(express.json({ limit: "64kb" }));
 
 const PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || "";
 const PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || "";
-const CONTACT_EMAIL = process.env.VAPID_EMAIL || "mailto:admin@gowalisadat.surge.sh";
+const CONTACT_EMAIL = process.env.VAPID_EMAIL || "mailto:admin@gowlicallapp.surge.sh";
 
 if (PUBLIC_KEY && PRIVATE_KEY) {
   webpush.setVapidDetails(CONTACT_EMAIL, PUBLIC_KEY, PRIVATE_KEY);
@@ -50,9 +50,9 @@ app.post("/notify-call", async (req, res) => {
 
     const payload = JSON.stringify({
       title: isVideo ? ("Incoming Video Call - " + (callerName || "Member")) : ("Incoming Voice Call - " + (callerName || "Member")),
-      body: "Tap to open Gowali Call Chat call screen",
+      body: "Tap to open gowali call app Chat call screen",
       callId: String(callId || ""),
-      url: callId ? ("https://gowalisadat.surge.sh/?callId=" + encodeURIComponent(callId)) : "https://gowalisadat.surge.sh/"
+      url: callId ? ("https://gowlicallapp.surge.sh/?callId=" + encodeURIComponent(callId)) : "https://gowlicallapp.surge.sh/"
     });
 
     await webpush.sendNotification(sub, payload);
