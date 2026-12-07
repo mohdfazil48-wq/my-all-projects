@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="referrer" content="no-referrer">
+  <title>RasoiTrack Pro</title>
+  <!-- RT_PRO_V105 -->
+  <style>
+    :root { --primary:#0d7363; --bg:#f1f5f9; --card:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding-bottom:96px; }
+    header { background:var(--primary); color:#fff; padding:13px 16px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; box-shadow:0 2px 8px rgba(0,0,0,0.12); }
+    header h1 { margin:0; font-size:18px; font-weight:800; }
+    .ver-pill { background:rgba(255,255,255,0.2); color:#fff; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:999px; }
+    .container { max-width:1080px; margin:0 auto; padding:14px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+    @media (max-width:640px) { .stats-grid { grid-template-columns:repeat(2,1fr); } }
+    .stat-card { background:var(--card); border:2px solid transparent; border-radius:12px; padding:11px 13px; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,0.05); touch-action:manipulation; }
+    .stat-card.active { border-color:var(--primary); background:#f0fdfa; }
+    .stat-label { font-size:12px; color:var(--muted); font-weight:600; }
+    .stat-val { font-size:25px; font-weight:800; margin-top:3px; }
+    .copilot-box { background:linear-gradient(135deg,#ffffff 0%,#f0fdfa 100%); border:2px solid var(--primary); border-radius:14px; padding:14px; margin-bottom:16px; box-shadow:0 4px 14px rgba(13,115,99,0.10); }
+    .copilot-top { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px; }
+    .btn { border:none; border-radius:9px; padding:9px 13px; font-size:13px; font-weight:700; cursor:pointer; touch-action:manipulation; display:inline-flex; align-items:center; gap:5px; color:#fff; }
+    .btn:active { transform:scale(0.97); }
+    .btn-mic { background:#0f766e; }
+    .btn-mic.listening { background:#dc2626; }
+    .btn-low { background:#ea580c; }
+    .btn-test { background:#0284c7; }
+    .btn-wa { background:#16a34a; }
+    .btn-undo { background:#7c3aed; }
+    .btn-stop { background:#64748b; }
+    .cmd-row { display:flex; gap:8px; margin-bottom:8px; }
+    .cmd-input { flex:1; padding:10px 12px; border:1.5px solid #99f6e4; border-radius:9px; font-size:16px; outline:none; background:#fff; color:var(--text); }
+    .chips-row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+    .chip { background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:5px 10px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; touch-action:manipulation; }
+    .reply-box { display:none; margin-top:10px; background:#fff; border:1.5px solid #5eead4; border-radius:10px; padding:11px 13px; font-size:14px; line-height:1.5; }
+    .audio-status { font-size:11.5px; color:#0f766e; font-weight:700; margin-top:3px; }
+    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .search-inp { flex:1; min-width:200px; padding:10px 13px; border:1px solid var(--border); border-radius:10px; font-size:15px; background:#fff; outline:none; }
+    .cat-sel { padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:14px; background:#fff; font-weight:600; }
+    .sec-title { font-size:15px; font-weight:800; color:var(--primary); margin:18px 0 10px; }
+    .cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+    .item-card { background:var(--card); border-radius:12px; padding:13px 14px; border:1px solid var(--border); box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+    .item-card.flash { box-shadow:0 0 0 3px #0f766e; background:#f0fdfa; }
+    .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .item-name { font-size:15px; font-weight:700; color:var(--text); cursor:pointer; }
+    .item-cat { font-size:12px; color:var(--muted); margin-top:2px; }
+    .badge { font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+    .b-ok { background:#dcfce7; color:#166534; }
+    .b-low { background:#fef3c7; color:#b45309; }
+    .b-out { background:#fee2e2; color:#b91c1c; }
+    .card-btm { display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
+    .qty-txt { font-size:16px; font-weight:800; }
+    .step-btns { display:flex; gap:6px; }
+    .qty-btn { width:34px; height:34px; border-radius:8px; border:1px solid var(--border); background:#f8fafc; font-size:18px; font-weight:700; cursor:pointer; touch-action:manipulation; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 0 calc(8px + env(safe-area-inset-bottom)); z-index:60; }
+    .nav-btn { background:none; border:none; font-size:12px; font-weight:700; color:var(--muted); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
+    .nav-btn.active { color:var(--primary); }
+    .modal-bg { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.5); z-index:100; align-items:center; justify-content:center; padding:16px; }
+    .modal { background:#fff; border-radius:14px; padding:18px; width:100%; max-width:400px; }
+    .modal label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin:10px 0 4px; }
+    .modal input,.modal select { width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:8px; font-size:15px; }
+    #toast { position:fixed; bottom:76px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:9px 16px; border-radius:999px; font-size:13px; font-weight:600; opacity:0; pointer-events:none; transition:opacity 0.2s ease; z-index:120; max-width:90vw; text-align:center; }
+    #toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>RasoiTrack Pro</h1>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="ver-pill" id="liveBadge">Loading...</span>
+      <button type="button" id="openAddBtn" class="btn" style="background:#fff;color:#0d7363;padding:6px 11px;font-size:12.5px;">+ Add</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="tabInv">
+      <div class="stats-grid">
+        <div class="stat-card active" data-filter="all"><div class="stat-label">Total Items</div><div class="stat-val" id="stTotal">0</div></div>
+        <div class="stat-card" data-filter="ok"><div class="stat-label">In Stock</div><div class="stat-val" id="stOk" style="color:#16a34a;">0</div></div>
+        <div class="stat-card" data-filter="low"><div class="stat-label">Low Stock</div><div class="stat-val" id="stLow" style="color:#d97706;">0</div></div>
+        <div class="stat-card" data-filter="out"><div class="stat-label">Out of Stock</div><div class="stat-val" id="stOut" style="color:#dc2626;">0</div></div>
+      </div>
+
+      <div class="copilot-box">
+        <div class="copilot-top">
+          <div>
+            <span style="font-size:15px;font-weight:800;">🔊 Rasoi Voice AI</span>
+            <div id="audioDiag" class="audio-status">Initializing speaker...</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="btnMic" class="btn btn-mic">🎤 Bol Kar Poocho / Add</button>
+            <button type="button" id="btnLow" class="btn btn-low">▶ Kam Samaan</button>
+            <button type="button" id="btnTestSound" class="btn btn-test">🔔 Sound Check</button>
+            <button type="button" id="btnWa" class="btn btn-wa">📲 WhatsApp</button>
+            <button type="button" id="btnUndo" class="btn btn-undo" style="display:none;">↩ Undo</button>
+            <button type="button" id="btnStop" class="btn btn-stop">⏹</button>
+          </div>
+        </div>
+        <div class="cmd-row">
+          <input id="cmdInput" class="cmd-input" type="search" enterkeyhint="send" placeholder="Bolein ya likhein: 'Haldi hai?', 'Sooji 500g add karo', 'Atta 1kg kam karo'">
+          <button type="button" id="btnRun" class="btn btn-mic" style="padding:10px 16px;">⚡ Run</button>
+        </div>
+        <div class="chips-row">
+          <button type="button" class="chip" data-cmd="Haldi hai">❓ Haldi hai?</button>
+          <button type="button" class="chip" data-cmd="Mix daal kitni hai">❓ Mix daal kitni hai?</button>
+          <button type="button" class="chip" data-cmd="Sooji 500 gram add karo">➕ Sooji 500g add</button>
+          <button type="button" class="chip" data-cmd="Atta 1 kilo kam karo">➖ Atta 1kg kam</button>
+        </div>
+        <div id="replyBox" class="reply-box"></div>
+        <audio id="rtAudio" playsinline preload="auto" style="display:none;"></audio>
+      </div>
+
+      <div class="toolbar">
+        <input id="searchInput" class="search-inp" type="search" placeholder="Samaan search karein (e.g. Haldi, Rice, Sooji, Oil)...">
+        <select id="catSelect" class="cat-sel"><option value="ALL">All Sections</option></select>
+      </div>
+      <div id="invGrid"></div>
+    </div>
+
+    <div id="tabShop" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:18px;">🛒 Bazaar Shopping List</h2>
+        <button type="button" id="btnWaShop" class="btn btn-wa">📲 Share on WhatsApp</button>
+      </div>
+      <div id="shopList"></div>
+    </div>
+
+    <div id="tabCook" style="display:none;">
+      <h2 style="margin:0 0 12px;font-size:18px;">🍲 Aaj Kya Banayein?</h2>
+      <div id="cookList" class="cards-grid"></div>
+    </div>
+  </div>
+
+  <div id="itemModal" class="modal-bg">
+    <div class="modal">
+      <h3 id="modalTitle" style="margin:0 0 8px;">Add / Edit Samaan</h3>
+      <input type="hidden" id="mId">
+      <label>Item Name</label>
+      <input type="text" id="mName" placeholder="e.g. Haldi Powder, Poha">
+      <label>Section / Category</label>
+      <select id="mCat">
+        <option>Grains & Atta</option>
+        <option>Dal & Pulses</option>
+        <option>Spices & Masala</option>
+        <option>Vegetables & Fruits</option>
+        <option>Oil</option>
+        <option>Dairy</option>
+        <option>Meat & Eggs</option>
+        <option>Snacks & Household</option>
+      </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div><label>Current Qty</label><input type="number" step="any" id="mQty" value="1"></div>
+        <div>
+          <label>Unit</label>
+          <select id="mUnit">
+            <option value="g">g (Gram)</option>
+            <option value="kg">kg (Kilo)</option>
+            <option value="pkt">pkt (Packet)</option>
+            <option value="pcs">pcs (Piece)</option>
+            <option value="l">l (Litre)</option>
+            <option value="ml">ml</option>
+          </select>
+        </div>
+      </div>
+      <label>Low Stock Alert Limit (Min)</label>
+      <input type="number" step="any" id="mMin" value="1">
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+        <button type="button" id="mDelBtn" class="btn" style="background:#dc2626;margin-right:auto;display:none;">Delete</button>
+        <button type="button" id="mCancelBtn" class="btn btn-stop">Cancel</button>
+        <button type="button" id="mSaveBtn" class="btn btn-mic">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="inv"><span style="font-size:18px;">📦</span>Inventory</button>
+    <button type="button" class="nav-btn" data-tab="shop"><span style="font-size:18px;">🛒</span><span>Shopping (<span id="navShopCnt">0</span>)</span></button>
+    <button type="button" class="nav-btn" data-tab="cook"><span style="font-size:18px;">🍲</span>Kya Banayein?</button>
+  </nav>
+
+  <script src="./app.js?v=105"></script>
+</body>
+</html>
