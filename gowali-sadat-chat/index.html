@@ -2791,7 +2791,39 @@
           renderTrusted();
 
           sosQuickBtn.addEventListener("click", function() { sendFastSos(true); });
-          btn.addEventListener("click", function() { overlay.style.display = "flex"; });
+                    function updateSafetyPushStatus() {
+            var el = document.getElementById("gowaliGpsStatus");
+            if (!el) return;
+            var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+            if (isIosDevice() && !isStandalone) {
+              el.innerHTML = "⚠️ <b>iPhone Note:</b> Alerts ke liye Safari mein <b>Share - Add to Home Screen</b> karke wahan se kholein.";
+              return;
+            }
+            if (!("Notification" in window)) {
+              el.textContent = "⚠️ Is browser mein Push Alerts supported nahi hain.";
+              return;
+            }
+            if (Notification.permission === "denied") {
+              el.innerHTML = "❌ <b>Alerts Blocked:</b> Phone Settings mein jaakar notifications Allow karein.";
+              return;
+            }
+            if (Notification.permission === "granted" && "serviceWorker" in navigator) {
+              navigator.serviceWorker.ready.then(function(reg) {
+                return reg.pushManager ? reg.pushManager.getSubscription() : null;
+              }).then(function(sub) {
+                if (sub) {
+                  el.innerHTML = "✅ <b>Push Alerts Active:</b> Is phone par SOS notifications aayengi.";
+                } else {
+                  el.innerHTML = "⏳ <b>Server Connecting:</b> 5 second rukein ya upar 🔔 Alerts par 1 tap karein.";
+                }
+              }).catch(function() {});
+            }
+          }
+
+          btn.addEventListener("click", function() {
+            overlay.style.display = "flex";
+            updateSafetyPushStatus();
+          });
           overlay.addEventListener("click", function(e) {
             if (e.target === overlay || e.target.id === "gowaliSafetyClose") overlay.style.display = "none";
           });
@@ -2914,7 +2946,10 @@
             });
             if (alertBtn) {
               alertsAutoClicked = true;
-              try { alertBtn.click(); } catch (e) {}
+              try {
+                alertBtn.click();
+                if (typeof alertBtn.blur === "function") alertBtn.blur();
+              } catch (e) {}
             }
           }
 
