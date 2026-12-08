@@ -51,7 +51,7 @@
 <body>
   <div class="hdr">
     <div class="brand">⚡ FazilPay <span style="font-size:11px;color:#2dd4bf;font-weight:700;">INDIA</span></div>
-    <span id="netBadge" class="badge">🟢 Checking</span>
+    <span id="netBadge" class="badge" style="cursor:pointer;" onclick="updateNet()" title="Tap to re-check speed">⏳ Checking...</span>
   </div>
 
   <div class="wrap">
@@ -159,7 +159,7 @@
   <script>
     var stream = null, scanning = false, jsqrLoaded = false, rawQrUrl = "";
 
-    function updateNet() {
+    async function updateNet() {
       var b = document.getElementById('netBadge');
       var banner = document.getElementById('signalBanner');
       var q = JSON.parse(localStorage.getItem('fp_queue') || '[]');
@@ -168,14 +168,25 @@
         banner.style.display = 'none';
         return;
       }
-      var c = navigator.connection;
-      if (c && (c.effectiveType === '2g' || c.effectiveType === 'slow-2g')) {
-        b.textContent = '🟡 Slow 2G'; b.className = 'badge slow';
-      } else {
-        b.textContent = '🟢 Fast Net'; b.className = 'badge';
+      try {
+        var t0 = performance.now();
+        var res = await fetch('./index.html?sp=' + Date.now(), { cache: 'no-store' });
+        var blob = await res.blob();
+        var dt = Math.max((performance.now() - t0) / 1000, 0.01);
+        var kbps = (blob.size * 8) / (dt * 1000);
+        var speedTxt = kbps >= 1000 ? ((kbps / 1000).toFixed(1) + ' Mbps') : (Math.round(kbps) + ' Kbps');
+        if (kbps < 350) {
+          b.textContent = '🟡 ' + speedTxt; b.className = 'badge slow';
+        } else {
+          b.textContent = '🟢 ' + speedTxt; b.className = 'badge';
+        }
+        banner.style.display = q.length > 0 ? 'flex' : 'none';
+      } catch (e) {
+        b.textContent = '🔴 Offline'; b.className = 'badge off';
+        banner.style.display = 'none';
       }
-      banner.style.display = q.length > 0 ? 'flex' : 'none';
     }
+    setInterval(function() { if (document.visibilityState === 'visible') updateNet(); }, 15000);
     window.addEventListener('online', updateNet);
     window.addEventListener('offline', updateNet);
     updateNet();
