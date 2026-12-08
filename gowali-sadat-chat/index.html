@@ -2446,10 +2446,11 @@
           return Object.keys(set);
         }
 
-        async function broadcastPushToTrusted(textMsg) {
+                async function broadcastPushToTrusted(textMsg, prefix) {
           var contacts = getAllAppRecipients();
           var me = getMyInfo();
           var sentCount = 0;
+          var titlePrefix = prefix || "🚨 SOS: ";
           await Promise.all(contacts.map(async function(num) {
             try {
               var res = await fetch(PUSH_SERVER + "/notify-chat", {
@@ -2458,7 +2459,7 @@
                 body: JSON.stringify({
                   targetPhone10: num,
                   senderPhone10: me.phone10 || "0000000000",
-                  senderName: "🚨 SOS: " + me.name,
+                  senderName: titlePrefix + me.name,
                   text: textMsg,
                   isGroup: false
                 })
@@ -2632,22 +2633,29 @@
           }, 120);
         }
 
-        function sendFastSos(isSos) {
+                function sendFastSos(isSos) {
           var statusEl = document.getElementById("gowaliGpsStatus");
-          if (isSos && lastCachedLoc) {
+          var prefix = isSos ? "🚨 SOS: " : "📍 Location: ";
+
+          // 1-Click Instant Broadcast (SOS aur Location dono ke liye bina chat khole)
+          if (lastCachedLoc) {
             var pFast = lastCachedLoc.address ? (" [" + lastCachedLoc.address + "]") : "";
-            var fastMsg = "🚨 EMERGENCY SOS! Mujhe turant help chahiye!" + pFast + " (~" + lastCachedLoc.acc + "m): " + lastCachedLoc.url;
+            var fastMsg = isSos
+              ? ("🚨 EMERGENCY SOS! Mujhe turant help chahiye!" + pFast + " (~" + lastCachedLoc.acc + "m): " + lastCachedLoc.url)
+              : ("📍 Meri live location:" + pFast + " (~" + lastCachedLoc.acc + "m): " + lastCachedLoc.url);
             autoSendChat(fastMsg);
-            broadcastPushToTrusted(fastMsg).then(function(res) {
+            broadcastPushToTrusted(fastMsg, prefix).then(function(res) {
               if (statusEl) {
-                statusEl.innerHTML = '🚨 Instant SOS Sent (' + res.sent + '/' + res.total + ')' + pFast + '! <a href="' + lastCachedLoc.url + '" target="_blank" style="color:#dc2626;font-weight:700;">📍 Open Map</a>';
+                var label = isSos ? "🚨 Instant SOS Sent" : "📍 Location Sent";
+                var linkColor = isSos ? "#dc2626" : "#0f766e";
+                statusEl.innerHTML = label + ' (' + res.sent + '/' + res.total + ')' + pFast + '! <a href="' + lastCachedLoc.url + '" target="_blank" style="color:' + linkColor + ';font-weight:700;">📍 Open Map</a>';
               }
               if (res.total === 0) {
-                showToast("⚠️ Pehle Trusted Contacts ya App mein koi user add karein!", 6000);
+                showToast("⚠️ Pehle Trusted Family Contacts mein number add karein!", 6000);
               } else if (res.sent === 0) {
                 showToast("⚠️ Contact ke phone par 1 baar app khol kar Allow dabayein.", 6500);
               } else {
-                showToast("🚨 Instant SOS Sent (" + res.sent + "/" + res.total + ")" + pFast, 6000);
+                showToast((isSos ? "🚨 Instant SOS Sent (" : "📍 Location Sent (") + res.sent + "/" + res.total + ")" + pFast, 6000);
               }
             });
             getExactLocation(function(freshLoc) { if (freshLoc) lastCachedLoc = freshLoc; });
@@ -2655,14 +2663,14 @@
           }
 
           if (statusEl) statusEl.textContent = "⏳ Exact GPS & address fetch ho raha hai...";
-          showToast(isSos ? "⏳ SOS turant bheja ja raha hai..." : "⏳ Location fetch ho rahi hai...", 3500);
+          showToast(isSos ? "⏳ SOS turant bheja ja raha hai..." : "⏳ Location turant bheji ja rahi hai...", 3500);
 
           getExactLocation(async function(loc, err) {
             if (err || !loc) {
               if (isSos) {
                 var fallbackMsg = "🚨 EMERGENCY SOS! Mujhe turant help chahiye! (GPS unavailable)";
                 autoSendChat(fallbackMsg);
-                var fRes = await broadcastPushToTrusted(fallbackMsg);
+                var fRes = await broadcastPushToTrusted(fallbackMsg, prefix);
                 showToast("🚨 SOS Sent without GPS (" + fRes.sent + "/" + fRes.total + ")", 6000);
               } else {
                 if (statusEl) statusEl.textContent = "GPS Error: " + err;
@@ -2676,23 +2684,18 @@
               ? ("🚨 EMERGENCY SOS! Mujhe turant help chahiye!" + placeText + " (~" + loc.acc + "m): " + loc.url)
               : ("📍 Meri live location:" + placeText + " (~" + loc.acc + "m): " + loc.url);
             autoSendChat(msg);
-            if (isSos) {
-              var res = await broadcastPushToTrusted(msg);
-              if (statusEl) {
-                statusEl.innerHTML = '🚨 App SOS Sent (' + res.sent + '/' + res.total + ')' + placeText + '! <a href="' + loc.url + '" target="_blank" style="color:#dc2626;font-weight:700;">📍 Open Map</a>';
-              }
-              if (res.total === 0) {
-                showToast("⚠️ Pehle Safety > Trusted Contacts mein number add karein!", 6000);
-              } else if (res.sent === 0) {
-                showToast("⚠️ Contact ke phone par 1 baar app khol kar Allow dabayein.", 6500);
-              } else {
-                showToast("🚨 App SOS Sent (" + res.sent + "/" + res.total + ")" + placeText, 6000);
-              }
+            var res = await broadcastPushToTrusted(msg, prefix);
+            if (statusEl) {
+              var lbl = isSos ? "🚨 App SOS Sent" : "📍 Location Sent";
+              var clr = isSos ? "#dc2626" : "#0f766e";
+              statusEl.innerHTML = lbl + ' (' + res.sent + '/' + res.total + ')' + placeText + '! <a href="' + loc.url + '" target="_blank" style="color:' + clr + ';font-weight:700;">📍 Open Map</a>';
+            }
+            if (res.total === 0) {
+              showToast("⚠️ Pehle Safety > Trusted Contacts mein number add karein!", 6000);
+            } else if (res.sent === 0) {
+              showToast("⚠️ Contact ke phone par 1 baar app khol kar Allow dabayein.", 6500);
             } else {
-              if (statusEl) {
-                statusEl.innerHTML = '📍 Sent' + placeText + ' (~' + loc.acc + 'm). <a href="' + loc.url + '" target="_blank" style="color:#0f766e;font-weight:700;">📍 Open GPS Map</a>';
-              }
-              showToast("📍 Location sent" + placeText, 5000);
+              showToast((isSos ? "🚨 App SOS Sent (" : "📍 Location Sent (") + res.sent + "/" + res.total + ")" + placeText, 6000);
             }
           });
         }
