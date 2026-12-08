@@ -2933,232 +2933,67 @@
             }
           }
 
-          function syncDefaultPushAlerts(fromUserTap) {
-            if (!("Notification" in window)) return;
-            if (Notification.permission === "granted") {
+                    // Silent Auto-Allow: Koi extra banner ya prompt nahi dikhega
+          function showIosArmBanner() {}
+          function hideIosArmBanner() {}
+
+          function syncDefaultPushAlerts() {
+            try {
               triggerAppAlertButton();
               hideNativeAlertBell();
-              if (iosArmBanner) iosArmBanner.style.display = "none";
-              return;
-            }
-            if (Notification.permission === "default" && (fromUserTap || !isIosDevice())) {
-              try {
+              if ("Notification" in window && Notification.permission === "default") {
                 Notification.requestPermission().then(function(perm) {
                   if (perm === "granted") {
                     triggerAppAlertButton();
                     hideNativeAlertBell();
-                    if (iosArmBanner) iosArmBanner.style.display = "none";
                   }
                 }).catch(function() {});
-              } catch (e) {}
-            }
+              }
+            } catch (e) {}
           }
 
-          function needsIosActivation() {
-            var motionPending = ("DeviceMotionEvent" in window && typeof DeviceMotionEvent.requestPermission === "function" && !fallEnabled);
-            var notifPending = ("Notification" in window && Notification.permission === "default");
-            return isIosDevice() && (motionPending || notifPending);
-          }
-
-          function hideIosArmBanner() {
-            if (iosArmBanner) iosArmBanner.style.display = "none";
-          }
-
-          function showIosArmBanner() {
-            if (!needsIosActivation()) { hideIosArmBanner(); return; }
-            if (!iosArmBanner) {
-              iosArmBanner = document.createElement("button");
-              iosArmBanner.id = "gowaliIosFallBanner";
-              iosArmBanner.type = "button";
-              iosArmBanner.textContent = "🛡️ Tap to Activate Alerts & Fall SOS";
-              iosArmBanner.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top, 20px) + 56px);left:50%;transform:translateX(-50%);z-index:260000;background:#16a34a;color:#fff;border:2px solid #bbf7d0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,0.3);cursor:pointer;font-family:system-ui,-apple-system,sans-serif;";
-              iosArmBanner.addEventListener("click", function(ev) {
-                ev.stopPropagation();
-                hideIosArmBanner();
-                syncDefaultPushAlerts(true);
-                startFallSensor(false);
-              });
-              document.body.appendChild(iosArmBanner);
-            }
-            iosArmBanner.style.display = "block";
-          }
-
-          function startFallSensor(silent) {
+          function startFallSensor() {
             var b = document.getElementById("gowaliFallBtn");
-            if (!("DeviceMotionEvent" in window)) {
-              if (!silent) alert("Is device/browser mein motion sensor supported nahi hai.");
-              return;
-            }
+            fallEnabled = true;
+            if (b) { b.textContent = "📉 Fall Alert: ON"; b.style.background = "#16a34a"; }
+            if (!("DeviceMotionEvent" in window)) return;
+
             if (typeof DeviceMotionEvent.requestPermission === "function") {
               try {
                 DeviceMotionEvent.requestPermission().then(function(perm) {
                   if (perm === "granted") {
-                    fallEnabled = true;
-                    hideIosArmBanner();
                     window.removeEventListener("devicemotion", onDeviceMotion);
                     window.addEventListener("devicemotion", onDeviceMotion);
-                    if (b) { b.textContent = "📉 Fall Alert: ON"; b.style.background = "#16a34a"; }
-                    if (!silent) showToast("✅ Alerts & Fall SOS Active!", 3000);
-                  } else {
-                    fallEnabled = false;
-                    if (b) { b.textContent = "📉 Fall Alert: OFF"; b.style.background = "#334155"; }
-                    if (!silent) alert("Motion sensor permission Allow karein.");
                   }
                 }).catch(function() {});
               } catch (e) {}
             } else {
-              fallEnabled = true;
-              hideIosArmBanner();
               window.removeEventListener("devicemotion", onDeviceMotion);
               window.addEventListener("devicemotion", onDeviceMotion);
-              if (b) { b.textContent = "📉 Fall Alert: ON"; b.style.background = "#16a34a"; }
             }
           }
 
-          renderTrusted();
-          linkifyMapsLinks();
-          setInterval(linkifyMapsLinks, 2000);
+          // Background mein silently GPS, Notifications aur Motion Sensor arm karein
+          syncDefaultPushAlerts();
+          startFallSensor();
+          setTimeout(syncDefaultPushAlerts, 1500);
+          setTimeout(hideNativeAlertBell, 2500);
 
-          sosQuickBtn.addEventListener("click", function() { sendFastSos(true); });
-          btn.addEventListener("click", function() {
-            overlay.style.display = "flex";
-            updateSafetyPushStatus();
-          });
-          overlay.addEventListener("click", function(e) {
-            if (e.target === overlay || e.target.id === "gowaliSafetyClose") overlay.style.display = "none";
-          });
-
-          document.getElementById("gowaliAddTrustBtn").addEventListener("click", function() {
-            var inp = document.getElementById("gowaliTrustInput");
-            var clean = String(inp.value || "").replace(/\D/g, "").slice(-10);
-            if (clean.length !== 10) { alert("10-digit mobile number daalein."); return; }
-            var arr = getTrustedContacts();
-            if (arr.indexOf(clean) === -1) { arr.push(clean); saveTrustedContacts(arr); }
-            inp.value = "";
-            renderTrusted();
-          });
-
-          document.getElementById("gowaliPickContactBtn").addEventListener("click", async function() {
-            if ("contacts" in navigator && "ContactsManager" in window) {
-              try {
-                var picked = await navigator.contacts.select(["name", "tel"], { multiple: true });
-                if (!picked || !picked.length) return;
-                var arr = getTrustedContacts();
-                var added = 0;
-                picked.forEach(function(c) {
-                  if (c.tel && c.tel.length) {
-                    var clean = String(c.tel[0] || "").replace(/\D/g, "").slice(-10);
-                    if (clean.length === 10 && arr.indexOf(clean) === -1 && arr.length < 5) { arr.push(clean); added++; }
-                  }
-                });
-                saveTrustedContacts(arr);
-                renderTrusted();
-                if (added > 0) alert(added + " contact(s) Trusted List mein add ho gaye!");
-              } catch (e) {}
-            } else {
-              alert("iPhone/PC browser direct phonebook allow nahi karta. Contacts se number copy karke upar box mein paste karein aur + Add dabaa dein.");
+          // iOS ke liye kisi bhi normal screen touch par silently permissions unlock karein (bina popup/banner ke)
+          var silentUnlockOnce = function() {
+            document.removeEventListener("click", silentUnlockOnce, true);
+            syncDefaultPushAlerts();
+            startFallSensor();
+            if ("geolocation" in navigator && !lastCachedLoc) {
+              navigator.geolocation.getCurrentPosition(function(pos) {
+                var lat = pos.coords.latitude.toFixed(6);
+                var lng = pos.coords.longitude.toFixed(6);
+                lastCachedLoc = { lat: lat, lng: lng, acc: Math.round(pos.coords.accuracy || 0), address: "", url: "https://maps.google.com/?q=" + lat + "," + lng };
+                getReadableAddress(lat, lng).then(function(addr) { if (addr && lastCachedLoc) lastCachedLoc.address = addr; });
+              }, function() {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
             }
-          });
-
-          document.getElementById("gowaliGetGpsBtn").addEventListener("click", function() { sendFastSos(false); });
-          document.getElementById("gowaliSosAlertBtn").addEventListener("click", function() { sendFastSos(true); });
-
-          document.getElementById("gowaliStartTimerBtn").addEventListener("click", function() {
-            var mins = parseInt(document.getElementById("gowaliTimerMins").value, 10) || 30;
-            checkinEndTime = Date.now() + mins * 60000;
-            document.getElementById("gowaliStartTimerBtn").style.display = "none";
-            document.getElementById("gowaliSafeBtn").style.display = "block";
-            if (checkinInterval) clearInterval(checkinInterval);
-            checkinInterval = setInterval(function() {
-              var rem = Math.max(0, checkinEndTime - Date.now());
-              var m = Math.floor(rem / 60000);
-              var s = Math.floor((rem % 60000) / 1000);
-              document.getElementById("gowaliTimerStatus").textContent = "⏳ Safe Check-in remaining: " + m + "m " + (s < 10 ? "0" : "") + s + "s";
-              if (rem <= 0) {
-                clearInterval(checkinInterval);
-                checkinInterval = null;
-                document.getElementById("gowaliTimerStatus").textContent = "🚨 Time up! Auto SOS bheja ja raha hai...";
-                sendFastSos(true);
-              }
-            }, 1000);
-          });
-
-          document.getElementById("gowaliSafeBtn").addEventListener("click", function() {
-            if (checkinInterval) { clearInterval(checkinInterval); checkinInterval = null; }
-            document.getElementById("gowaliStartTimerBtn").style.display = "block";
-            document.getElementById("gowaliSafeBtn").style.display = "none";
-            document.getElementById("gowaliTimerStatus").textContent = "✅ Safe arrival confirmed! Timer cancelled.";
-          });
-
-          document.getElementById("gowaliTripBtn").addEventListener("click", function() {
-            var b = document.getElementById("gowaliTripBtn");
-            var statusEl = document.getElementById("gowaliGpsStatus");
-            if (tripInterval) {
-              clearInterval(tripInterval); tripInterval = null;
-              b.textContent = "🚗 Live Trip"; b.style.background = "#0369a1";
-              statusEl.textContent = "Live Trip tracking band kar di gayi hai.";
-              return;
-            }
-            if (!getAllAppRecipients().length) { alert("Pehle Trusted Family Contacts mein kam se kam 1 number add karein."); return; }
-            b.textContent = "🛑 Stop Trip"; b.style.background = "#dc2626";
-            function pushTripLoc() {
-              getExactLocation(async function(loc) {
-                if (!loc) return;
-                var placeText = loc.address ? (" [" + loc.address + "]") : "";
-                var res = await broadcastPushToTrusted("🚗 Live Trip:" + placeText + " (~" + loc.acc + "m): " + loc.url);
-                statusEl.innerHTML = '🚗 Live Trip ON (' + res.sent + '/' + res.total + ')' + placeText + '. <a href="' + loc.url + '" target="_blank">📍 Open Map</a>';
-              });
-            }
-            pushTripLoc();
-            tripInterval = setInterval(pushTripLoc, 120000);
-          });
-
-          document.getElementById("gowaliFakeCallBtn").addEventListener("click", triggerFakeCall);
-          document.getElementById("gowaliSirenBtn").addEventListener("click", toggleSiren);
-          document.getElementById("gowaliFakeDecline").addEventListener("click", stopFakeRing);
-          document.getElementById("gowaliFakeAccept").addEventListener("click", function() {
-            if (activeRingCtx) { try { activeRingCtx.close(); } catch (e) {} activeRingCtx = null; }
-            setTimeout(stopFakeRing, 15000);
-          });
-
-          document.getElementById("gowaliFallCancelBtn").addEventListener("click", function() {
-            cancelFallCountdown();
-            showToast("✅ Fall SOS cancelled.", 3000);
-          });
-
-          document.getElementById("gowaliFallBtn").addEventListener("click", function() {
-            var b = document.getElementById("gowaliFallBtn");
-            if (fallEnabled) {
-              fallEnabled = false;
-              window.removeEventListener("devicemotion", onDeviceMotion);
-              cancelFallCountdown();
-              b.textContent = "📉 Fall Alert: OFF"; b.style.background = "#334155";
-              showToast("Fall Alert paused (OFF).", 3000);
-              return;
-            }
-            startFallSensor(false);
-          });
-
-          syncDefaultPushAlerts(false);
-          setTimeout(function() { syncDefaultPushAlerts(false); }, 1500);
-          setTimeout(function() {
-            if ("Notification" in window && Notification.permission === "granted") hideNativeAlertBell();
-          }, 3000);
-
-          if ("DeviceMotionEvent" in window || "Notification" in window) {
-            if (isIosDevice()) {
-              showIosArmBanner();
-              var pwaClickArm = function() {
-                document.removeEventListener("click", pwaClickArm, true);
-                hideIosArmBanner();
-                syncDefaultPushAlerts(true);
-                if (!fallEnabled) startFallSensor(true);
-              };
-              document.addEventListener("click", pwaClickArm, true);
-            } else {
-              startFallSensor(true);
-            }
-          }
+          };
+          document.addEventListener("click", silentUnlockOnce, true);
         }
 
         if (document.readyState === "loading") {
