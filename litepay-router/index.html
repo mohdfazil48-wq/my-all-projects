@@ -8,92 +8,143 @@
   <meta name="apple-mobile-web-app-title" content="FazilPay" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="./manifest.json" />
-  <title>FazilPay — Low-Network UPI</title>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>FazilPay India — Low-Network UPI</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; padding-bottom: 80px; }
-    .hdr { padding: calc(env(safe-area-inset-top, 12px) + 12px) 16px 12px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
-    .hdr h1 { margin: 0; font-size: 18px; font-weight: 800; }
-    .badge { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #065f46; color: #a7f3d0; }
-    .badge.slow { background: #78350f; color: #fde68a; }
-    .badge.off { background: #7f1d1d; color: #fecaca; }
-    .wrap { padding: 14px; max-width: 480px; margin: 0 auto; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn { border: none; border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 13px; cursor: pointer; color: #fff; background: #0d9488; flex: 1; text-align: center; text-decoration: none; }
-    .btn.sec { background: #334155; }
-    .btn.warn { background: #d97706; }
-    .btn.red { background: #dc2626; }
-    input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 8px; }
-    video { width: 100%; border-radius: 12px; background: #020617; max-height: 240px; object-fit: cover; display: none; margin-bottom: 10px; }
-    .tabs { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; padding-bottom: env(safe-area-inset-bottom, 6px); }
-    .tab { flex: 1; padding: 12px 6px; text-align: center; font-size: 12px; font-weight: 700; color: #94a3b8; cursor: pointer; }
-    .tab.active { color: #2dd4bf; border-top: 2px solid #2dd4bf; }
-    .sec-view { display: none; }
-    .sec-view.active { display: block; }
-    .item { padding: 10px; background: #0f172a; border-radius: 10px; margin-bottom: 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
-    .muted { color: #94a3b8; font-size: 12px; }
+    :root { --bg:#0b1120; --card:#131c31; --bdr:#24324d; --pri:#14b8a6; --txt:#f8fafc; --mut:#94a3b8; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); padding-bottom:84px; }
+    .hdr { position:sticky; top:0; z-index:20; padding:calc(env(safe-area-inset-top,10px) + 10px) 16px 12px; background:rgba(19,28,49,0.94); backdrop-filter:blur(10px); border-bottom:1px solid var(--bdr); display:flex; justify-content:space-between; align-items:center; }
+    .brand { display:flex; align-items:center; gap:8px; font-size:18px; font-weight:900; letter-spacing:-0.3px; }
+    .badge { font-size:11px; font-weight:800; padding:5px 10px; border-radius:999px; background:#065f46; color:#a7f3d0; }
+    .badge.slow { background:#78350f; color:#fde68a; }
+    .badge.off { background:#7f1d1d; color:#fecaca; }
+    .wrap { padding:14px; max-width:480px; margin:0 auto; }
+    .banner { display:none; background:#065f46; color:#ecfdf5; padding:10px 12px; border-radius:12px; font-size:12.5px; font-weight:700; margin-bottom:12px; justify-content:space-between; align-items:center; }
+    .card { background:var(--card); border:1px solid var(--bdr); border-radius:18px; padding:14px; margin-bottom:12px; }
+    .title { font-size:13.5px; font-weight:800; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .btn { border:none; border-radius:12px; padding:11px 12px; font-weight:800; font-size:13px; cursor:pointer; color:#fff; background:linear-gradient(135deg,#0d9488,#0f766e); text-align:center; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+    .btn:active { transform:scale(0.96); }
+    .btn.sec { background:#1e293b; border:1px solid #334155; color:#e2e8f0; }
+    .btn.warn { background:linear-gradient(135deg,#d97706,#b45309); }
+    .btn.blue { background:#1d4ed8; }
+    .btn.purple { background:#6d28d9; }
+    .btn.sky { background:#0284c7; }
+    input { width:100%; padding:11px 12px; border-radius:11px; border:1px solid #334155; background:#0b1120; color:#fff; font-size:14px; margin-bottom:8px; outline:none; }
+    input:focus { border-color:var(--pri); }
+    video { width:100%; border-radius:12px; background:#020617; max-height:230px; object-fit:cover; display:none; margin-bottom:10px; }
+    .chip { background:#1e293b; border:1px solid #334155; color:#e2e8f0; border-radius:10px; padding:8px 4px; font-size:12.5px; font-weight:800; text-align:center; cursor:pointer; }
+    .item { padding:10px 12px; background:#0b1120; border:1px solid #1e293b; border-radius:12px; margin-bottom:8px; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .muted { color:var(--mut); font-size:12px; }
+    .tabs { position:fixed; bottom:0; left:0; right:0; background:#131c31; border-top:1px solid var(--bdr); display:flex; padding-bottom:env(safe-area-inset-bottom,6px); z-index:30; }
+    .tab { flex:1; padding:11px 4px; text-align:center; font-size:11.5px; font-weight:800; color:var(--mut); cursor:pointer; }
+    .tab.active { color:#2dd4bf; border-top:2px solid #2dd4bf; }
+    .view { display:none; }
+    .view.active { display:block; }
+    .stat { font-size:22px; font-weight:900; color:#2dd4bf; }
   </style>
 </head>
 <body>
   <div class="hdr">
-    <h1>⚡ FazilPay</h1>
-    <span id="netBadge" class="badge">🟢 Checking...</span>
+    <div class="brand">⚡ FazilPay <span style="font-size:11px;color:#2dd4bf;font-weight:700;">INDIA</span></div>
+    <span id="netBadge" class="badge">🟢 Checking</span>
   </div>
 
   <div class="wrap">
-    <div id="view-pay" class="sec-view active">
+    <div id="signalBanner" class="banner">
+      <span>📶 Signal wapas aa gaya! Pending payments ready hain.</span>
+      <button class="btn sec" style="padding:5px 10px;font-size:11px;" onclick="switchTab('queue', document.querySelectorAll('.tab')[2])">View</button>
+    </div>
+
+    <!-- TAB 1: SCAN & PAY -->
+    <div id="view-pay" class="view active">
       <div class="card">
         <video id="cam" playsinline></video>
         <canvas id="qrCanvas" style="display:none;"></canvas>
-        <div class="row" style="margin-bottom:10px;">
-          <button class="btn" onclick="toggleScan()">📷 Scan QR</button>
+        <div class="grid2" style="margin-bottom:10px;">
+          <button id="scanBtn" class="btn" onclick="toggleScan()">📷 Scan QR</button>
           <button class="btn sec" onclick="loadSample()">✨ Sample QR</button>
         </div>
-        <input id="upiId" placeholder="Merchant UPI ID (e.g. shop@upi)" />
-        <input id="upiName" placeholder="Merchant Name" />
+        <input id="upiId" placeholder="Merchant UPI ID (e.g. shop@okaxis)" autocomplete="off" />
+        <input id="upiName" placeholder="Dukaan / Person Name" autocomplete="off" />
         <input id="upiAmt" type="number" inputmode="decimal" placeholder="Amount (₹)" />
-        <div class="row" style="margin-bottom:10px;">
-          <button class="btn sec" onclick="setAmt(50)">₹50</button>
-          <button class="btn sec" onclick="setAmt(100)">₹100</button>
-          <button class="btn sec" onclick="setAmt(200)">₹200</button>
-          <button class="btn sec" onclick="setAmt(500)">₹500</button>
+        <div class="grid4" style="margin-bottom:10px;">
+          <div class="chip" onclick="setAmt(50)">₹50</div>
+          <div class="chip" onclick="setAmt(100)">₹100</div>
+          <div class="chip" onclick="setAmt(200)">₹200</div>
+          <div class="chip" onclick="setAmt(500)">₹500</div>
         </div>
-        <div class="row" style="margin-bottom:8px;">
-          <button class="btn" onclick="payUPI('upi')">🚀 Direct UPI Pay</button>
+        <button id="mainPayBtn" class="btn" style="width:100%;padding:13px;font-size:14px;margin-bottom:8px;" onclick="payUPI('upi')">🚀 Direct UPI Pay (Fastest)</button>
+        <div class="grid4" style="margin-bottom:10px;">
+          <button class="btn blue" style="padding:9px 4px;font-size:11.5px;" onclick="payUPI('gpay')">GPay</button>
+          <button class="btn purple" style="padding:9px 4px;font-size:11.5px;" onclick="payUPI('phonepe')">PhonePe</button>
+          <button class="btn sky" style="padding:9px 4px;font-size:11.5px;" onclick="payUPI('paytm')">Paytm</button>
+          <button class="btn sec" style="padding:9px 4px;font-size:11.5px;" onclick="payUPI('bhim')">BHIM</button>
+        </div>
+        <div class="grid2">
           <button class="btn warn" onclick="copyFor99()">📴 *99# Offline</button>
+          <button class="btn sec" onclick="queuePayment()">📥 Save Queue</button>
         </div>
-        <div class="row">
-          <button class="btn sec" onclick="queuePayment()">📥 Save to Queue</button>
+      </div>
+
+      <div class="card">
+        <div class="title">
+          <span>⭐ Frequent Shops (1-Tap)</span>
+          <button class="btn sec" style="padding:4px 9px;font-size:11px;" onclick="saveFav()">+ Save Current</button>
+        </div>
+        <div id="favList" class="muted">Apne rozana ke shops save karein (jaise Kirana, Milk, Auto).</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: OFFLINE TOOLS -->
+    <div id="view-offline" class="view">
+      <div class="card">
+        <div class="title"><span>📴 Zero-Internet UPI (*99# USSD)</span></div>
+        <p class="muted" style="margin-top:0;">Jab 4G/5G bilkul na chale, tab 2G network par *99# se payment karein:</p>
+        <div class="item">
+          <div><b>Step 1:</b> UPI ID copy karein<br><span class="muted">Pay tab mein "*99# Offline" dabayein</span></div>
+        </div>
+        <div class="item">
+          <div><b>Step 2:</b> Phone dialer mein <b>*99#</b> dial karein<br><span class="muted">Option 1 (Send Money) -> 3 (UPI ID) -> Paste -> Amount -> PIN</span></div>
+        </div>
+        <a class="btn warn" style="width:100%;margin-top:4px;" href="tel:*99%23">📞 Dial *99# (Android)</a>
+      </div>
+
+      <div class="card">
+        <div class="title"><span>🎙️ NPCI 123PAY (Voice Call Payment)</span></div>
+        <p class="muted" style="margin-top:0;">iPhone aur Android dono par bina internet ke call karke UPI payment karein:</p>
+        <div class="grid2">
+          <a class="btn" href="tel:08045163666">📞 080-45163666</a>
+          <a class="btn sec" href="tel:6366200200">📞 6366200200</a>
         </div>
       </div>
     </div>
 
-    <div id="view-offline" class="sec-view">
+    <!-- TAB 3: QUEUE -->
+    <div id="view-queue" class="view">
       <div class="card">
-        <div style="font-weight:800;margin-bottom:8px;">📴 Zero-Internet UPI (*99# & 123PAY)</div>
-        <p class="muted" style="margin-top:0;">iPhone par *99# direct dial block hota hai — UPI ID copy karke Phone dialer mein *99# dial karein, ya 123PAY IVR par call karein.</p>
-        <div class="row" style="margin-bottom:8px;">
-          <a class="btn warn" href="tel:08045163666">📞 123PAY Call (English/Hindi)</a>
-        </div>
-        <div class="row">
-          <a class="btn sec" href="tel:6366200200">📞 123PAY Alt (6366200200)</a>
-        </div>
-      </div>
-    </div>
-
-    <div id="view-queue" class="sec-view">
-      <div class="card">
-        <div style="font-weight:800;margin-bottom:8px;">📥 Offline Payment Queue</div>
+        <div class="title"><span>📥 Offline Payment Queue</span></div>
+        <p class="muted" style="margin-top:0;">Basement ya highway par QR scan karke save karein, signal aate hi 1-tap mein pay karein.</p>
         <div id="queueList" class="muted">Koi pending payment nahi hai.</div>
       </div>
     </div>
 
-    <div id="view-hist" class="sec-view">
+    <!-- TAB 4: KHATA & HISTORY -->
+    <div id="view-hist" class="view">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="muted">Aaj Ka Total Spend (Local)</div>
+          <div id="todayTotal" class="stat">₹0</div>
+        </div>
+        <button class="btn sec" style="padding:7px 11px;font-size:11.5px;" onclick="clearHist()">🗑️ Clear</button>
+      </div>
       <div class="card">
-        <div style="font-weight:800;margin-bottom:8px;">🕒 Payment History</div>
-        <div id="histList" class="muted">Abhi koi history nahi hai.</div>
+        <div class="title"><span>🕒 Recent Payments</span></div>
+        <div id="histList" class="muted">Abhi koi payment history nahi hai.</div>
       </div>
     </div>
   </div>
@@ -102,32 +153,41 @@
     <div class="tab active" onclick="switchTab('pay', this)">📷 Pay</div>
     <div class="tab" onclick="switchTab('offline', this)">📴 Offline</div>
     <div class="tab" onclick="switchTab('queue', this)">📥 Queue</div>
-    <div class="tab" onclick="switchTab('hist', this)">🕒 History</div>
+    <div class="tab" onclick="switchTab('hist', this)">📒 Khata</div>
   </div>
 
   <script>
-    let stream = null, scanning = false;
+    var stream = null, scanning = false, jsqrLoaded = false;
+
     function updateNet() {
-      const b = document.getElementById('netBadge');
-      if (!navigator.onLine) { b.textContent = '🔴 Offline'; b.className = 'badge off'; return; }
-      const c = navigator.connection;
-      if (c && (c.effectiveType === '2g' || c.effectiveType === 'slow-2g')) {
-        b.textContent = '🟡 Slow Net'; b.className = 'badge slow';
-      } else {
-        b.textContent = '🟢 Online'; b.className = 'badge';
+      var b = document.getElementById('netBadge');
+      var banner = document.getElementById('signalBanner');
+      var q = JSON.parse(localStorage.getItem('fp_queue') || '[]');
+      if (!navigator.onLine) {
+        b.textContent = '🔴 Offline'; b.className = 'badge off';
+        banner.style.display = 'none';
+        return;
       }
+      var c = navigator.connection;
+      if (c && (c.effectiveType === '2g' || c.effectiveType === 'slow-2g')) {
+        b.textContent = '🟡 Slow 2G'; b.className = 'badge slow';
+      } else {
+        b.textContent = '🟢 Fast Net'; b.className = 'badge';
+      }
+      banner.style.display = q.length > 0 ? 'flex' : 'none';
     }
     window.addEventListener('online', updateNet);
     window.addEventListener('offline', updateNet);
     updateNet();
 
     function switchTab(name, el) {
-      document.querySelectorAll('.sec-view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+      document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
       document.getElementById('view-' + name).classList.add('active');
-      el.classList.add('active');
+      if (el) el.classList.add('active');
       if (name === 'queue') renderQueue();
       if (name === 'hist') renderHist();
+      if (name === 'pay') renderFavs();
     }
 
     function setAmt(v) { document.getElementById('upiAmt').value = v; }
@@ -137,95 +197,173 @@
       document.getElementById('upiAmt').value = '150';
     }
 
+    function loadJsQR(cb) {
+      if (window.jsQR || jsqrLoaded) { cb(); return; }
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+      s.onload = function(){ jsqrLoaded = true; cb(); };
+      s.onerror = function(){ cb(); };
+      document.head.appendChild(s);
+    }
+
     async function toggleScan() {
-      const vid = document.getElementById('cam');
+      var vid = document.getElementById('cam');
+      var btn = document.getElementById('scanBtn');
       if (scanning) { stopScan(); return; }
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         vid.srcObject = stream; vid.style.display = 'block'; await vid.play();
-        scanning = true; scanLoop();
+        scanning = true; btn.textContent = '🛑 Stop Cam';
+        loadJsQR(scanLoop);
       } catch (e) { alert('Camera permission allow karein.'); }
     }
+
     function stopScan() {
       scanning = false;
-      const vid = document.getElementById('cam');
-      vid.style.display = 'none';
-      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      document.getElementById('cam').style.display = 'none';
+      document.getElementById('scanBtn').textContent = '📷 Scan QR';
+      if (stream) { stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
     }
+
     function scanLoop() {
       if (!scanning) return;
-      const vid = document.getElementById('cam'), cvs = document.getElementById('qrCanvas');
-      if (vid.readyState === vid.HAVE_ENOUGH_DATA) {
+      var vid = document.getElementById('cam'), cvs = document.getElementById('qrCanvas');
+      if (vid.readyState === vid.HAVE_ENOUGH_DATA && window.jsQR) {
         cvs.width = vid.videoWidth; cvs.height = vid.videoHeight;
-        const ctx = cvs.getContext('2d');
+        var ctx = cvs.getContext('2d');
         ctx.drawImage(vid, 0, 0, cvs.width, cvs.height);
-        const img = ctx.getImageData(0, 0, cvs.width, cvs.height);
-        const code = jsQR(img.data, img.width, img.height);
-        if (code && code.data && code.data.toLowerCase().startsWith('upi://')) {
-          const u = new URL(code.data);
-          document.getElementById('upiId').value = u.searchParams.get('pa') || '';
-          document.getElementById('upiName').value = u.searchParams.get('pn') || 'Merchant';
-          if (u.searchParams.get('am')) document.getElementById('upiAmt').value = u.searchParams.get('am');
+        var img = ctx.getImageData(0, 0, cvs.width, cvs.height);
+        var code = window.jsQR(img.data, img.width, img.height);
+        if (code && code.data && code.data.toLowerCase().indexOf('upi://') === 0) {
+          try {
+            var u = new URL(code.data);
+            document.getElementById('upiId').value = u.searchParams.get('pa') || '';
+            document.getElementById('upiName').value = u.searchParams.get('pn') || 'Merchant';
+            if (u.searchParams.get('am')) document.getElementById('upiAmt').value = u.searchParams.get('am');
+          } catch (e) {}
           stopScan(); return;
         }
       }
       requestAnimationFrame(scanLoop);
     }
 
-    function payUPI() {
-      const pa = document.getElementById('upiId').value.trim();
-      const pn = document.getElementById('upiName').value.trim() || 'Merchant';
-      const am = document.getElementById('upiAmt').value.trim();
-      if (!pa) return alert('Pehle UPI ID daalein ya QR scan karein.');
-      saveHist({ pa, pn, am: am || '0', mode: 'Direct UPI', ts: new Date().toLocaleString('en-IN') });
-      const url = 'upi://pay?pa=' + encodeURIComponent(pa) + '&pn=' + encodeURIComponent(pn) + (am ? '&am=' + encodeURIComponent(am) : '') + '&cu=INR';
-      window.location.href = url;
+    function payUPI(app) {
+      var pa = document.getElementById('upiId').value.trim();
+      var pn = document.getElementById('upiName').value.trim() || 'Merchant';
+      var am = document.getElementById('upiAmt').value.trim();
+      if (!pa) { alert('Pehle UPI ID daalein ya QR scan karein.'); return; }
+      var qStr = 'pa=' + encodeURIComponent(pa) + '&pn=' + encodeURIComponent(pn) + (am ? '&am=' + encodeURIComponent(am) : '') + '&cu=INR';
+      var schemes = {
+        upi: 'upi://pay?' + qStr,
+        gpay: 'tez://upi/pay?' + qStr,
+        phonepe: 'phonepe://pay?' + qStr,
+        paytm: 'paytmmp://pay?' + qStr,
+        bhim: 'bhim://upi/pay?' + qStr
+      };
+      var now = new Date();
+      var stamp = now.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) + ', ' + now.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+      var h = JSON.parse(localStorage.getItem('fp_hist') || '[]');
+      h.unshift({ pa:pa, pn:pn, am:Number(am)||0, app:app.toUpperCase(), day:now.toDateString(), ts:stamp });
+      localStorage.setItem('fp_hist', JSON.stringify(h.slice(0, 50)));
+      window.location.href = schemes[app] || schemes.upi;
     }
 
     function copyFor99() {
-      const pa = document.getElementById('upiId').value.trim();
-      if (!pa) return alert('Pehle UPI ID daalein.');
-      navigator.clipboard && navigator.clipboard.writeText(pa);
-      alert('UPI ID (' + pa + ') copy ho gaya! Ab Phone dialer mein *99# dial karke 1 (Send Money) -> 3 (UPI ID) chunein.');
+      var pa = document.getElementById('upiId').value.trim();
+      if (!pa) { alert('Pehle UPI ID daalein.'); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(pa).catch(function(){});
+      alert('UPI ID (' + pa + ') copy ho gaya!\n\nAb Phone dialer mein *99# dial karein -> 1 (Send Money) -> 3 (UPI ID) -> Paste.');
     }
 
     function queuePayment() {
-      const pa = document.getElementById('upiId').value.trim();
-      const pn = document.getElementById('upiName').value.trim() || 'Merchant';
-      const am = document.getElementById('upiAmt').value.trim();
-      if (!pa) return alert('Pehle UPI ID daalein.');
-      const q = JSON.parse(localStorage.getItem('lp_queue') || '[]');
-      q.unshift({ pa, pn, am, ts: new Date().toLocaleString('en-IN') });
-      localStorage.setItem('lp_queue', JSON.stringify(q));
-      alert('Payment Offline Queue mein save ho gaya!');
+      var pa = document.getElementById('upiId').value.trim();
+      var pn = document.getElementById('upiName').value.trim() || 'Merchant';
+      var am = document.getElementById('upiAmt').value.trim();
+      if (!pa) { alert('Pehle UPI ID daalein.'); return; }
+      var q = JSON.parse(localStorage.getItem('fp_queue') || '[]');
+      q.unshift({ pa:pa, pn:pn, am:am, ts:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) });
+      localStorage.setItem('fp_queue', JSON.stringify(q));
+      updateNet();
+      alert('Offline Queue mein save ho gaya!');
     }
 
     function renderQueue() {
-      const q = JSON.parse(localStorage.getItem('lp_queue') || '[]');
-      const el = document.getElementById('queueList');
+      var q = JSON.parse(localStorage.getItem('fp_queue') || '[]');
+      var el = document.getElementById('queueList');
       if (!q.length) { el.innerHTML = 'Koi pending payment nahi hai.'; return; }
-      el.innerHTML = q.map((x, i) => '<div class="item"><div><b>' + x.pn + '</b><br><span class="muted">' + x.pa + ' • ₹' + (x.am || '-') + '</span></div><button class="btn" style="flex:0;padding:7px 12px;" onclick="loadFromQ(' + i + ')">Pay</button></div>').join('');
+      el.innerHTML = q.map(function(x, i){
+        return '<div class="item"><div><b>' + x.pn + '</b> (₹' + (x.am||'-') + ')<br><span class="muted">' + x.pa + ' • ' + x.ts + '</span></div><button class="btn" style="padding:7px 12px;font-size:12px;" onclick="loadFromQ(' + i + ')">Pay</button></div>';
+      }).join('');
     }
+
     function loadFromQ(i) {
-      const q = JSON.parse(localStorage.getItem('lp_queue') || '[]');
-      const x = q.splice(i, 1)[0];
-      localStorage.setItem('lp_queue', JSON.stringify(q));
+      var q = JSON.parse(localStorage.getItem('fp_queue') || '[]');
+      var x = q.splice(i, 1)[0];
+      localStorage.setItem('fp_queue', JSON.stringify(q));
       document.getElementById('upiId').value = x.pa;
       document.getElementById('upiName').value = x.pn;
       document.getElementById('upiAmt').value = x.am;
+      updateNet();
       switchTab('pay', document.querySelectorAll('.tab')[0]);
     }
-    function saveHist(item) {
-      const h = JSON.parse(localStorage.getItem('lp_hist') || '[]');
-      h.unshift(item); localStorage.setItem('lp_hist', JSON.stringify(h.slice(0, 30)));
+
+    function saveFav() {
+      var pa = document.getElementById('upiId').value.trim();
+      var pn = document.getElementById('upiName').value.trim() || pa;
+      if (!pa) { alert('Pehle UPI ID daalein.'); return; }
+      var f = JSON.parse(localStorage.getItem('fp_favs') || '[]');
+      if (!f.some(function(x){ return x.pa === pa; })) f.unshift({ pa:pa, pn:pn });
+      localStorage.setItem('fp_favs', JSON.stringify(f.slice(0, 8)));
+      renderFavs();
     }
+
+    function renderFavs() {
+      var f = JSON.parse(localStorage.getItem('fp_favs') || '[]');
+      var el = document.getElementById('favList');
+      if (!f.length) { el.innerHTML = 'Apne rozana ke shops save karein (jaise Kirana, Milk, Auto).'; return; }
+      el.innerHTML = f.map(function(x, i){
+        return '<div class="item"><div><b>' + x.pn + '</b><br><span class="muted">' + x.pa + '</span></div><button class="btn sec" style="padding:6px 10px;font-size:11.5px;" onclick="useFav(' + i + ')">Select</button></div>';
+      }).join('');
+    }
+
+    function useFav(i) {
+      var f = JSON.parse(localStorage.getItem('fp_favs') || '[]');
+      if (!f[i]) return;
+      document.getElementById('upiId').value = f[i].pa;
+      document.getElementById('upiName').value = f[i].pn;
+    }
+
     function renderHist() {
-      const h = JSON.parse(localStorage.getItem('lp_hist') || '[]');
-      const el = document.getElementById('histList');
-      if (!h.length) { el.innerHTML = 'Abhi koi history nahi hai.'; return; }
-      el.innerHTML = h.map(x => '<div class="item"><div><b>' + x.pn + '</b> (₹' + x.am + ')<br><span class="muted">' + x.pa + ' • ' + x.ts + '</span></div></div>').join('');
+      var h = JSON.parse(localStorage.getItem('fp_hist') || '[]');
+      var today = new Date().toDateString();
+      var total = 0;
+      h.forEach(function(x){ if (x.day === today) total += (Number(x.am) || 0); });
+      document.getElementById('todayTotal').textContent = '₹' + total.toLocaleString('en-IN');
+      var el = document.getElementById('histList');
+      if (!h.length) { el.innerHTML = 'Abhi koi payment history nahi hai.'; return; }
+      el.innerHTML = h.map(function(x, i){
+        return '<div class="item"><div><b>' + x.pn + '</b> • ₹' + x.am + '<br><span class="muted">' + x.app + ' • ' + x.ts + '</span></div><button class="btn sec" style="padding:6px 10px;font-size:11px;" onclick="payAgain(' + i + ')">Again</button></div>';
+      }).join('');
     }
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
+
+    function payAgain(i) {
+      var h = JSON.parse(localStorage.getItem('fp_hist') || '[]');
+      if (!h[i]) return;
+      document.getElementById('upiId').value = h[i].pa;
+      document.getElementById('upiName').value = h[i].pn;
+      document.getElementById('upiAmt').value = h[i].am || '';
+      switchTab('pay', document.querySelectorAll('.tab')[0]);
+    }
+
+    function clearHist() {
+      if (confirm('Saari local history clear karein?')) {
+        localStorage.removeItem('fp_hist');
+        renderHist();
+      }
+    }
+
+    renderFavs();
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
   </script>
 </body>
 </html>
