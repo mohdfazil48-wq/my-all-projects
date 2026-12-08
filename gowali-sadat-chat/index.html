@@ -2483,8 +2483,9 @@
               '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:11px;margin-bottom:12px;">',
                 '<div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:6px;">👨‍👩‍👧 Trusted Family Contacts (Max 5)</div>',
                 '<div style="display:flex;gap:6px;margin-bottom:6px;">',
-                  '<input id="gowaliTrustInput" type="tel" maxlength="10" placeholder="10-digit mobile number" style="flex:1;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" />',
-                  '<button id="gowaliAddTrustBtn" type="button" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;">+ Add</button>',
+                  '<input id="gowaliTrustInput" type="tel" maxlength="20" placeholder="Number ya paste karein" style="flex:1;min-width:0;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" />',
+                  '<button id="gowaliAddTrustBtn" type="button" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;">+ Add</button>',
+                  '<button id="gowaliPickContactBtn" type="button" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;">📇 Contacts</button>',
                 '</div>',
                 '<div id="gowaliTrustList" style="display:flex;flex-wrap:wrap;gap:6px;font-size:12px;"></div>',
               '</div>',
@@ -2575,6 +2576,31 @@
             }
             inp.value = "";
             renderTrusted();
+          });
+
+          document.getElementById("gowaliPickContactBtn").addEventListener("click", async function() {
+            if ("contacts" in navigator && "ContactsManager" in window) {
+              try {
+                var picked = await navigator.contacts.select(["name", "tel"], { multiple: true });
+                if (!picked || !picked.length) return;
+                var arr = getTrustedContacts();
+                var added = 0;
+                picked.forEach(function(c) {
+                  if (c.tel && c.tel.length) {
+                    var clean = String(c.tel[0] || "").replace(/\D/g, "").slice(-10);
+                    if (clean.length === 10 && arr.indexOf(clean) === -1 && arr.length < 5) {
+                      arr.push(clean);
+                      added++;
+                    }
+                  }
+                });
+                saveTrustedContacts(arr);
+                renderTrusted();
+                if (added > 0) alert(added + " contact(s) Trusted List mein add ho gaye!");
+              } catch (e) {}
+            } else {
+              alert("iPhone/PC browser direct phonebook access allow nahi karta. Apne Contacts app se number copy karke upar box mein paste karein aur + Add dabaa dein.");
+            }
           });
 
           function sendSosOrLocation(isSos) {
