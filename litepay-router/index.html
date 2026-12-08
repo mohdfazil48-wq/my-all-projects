@@ -69,7 +69,7 @@
           <button id="scanBtn" class="btn" onclick="toggleScan()">📷 Scan QR</button>
           <button class="btn sec" onclick="document.getElementById('qrFile').click()">🖼️ Gallery QR</button><input id="qrFile" type="file" accept="image/*" style="display:none;" onchange="scanFromGallery(this)" />
         </div>
-        <input id="upiId" placeholder="Merchant UPI ID (e.g. shop@okaxis)" autocomplete="off" />
+        <input id="upiId" placeholder="Merchant UPI ID (e.g. shop@okaxis)" autocomplete="off" oninput="rawQrUrl='';" />
         <input id="upiName" placeholder="Dukaan / Person Name" autocomplete="off" />
         <input id="upiAmt" type="number" inputmode="decimal" placeholder="Amount (₹)" />
         <div class="grid4" style="margin-bottom:10px;">
@@ -157,7 +157,7 @@
   </div>
 
   <script>
-    var stream = null, scanning = false, jsqrLoaded = false;
+    var stream = null, scanning = false, jsqrLoaded = false, rawQrUrl = "";
 
     function updateNet() {
       var b = document.getElementById('netBadge');
@@ -219,7 +219,7 @@
           var code = window.jsQR(imgData.data, imgData.width, imgData.height);
           if (code && code.data && code.data.toLowerCase().indexOf('upi://') === 0) {
             try {
-              var u = new URL(code.data);
+              rawQrUrl = code.data; var u = new URL(code.data);
               document.getElementById('upiId').value = u.searchParams.get('pa') || '';
               document.getElementById('upiName').value = u.searchParams.get('pn') || 'Merchant';
               if (u.searchParams.get('am')) document.getElementById('upiAmt').value = u.searchParams.get('am');
@@ -280,7 +280,7 @@
         var code = window.jsQR(img.data, img.width, img.height);
         if (code && code.data && code.data.toLowerCase().indexOf('upi://') === 0) {
           try {
-            var u = new URL(code.data);
+            rawQrUrl = code.data; var u = new URL(code.data);
             document.getElementById('upiId').value = u.searchParams.get('pa') || '';
             document.getElementById('upiName').value = u.searchParams.get('pn') || 'Merchant';
             if (u.searchParams.get('am')) document.getElementById('upiAmt').value = u.searchParams.get('am');
@@ -296,7 +296,21 @@
       var pn = document.getElementById('upiName').value.trim() || 'Merchant';
       var am = document.getElementById('upiAmt').value.trim();
       if (!pa) { alert('Pehle UPI ID daalein ya QR scan karein.'); return; }
-      var qStr = 'pa=' + encodeURIComponent(pa) + '&pn=' + encodeURIComponent(pn) + (am ? '&am=' + encodeURIComponent(am) : '') + '&cu=INR';
+
+      var params = new URLSearchParams();
+      if (rawQrUrl && rawQrUrl.toLowerCase().indexOf('upi://') === 0) {
+        try {
+          var orig = new URL(rawQrUrl);
+          orig.searchParams.forEach(function(v, k) { params.set(k, v); });
+        } catch (e) {}
+      }
+      params.set('pa', pa);
+      params.set('pn', pn);
+      params.set('cu', 'INR');
+      if (am) { params.set('am', am); } else { params.delete('am'); }
+      if (!params.get('tn')) { params.set('tn', 'Payment via FazilPay'); }
+
+      var qStr = params.toString();
       var schemes = {
         upi: 'upi://pay?' + qStr,
         gpay: 'tez://upi/pay?' + qStr,
@@ -310,6 +324,13 @@
       h.unshift({ pa:pa, pn:pn, am:Number(am)||0, app:app.toUpperCase(), day:now.toDateString(), ts:stamp });
       localStorage.setItem('fp_hist', JSON.stringify(h.slice(0, 50)));
       window.location.href = schemes[app] || schemes.upi;
+    }
+
+    function copyUpiOnly() {
+      var pa = document.getElementById('upiId').value.trim();
+      if (!pa) { alert('Pehle UPI ID daalein ya QR scan karein.'); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(pa).catch(function(){});
+      alert('✅ UPI ID (' + pa + ') copy ho gaya! Ab GPay/PhonePe/Paytm mein direct paste karke pay karein.');
     }
 
     function copyFor99() {
