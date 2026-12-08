@@ -2894,24 +2894,161 @@
             showToast("✅ Fall SOS cancelled.", 3000);
           });
 
-                    var iosArmBanner = null;
+                              var iosArmBanner = null;
+          var alertsAutoClicked = false;
+
+          function isIosDevice() {
+            return (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") ||
+                   /iPad|iPhone|iPod/.test(navigator.userAgent || "");
+          }
+
+          function triggerAppAlertButton() {
+            if (alertsAutoClicked) return;
+            var btns = Array.prototype.slice.call(document.querySelectorAll("button, a, [role='button']"));
+            var alertBtn = btns.find(function(el) {
+              if (!el || el.closest("#gowaliSafetyModal") || el.id === "gowaliFallBtn" || el.id === "gowaliQuickSosBtn" || el.id === "gowaliIosFallBanner") return false;
+              var txt = (el.textContent || "").trim();
+              if (!/alert|🔔/i.test(txt)) return false;
+              if (/\bon\b|active|enabled|subscribed/i.test(txt)) return false;
+              return true;
+            });
+            if (alertBtn) {
+              alertsAutoClicked = true;
+              try { alertBtn.click(); } catch (e) {}
+            }
+          }
+
+          function syncDefaultPushAlerts(fromUserTap) {
+            if (!("Notification" in window)) return;
+            if (Notification.permission === "granted") {
+              if ("serviceWorker" in navigator) {
+                navigator.serviceWorker.ready.then(function(reg) {
+                  return reg.pushManager ? reg.pushManager.getSubscription() : null;
+                }).then(function(sub) {
+                  if (!sub) triggerAppAlertButton();
+                }).catch(function() {
+                  triggerAppAlertButton();
+                });
+              } else {
+                triggerAppAlertButton();
+              }
+              return;
+            }
+            if (Notification.permission === "default") {
+              if (fromUserTap || !isIosDevice()) {
+                try {
+                  Notification.requestPermission().then(function(perm) {
+                    if (perm === "granted") {
+                      triggerAppAlertButton();
+                      hideIosArmBanner();
+                      showToast("✅ Alerts ON ho gaye hain!", 3000);
+                    }
+                  }).catch(function() {});
+                } catch (e) {}
+              }
+            }
+          }
+
+          function needsIosActivation() {
+            var motionPending = ("DeviceMotionEvent" in window && typeof DeviceMotionEvent.requestPermission === "function" && !fallEnabled);
+            var notifPending = ("Notification" in window && Notification.permission === "default");
+            return isIosDevice() && (motionPending || notifPending);
+          }
 
           function hideIosArmBanner() {
-            if (iosArmBanner) iosArmBanner.style.display = "none";
+            if (iosArmBanner && !needsIosActivation()) {
+              iosArmBanner.style.display = "none";
+            }
           }
 
           function showIosArmBanner() {
-            if (fallEnabled) return;
+            if (!needsIosActivation()) return;
             if (!iosArmBanner) {
               iosArmBanner = document.createElement("button");
               iosArmBanner.id = "gowaliIosFallBanner";
               iosArmBanner.type = "button";
-              iosArmBanner.textContent = "🛡️ Tap here to Activate Fall Alert";
+              iosArmBanner.textContent = "🔔 Tap to Activate Alerts & Fall SOS";
               iosArmBanner.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top, 20px) + 56px);left:50%;transform:translateX(-50%);z-index:260000;background:#16a34a;color:#fff;border:2px solid #bbf7d0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,0.3);cursor:pointer;font-family:system-ui,-apple-system,sans-serif;";
               iosArmBanner.addEventListener("click", function(ev) {
                 ev.stopPropagation();
+                syncDefaultPushAlerts(true);
                 startFallSensor(false);
               });
+              document.body.appendChild(iosArmBanner);
+            }
+            iosArmBanner.style.display = "block";
+          }
+
+          function startFallSensor(silent) {
+            var b = document.getElementById("gowaliFallBtn");
+            if (!("DeviceMotionEvent" in window)) {
+              if (!silent) alert("Is device/browser mein motion sensor supported nahi hai.");
+              return;
+            }
+            if (typeof DeviceMotionEvent.requestPermission === "function") {
+              try {
+                DeviceMotionEvent.requestPermission().then(function(perm) {
+                  if (perm === "granted") {
+                    fallEnabled = true;
+                    hideIosArmBanner();
+                    window.removeEventListener("devicemotion", onDeviceMotion);
+                    window.addEventListener("devicemotion", onDeviceMotion);
+                    if (b) { b.textContent = "📉 Fall Alert: ON"; b.style.background = "#16a34a"; }
+                    if (!silent) showToast("✅ Alerts & Fall SOS Active!", 3000);
+                  } else {
+                    fallEnabled = false;
+                    if (b) { b.textContent = "📉 Fall Alert: OFF"; b.style.background = "#334155"; }
+                    if (!silent) alert("Motion sensor permission Allow karein.");
+                  }
+                }).catch(function() {
+                  showIosArmBanner();
+                });
+              } catch (e) {
+                showIosArmBanner();
+              }
+            } else {
+              fallEnabled = true;
+              hideIosArmBanner();
+              window.removeEventListener("devicemotion", onDeviceMotion);
+              window.addEventListener("devicemotion", onDeviceMotion);
+              if (b) { b.textContent = "📉 Fall Alert: ON"; b.style.background = "#16a34a"; }
+            }
+          }
+
+          // App khulte hi Alerts by default ON karein (Android/PC par turant, iPhone par 1st tap par)
+          syncDefaultPushAlerts(false);
+          setTimeout(function() { syncDefaultPushAlerts(false); }, 2500);
+
+          if ("DeviceMotionEvent" in window || "Notification" in window) {
+            if (isIosDevice()) {
+              showIosArmBanner();
+              var pwaClickArm = function() {
+                if (!needsIosActivation()) {
+                  document.removeEventListener("click", pwaClickArm, true);
+                  hideIosArmBanner();
+                  return;
+                }
+                syncDefaultPushAlerts(true);
+                if (!fallEnabled) startFallSensor(true);
+              };
+              document.addEventListener("click", pwaClickArm, true);
+            } else {
+              startFallSensor(true);
+            }
+          }
+
+          document.getElementById("gowaliFallBtn").addEventListener("click", function() {
+            var b = document.getElementById("gowaliFallBtn");
+            if (fallEnabled) {
+              fallEnabled = false;
+              window.removeEventListener("devicemotion", onDeviceMotion);
+              cancelFallCountdown();
+              b.textContent = "📉 Fall Alert: OFF"; b.style.background = "#334155";
+              showToast("Fall Alert paused (OFF).", 3000);
+              return;
+            }
+            startFallSensor(false);
+          });
               document.body.appendChild(iosArmBanner);
             }
             iosArmBanner.style.display = "block";
