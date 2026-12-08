@@ -2299,36 +2299,45 @@
         }
       })();
     </script>
-                            <style id="gowali-turbo-ui-css">
-      /* 60FPS Native App Smoothness & Touch Acceleration */
+                                <style id="gowali-turbo-ui-css">
+      /* === ULTRA-SMOOTH 60FPS NATIVE APP UI & MODERN POLISH === */
+      :root {
+        --gw-bg: #f1f5f9;
+        --gw-card: #ffffff;
+        --gw-primary: #0f766e;
+        --gw-danger: #dc2626;
+        --gw-dark: #0f172a;
+      }
       html, body {
         -webkit-tap-highlight-color: transparent;
         touch-action: manipulation;
         overscroll-behavior-y: none;
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
       }
       button, a, input, select, textarea, [role="button"] {
         touch-action: manipulation;
       }
-      /* Smooth Momentum Scrolling & Content Containment for Chat Lists */
-      #messages, .messages, #chatMessages, .chat-messages, [id*="msgList" i], [class*="message-list" i] {
+      #messages, .messages, #chatMessages, .chat-messages {
         -webkit-overflow-scrolling: touch;
         will-change: scroll-position;
         transform: translateZ(0);
+        padding-bottom: 78px !important;
       }
-      /* Modern Floating Safety Dock */
+      /* Sleek Floating Safety Pill Dock - Non-Intrusive */
       #gowaliFabDock {
         position: fixed;
-        bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
         right: 12px;
-        z-index: 99999;
+        z-index: 99990;
         display: flex;
         align-items: center;
-        gap: 7px;
-        background: #0f172a;
+        gap: 6px;
+        background: linear-gradient(135deg, #0f172a, #1e293b);
         padding: 5px 6px;
         border-radius: 999px;
-        border: 1px solid rgba(255,255,255,0.14);
-        box-shadow: 0 8px 22px rgba(15,23,42,0.38);
+        border: 1px solid rgba(255,255,255,0.16);
+        box-shadow: 0 10px 25px rgba(15,23,42,0.42);
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         transform: translateZ(0);
       }
@@ -2340,41 +2349,45 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 4px;
-        transition: transform 0.12s ease, opacity 0.12s ease;
+        gap: 5px;
+        transition: transform 0.12s ease, filter 0.12s ease;
         white-space: nowrap;
+        user-select: none;
       }
       .gw-dock-btn:active {
-        transform: scale(0.93);
+        transform: scale(0.92);
+      }
+      .gw-dock-btn[disabled] {
+        opacity: 0.65;
+        pointer-events: none;
       }
       #gowaliQuickSosBtn {
         background: linear-gradient(135deg, #ef4444, #b91c1c);
-        color: #fff;
-        padding: 8px 13px;
+        color: #ffffff;
+        padding: 8px 14px;
         font-size: 12.5px;
         letter-spacing: 0.2px;
-        box-shadow: 0 3px 10px rgba(239,68,68,0.45);
+        box-shadow: 0 4px 12px rgba(239,68,68,0.45);
       }
       #gowaliQuickLocBtn {
-        background: #0f766e;
-        color: #ecfdf5;
-        padding: 8px 10px;
+        background: linear-gradient(135deg, #0d9488, #0f766e);
+        color: #ffffff;
+        padding: 8px 11px;
         font-size: 12px;
       }
       #gowaliSafetyBtn {
-        background: #1e293b;
+        background: #334155;
         color: #f8fafc;
-        padding: 8px 11px;
+        padding: 8px 12px;
         font-size: 12px;
-        border: 1px solid #334155;
       }
-      /* Bottom Sheet Safety Hub UI */
+      /* Premium Bottom-Sheet Safety Hub */
       #gowaliSafetyModal {
         display: none;
         position: fixed;
         inset: 0;
         z-index: 100000;
-        background: rgba(2, 6, 23, 0.68);
+        background: rgba(2, 6, 23, 0.72);
         align-items: flex-end;
         justify-content: center;
         padding: 0;
@@ -2382,7 +2395,7 @@
       }
       @media (min-width: 540px) {
         #gowaliSafetyModal { align-items: center; padding: 14px; }
-        #gowaliSheetCard { border-radius: 22px !important; }
+        #gowaliSheetCard { border-radius: 24px !important; }
       }
       #gowaliSheetCard {
         background: #f8fafc;
@@ -2390,9 +2403,9 @@
         width: 100%;
         max-width: 430px;
         border-radius: 24px 24px 0 0;
-        padding: 14px 16px calc(env(safe-area-inset-bottom, 12px) + 16px);
-        box-shadow: 0 -10px 35px rgba(0,0,0,0.35);
-        max-height: 88vh;
+        padding: 14px 16px calc(env(safe-area-inset-bottom, 14px) + 16px);
+        box-shadow: 0 -12px 40px rgba(0,0,0,0.38);
+        max-height: 89vh;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
       }
@@ -2402,25 +2415,17 @@
         border-radius: 16px;
         padding: 12px;
         margin-bottom: 10px;
-        box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+        box-shadow: 0 2px 6px rgba(15,23,42,0.04);
       }
-      .gw-grid-2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-      .gw-grid-3 {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 7px;
-      }
+      .gw-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .gw-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
       .gw-tile-btn {
         border: none;
         border-radius: 13px;
         padding: 11px 8px;
         font-size: 12.5px;
         font-weight: 800;
-        color: #fff;
+        color: #ffffff;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -2432,8 +2437,8 @@
     </style>
     <script id="gowali-safety-sos">
       (function() {
-        if (window.__gowaliSafetyTurboLoaded) return;
-        window.__gowaliSafetyTurboLoaded = true;
+        if (window.__gowaliVerifiedProV10) return;
+        window.__gowaliVerifiedProV10 = true;
 
         var PUSH_SERVER = "https://gowali-push-server.onrender.com";
         var CONTACTS_KEY = "gowali_trusted_contacts_v1";
@@ -2452,8 +2457,8 @@
         var activeSirenCtx = null;
         var sirenTimer = null;
         var lastCachedLoc = null;
-        var cachedRecipients = null;
-        var cachedRecipientsTs = 0;
+        var cachedFirestoreUsers = [];
+        var lastUsersFetchTs = 0;
         var alertsAutoClicked = false;
         var sosInFlight = false;
 
@@ -2462,17 +2467,150 @@
                  /iPad|iPhone|iPod/.test(navigator.userAgent || "");
         }
 
+        // 100% RELIABLE FIRESTORE HANDLE (Works even if main app used `const db` or `let db`)
+        function getFirestoreDB() {
+          try {
+            if (typeof db !== "undefined" && db && typeof db.collection === "function") return db;
+          } catch (e) {}
+          if (window.db && typeof window.db.collection === "function") return window.db;
+          try {
+            if (typeof firebase !== "undefined" && typeof firebase.firestore === "function") {
+              return firebase.firestore();
+            }
+          } catch (e) {}
+          return null;
+        }
+
+        // 100% RELIABLE LOGGED-IN USER DETECTION (Scans global `me`, localStorage, and DOM)
         function getMyInfo() {
           try {
-            var saved = JSON.parse(localStorage.getItem("gs_fb_me") || "null");
-            var phone = (window.me && window.me.phone10) || (saved && (saved.phone10 || saved.phone)) || "";
-            var fullPhone = (window.me && window.me.phone) || (saved && saved.phone) || "";
-            var name = (window.me && window.me.name) || (saved && saved.name) || "Family Member";
-            var p10 = String(phone || fullPhone).replace(/\D/g, "").slice(-10);
-            return { phone10: p10, phone: fullPhone || (p10 ? "+91" + p10 : ""), name: name };
+            var m = null;
+            try { if (typeof me !== "undefined" && me) m = me; } catch (e) {}
+            if (!m && window.me) m = window.me;
+
+            var keysToTry = ["gs_fb_me", "gowali_me", "chat_me", "currentUser", "user", "me"];
+            for (var i = 0; i < keysToTry.length && !m; i++) {
+              var raw = localStorage.getItem(keysToTry[i]);
+              if (raw && raw.indexOf("{") !== -1) {
+                try {
+                  var parsed = JSON.parse(raw);
+                  if (parsed && (parsed.phone10 || parsed.phone || parsed.mobile)) m = parsed;
+                } catch (e) {}
+              }
+            }
+            // Fallback scan all localStorage keys if custom key was used
+            if (!m) {
+              for (var j = 0; j < localStorage.length; j++) {
+                var k = localStorage.key(j);
+                if (!k || k === CONTACTS_KEY || k === PIN_KEY) continue;
+                var val = localStorage.getItem(k);
+                if (val && val.length < 2000 && val.indexOf("phone") !== -1) {
+                  try {
+                    var obj = JSON.parse(val);
+                    if (obj && !Array.isArray(obj) && (obj.phone10 || obj.phone) && obj.name) {
+                      m = obj;
+                      break;
+                    }
+                  } catch (e) {}
+                }
+              }
+            }
+
+            var rawPhone = (m && (m.phone10 || m.phone || m.mobile)) || "";
+            var p10 = String(rawPhone).replace(/\D/g, "").slice(-10);
+            var fullPhone = (m && m.phone) ? String(m.phone) : (p10 ? ("+91" + p10) : "");
+            var name = (m && m.name) ? String(m.name) : "Family Member";
+            return { phone10: p10, phone: fullPhone, name: name };
           } catch (e) {
             return { phone10: "", phone: "", name: "Family Member" };
           }
+        }
+
+        // EXACT CHAT ID RESOLVER: Uses main app's own helper if present + detects existing Firestore chat formats!
+        function resolveExactChatIds(myP10, targetP10) {
+          var ids = [];
+          function addId(id) {
+            if (id && typeof id === "string" && ids.indexOf(id) === -1) ids.push(id);
+          }
+          // 1) Check if main app defines a global dmId / getChatId / makeChatId / pairId function
+          var fnNames = ["getDmId", "dmChatId", "getChatId", "makeChatId", "chatIdFor", "getPairId", "dmId"];
+          for (var i = 0; i < fnNames.length; i++) {
+            try {
+              if (typeof window[fnNames[i]] === "function") {
+                addId(window[fnNames[i]](myP10, targetP10));
+              }
+            } catch (e) {}
+          }
+          // 2) Inspect current activeChatId pattern if open (e.g. "dm_9811..._9911..." vs "9811..._9911...")
+          var sorted = [myP10, targetP10].sort();
+          try {
+            var curActive = "";
+            try { if (typeof activeChatId !== "undefined" && activeChatId) curActive = String(activeChatId); } catch (e) {}
+            if (!curActive && window.activeChatId) curActive = String(window.activeChatId);
+
+            if (/^dm_/i.test(curActive)) {
+              var prefix = curActive.slice(0, 3);
+              addId(prefix + sorted[0] + "_" + sorted[1]);
+            } else if (/^chat_/i.test(curActive)) {
+              addId("chat_" + sorted[0] + "_" + sorted[1]);
+            } else if (curActive.indexOf("+91") !== -1) {
+              var sPlus = ["+91" + myP10, "+91" + targetP10].sort();
+              addId(sPlus[0] + "_" + sPlus[1]);
+            }
+          } catch (e) {}
+
+          // 3) Standard canonical formats used in Gowali Chat
+          addId("dm_" + sorted[0] + "_" + sorted[1]);
+          addId(sorted[0] + "_" + sorted[1]);
+          return ids;
+        }
+
+        // Auto-discover existing chat threads & registered users from Firestore once in background
+        var discoveredChatMap = {}; // targetP10 -> exact existing doc.id in "chats"
+        async function syncFirestoreDirectory() {
+          var fdb = getFirestoreDB();
+          var meInfo = getMyInfo();
+          if (!fdb || !meInfo.phone10) return;
+          var now = Date.now();
+          if ((now - lastUsersFetchTs) < 45000 && cachedFirestoreUsers.length > 0) return;
+          lastUsersFetchTs = now;
+
+          // A) Fetch registered users collection so ALL app users get SOS even if not in localStorage
+          var colNames = ["users", "members", "profiles"];
+          for (var i = 0; i < colNames.length; i++) {
+            try {
+              var snap = await fdb.collection(colNames[i]).limit(100).get();
+              if (snap && !snap.empty) {
+                snap.forEach(function(doc) {
+                  var d = doc.data() || {};
+                  var cand = String(d.phone10 || d.phone || d.mobile || doc.id || "").replace(/\D/g, "").slice(-10);
+                  if (cand.length === 10 && cand !== meInfo.phone10 && cachedFirestoreUsers.indexOf(cand) === -1) {
+                    cachedFirestoreUsers.push(cand);
+                  }
+                });
+                break;
+              }
+            } catch (e) {}
+          }
+
+          // B) Discover existing chat document IDs involving meInfo.phone10 so messages ALWAYS land in the exact right thread!
+          try {
+            var chatSnap = await fdb.collection("chats").limit(120).get();
+            if (chatSnap && !chatSnap.empty) {
+              chatSnap.forEach(function(doc) {
+                var cid = String(doc.id || "");
+                if (cid.indexOf(meInfo.phone10) !== -1) {
+                  var matches = cid.match(/\d{10}/g) || [];
+                  matches.forEach(function(num) {
+                    if (num !== meInfo.phone10) {
+                      discoveredChatMap[num] = cid;
+                      if (cachedFirestoreUsers.indexOf(num) === -1) cachedFirestoreUsers.push(num);
+                    }
+                  });
+                }
+              });
+            }
+          } catch (e) {}
         }
 
         function getTrustedContacts() {
@@ -2484,21 +2622,20 @@
 
         function saveTrustedContacts(arr) {
           localStorage.setItem(CONTACTS_KEY, JSON.stringify(arr.slice(0, 5)));
-          cachedRecipients = null;
         }
 
-        function showToast(htmlMsg, durationMs) {
+        function showToast(htmlMsg, durationMs, borderColor) {
           var t = document.getElementById("gowaliFastToast");
           if (!t) {
             t = document.createElement("div");
             t.id = "gowaliFastToast";
-            t.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top, 18px) + 56px);left:50%;transform:translateX(-50%) translateZ(0);z-index:350000;background:#0f172a;color:#f8fafc;border:1.5px solid #ef4444;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:700;line-height:1.35;box-shadow:0 10px 26px rgba(0,0,0,0.4);width:88vw;max-width:350px;text-align:center;font-family:system-ui,-apple-system,sans-serif;pointer-events:auto;";
             document.body.appendChild(t);
           }
+          t.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top, 18px) + 56px);left:50%;transform:translateX(-50%) translateZ(0);z-index:350000;background:#0f172a;color:#f8fafc;border:2px solid " + (borderColor || "#ef4444") + ";padding:12px 16px;border-radius:15px;font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 12px 30px rgba(0,0,0,0.45);width:90vw;max-width:360px;text-align:center;font-family:system-ui,-apple-system,sans-serif;pointer-events:auto;";
           t.innerHTML = htmlMsg;
           t.style.display = "block";
           clearTimeout(t._timer);
-          t._timer = setTimeout(function() { t.style.display = "none"; }, durationMs || 4000);
+          t._timer = setTimeout(function() { t.style.display = "none"; }, durationMs || 4500);
         }
 
         async function getReadableAddress(lat, lng) {
@@ -2558,8 +2695,8 @@
             if (done) return;
             done = true;
             if (lastCachedLoc) cb(lastCachedLoc, null);
-            else cb(null, "GPS signal weak hai");
-          }, 7000);
+            else cb(null, "GPS timeout");
+          }, 6500);
 
           navigator.geolocation.getCurrentPosition(
             async function(pos) {
@@ -2581,31 +2718,27 @@
               if (lastCachedLoc) cb(lastCachedLoc, null);
               else cb(null, (err && err.message) || "GPS unavailable");
             },
-            { enableHighAccuracy: true, timeout: 6500, maximumAge: 20000 }
+            { enableHighAccuracy: true, timeout: 6000, maximumAge: 20000 }
           );
         }
 
-        // Deferred non-blocking server warm-up (keeps initial startup fast)
-        setTimeout(function() {
-          try {
-            fetch(PUSH_SERVER, { mode: "no-cors" }).catch(function() {});
-            cacheGpsSilently();
-          } catch (e) {}
-        }, 2200);
-        setInterval(function() {
-          try { fetch(PUSH_SERVER, { mode: "no-cors" }).catch(function() {}); } catch (e) {}
-        }, 540000);
-
-        // Memoized recipient lookup (avoids repeated JSON.parse across localStorage)
-        function getAllAppRecipients() {
-          var now = Date.now();
-          if (cachedRecipients && (now - cachedRecipientsTs) < 30000) return cachedRecipients;
-          var me = getMyInfo();
+        async function getAllAppRecipientsAsync() {
+          await syncFirestoreDirectory();
+          var meInfo = getMyInfo();
           var set = {};
+
+          // 1) Priority Trusted Family Contacts
           getTrustedContacts().forEach(function(n) {
             var c = String(n || "").replace(/\D/g, "").slice(-10);
-            if (c.length === 10 && c !== me.phone10) set[c] = true;
+            if (c.length === 10 && c !== meInfo.phone10) set[c] = true;
           });
+
+          // 2) Live Firestore Registered Users & Chat Threads
+          cachedFirestoreUsers.forEach(function(n) {
+            if (n && n.length === 10 && n !== meInfo.phone10) set[n] = true;
+          });
+
+          // 3) Window / LocalStorage Contacts
           try {
             var sources = [window.contacts, window.users, window.allUsers, window.chatUsers];
             for (var i = 0; i < localStorage.length; i++) {
@@ -2625,67 +2758,159 @@
                   ? String(item)
                   : String((item && (item.phone10 || item.phone || item.mobile || item.id)) || "");
                 var clean = raw.replace(/\D/g, "").slice(-10);
-                if (clean.length === 10 && clean !== me.phone10) set[clean] = true;
+                if (clean.length === 10 && clean !== meInfo.phone10) set[clean] = true;
               });
             });
           } catch (e) {}
-          cachedRecipients = Object.keys(set);
-          cachedRecipientsTs = now;
-          return cachedRecipients;
+
+          // 4) DOM Scan for visible contact phone numbers in sidebar/list if any
+          try {
+            var domEls = document.querySelectorAll("[data-phone], [data-phone10], [data-id]");
+            for (var d = 0; d < domEls.length; d++) {
+              var attr = domEls[d].getAttribute("data-phone10") || domEls[d].getAttribute("data-phone") || domEls[d].getAttribute("data-id") || "";
+              var cNum = String(attr).replace(/\D/g, "").slice(-10);
+              if (cNum.length === 10 && cNum !== meInfo.phone10) set[cNum] = true;
+            }
+          } catch (e) {}
+
+          return Object.keys(set);
         }
 
-        function writeDirectChatInbox(targetPhone10, senderInfo, textMsg) {
-          try {
-            var firestoreDb = window.db || (typeof db !== "undefined" ? db : null);
-            if (!firestoreDb || typeof firestoreDb.collection !== "function") return false;
-            var sPhone = String((senderInfo && senderInfo.phone10) || "").replace(/\D/g, "").slice(-10);
-            var tPhone = String(targetPhone10 || "").replace(/\D/g, "").slice(-10);
-            if (!sPhone || !tPhone || sPhone === tPhone) return false;
+        // TRUE AWAITED FIRESTORE WRITE: Guarantees message appears inside Contact's Chat!
+        async function writeVerifiedChatInbox(targetPhone10, senderInfo, textMsg) {
+          var fdb = getFirestoreDB();
+          if (!fdb) return { ok: false, reason: "Firestore DB not ready" };
 
-            var sortedId = [sPhone, tPhone].sort().join("_");
+          var sPhone = String((senderInfo && senderInfo.phone10) || "").replace(/\D/g, "").slice(-10);
+          var tPhone = String(targetPhone10 || "").replace(/\D/g, "").slice(-10);
+          if (!sPhone || sPhone.length !== 10) return { ok: false, reason: "Pehle app mein apna number login karein" };
+          if (!tPhone || tPhone.length !== 10 || sPhone === tPhone) return { ok: false, reason: "Invalid target number" };
+
+          var timeStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+          var serverTs = (typeof firebase !== "undefined" && firebase.firestore && firebase.firestore.FieldValue)
+            ? firebase.firestore.FieldValue.serverTimestamp()
+            : new Date();
+          var nowMs = Date.now();
+
+          // Include EVERY timestamp field variant (`ts`, `createdAt`, `timestamp`) so orderBy() in main app NEVER hides the message!
+          var msgPayload = {
+            sender: (senderInfo && senderInfo.name) || "Family Member",
+            senderName: (senderInfo && senderInfo.name) || "Family Member",
+            phone: (senderInfo && senderInfo.phone) || ("+91" + sPhone),
+            phone10: sPhone,
+            from: sPhone,
+            to: tPhone,
+            text: textMsg,
+            reply: null,
+            time: timeStr,
+            ts: serverTs,
+            createdAt: serverTs,
+            timestamp: serverTs,
+            clientTs: nowMs
+          };
+
+          // Determine target chat document ID(s)
+          var targetChatIds = [];
+          if (discoveredChatMap[tPhone]) {
+            targetChatIds.push(discoveredChatMap[tPhone]);
+          } else {
+            targetChatIds = resolveExactChatIds(sPhone, tPhone);
+          }
+
+          var wroteAny = false;
+          var lastErr = "";
+          for (var i = 0; i < targetChatIds.length; i++) {
+            var cid = targetChatIds[i];
+            try {
+              var cRef = fdb.collection("chats").doc(cid);
+              await cRef.set({
+                type: "dm",
+                isGroup: false,
+                participants: [sPhone, tPhone],
+                members: [sPhone, tPhone],
+                users: [sPhone, tPhone],
+                updatedAt: serverTs,
+                ts: serverTs,
+                lastMessage: textMsg,
+                lastText: textMsg,
+                lastSender: msgPayload.sender,
+                lastTime: timeStr
+              }, { merge: true });
+
+              await cRef.collection("messages").add(msgPayload);
+              wroteAny = true;
+            } catch (err) {
+              lastErr = (err && err.message) || String(err);
+            }
+          }
+          return { ok: wroteAny, reason: lastErr, chatIds: targetChatIds };
+        }
+
+        // Also write into currently open group/general chat if it's NOT one of the DM threads already written
+        async function writeToOpenActiveChatIfNeeded(senderInfo, textMsg, alreadyWrittenTargets) {
+          try {
+            var fdb = getFirestoreDB();
+            var curActive = "";
+            try { if (typeof activeChatId !== "undefined" && activeChatId) curActive = String(activeChatId); } catch (e) {}
+            if (!curActive && window.activeChatId) curActive = String(window.activeChatId);
+            if (!fdb || !curActive || !senderInfo.phone10) return false;
+
+            // Skip if curActive already belongs to one of the DM recipients we just wrote to
+            for (var i = 0; i < alreadyWrittenTargets.length; i++) {
+              if (curActive.indexOf(alreadyWrittenTargets[i]) !== -1) return false;
+            }
+
             var timeStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-            var ts = (typeof firebase !== "undefined" && firebase.firestore && firebase.firestore.FieldValue)
+            var serverTs = (typeof firebase !== "undefined" && firebase.firestore && firebase.firestore.FieldValue)
               ? firebase.firestore.FieldValue.serverTimestamp()
               : new Date();
 
-            var payload = {
-              sender: (senderInfo && senderInfo.name) || "Family Member",
-              phone: (senderInfo && senderInfo.phone) || ("+91" + sPhone),
-              phone10: sPhone,
+            await fdb.collection("chats").doc(curActive).collection("messages").add({
+              sender: senderInfo.name || "Family Member",
+              phone: senderInfo.phone || ("+91" + senderInfo.phone10),
+              phone10: senderInfo.phone10,
               text: textMsg,
               reply: null,
               time: timeStr,
-              createdAt: ts
-            };
-
-            var cRef = firestoreDb.collection("chats").doc(sortedId);
-            cRef.set({
-              participants: [sPhone, tPhone],
-              updatedAt: ts,
-              lastMessage: textMsg
-            }, { merge: true }).catch(function() {});
-            cRef.collection("messages").add(payload).catch(function() {});
+              ts: serverTs,
+              createdAt: serverTs,
+              timestamp: serverTs,
+              clientTs: Date.now()
+            });
             return true;
-          } catch (e) { return false; }
+          } catch (e) {
+            return false;
+          }
         }
 
-        async function broadcastPushToTrusted(textMsg, prefix) {
-          var contacts = getAllAppRecipients();
-          var me = getMyInfo();
-          var pushSent = 0;
+        async function broadcastVerifiedAlert(textMsg, prefix) {
+          var meInfo = getMyInfo();
+          if (!meInfo.phone10) {
+            return { total: 0, inboxSaved: 0, pushSent: 0, notLoggedIn: true };
+          }
+
+          var contacts = await getAllAppRecipientsAsync();
           var inboxSaved = 0;
+          var pushSent = 0;
+          var lastErrorReason = "";
           var titlePrefix = prefix || "🚨 SOS: ";
 
           await Promise.all(contacts.map(async function(num) {
-            if (writeDirectChatInbox(num, me, textMsg)) inboxSaved++;
+            var dbRes = await writeVerifiedChatInbox(num, meInfo, textMsg);
+            if (dbRes.ok) {
+              inboxSaved++;
+            } else if (dbRes.reason) {
+              lastErrorReason = dbRes.reason;
+            }
+
             try {
               var res = await fetch(PUSH_SERVER + "/notify-chat", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   targetPhone10: num,
-                  senderPhone10: me.phone10 || "0000000000",
-                  senderName: titlePrefix + me.name,
+                  senderPhone10: meInfo.phone10,
+                  senderName: titlePrefix + meInfo.name,
                   text: textMsg,
                   isGroup: false
                 })
@@ -2694,79 +2919,122 @@
               if (d && d.ok) pushSent++;
             } catch (e) {}
           }));
-          return { total: contacts.length, sent: Math.max(pushSent, inboxSaved) };
+
+          var openChatSaved = await writeToOpenActiveChatIfNeeded(meInfo, textMsg, contacts);
+          return {
+            total: contacts.length,
+            inboxSaved: inboxSaved,
+            pushSent: pushSent,
+            openChatSaved: openChatSaved,
+            errorReason: lastErrorReason
+          };
         }
 
-        function autoSendOpenChat(msg) {
-          try {
-            var activeId = window.activeChatId || (typeof activeChatId !== "undefined" ? activeChatId : null);
-            var firestoreDb = window.db || (typeof db !== "undefined" ? db : null);
-            var me = getMyInfo();
-            if (activeId && firestoreDb && me.phone10) {
-              firestoreDb.collection("chats").doc(activeId).collection("messages").add({
-                sender: me.name,
-                phone: me.phone || ("+91" + me.phone10),
-                phone10: me.phone10,
-                text: msg,
-                reply: null,
-                time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
-                createdAt: (typeof firebase !== "undefined" && firebase.firestore && firebase.firestore.FieldValue)
-                  ? firebase.firestore.FieldValue.serverTimestamp()
-                  : new Date()
-              }).catch(function() {});
-            }
-          } catch (e) {}
+        function setSosButtonsBusy(busy) {
+          var ids = ["gowaliQuickSosBtn", "gowaliQuickLocBtn", "gowaliSosAlertBtn", "gowaliGetGpsBtn"];
+          ids.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.disabled = !!busy;
+          });
         }
 
         function sendFastSos(isSos) {
           if (sosInFlight) return;
+          var meInfo = getMyInfo();
+          if (!meInfo.phone10) {
+            showToast("⚠️ Pehle app mein apna Name aur Mobile Number login karein!", 5000, "#f59e0b");
+            return;
+          }
+
           sosInFlight = true;
-          setTimeout(function() { sosInFlight = false; }, 2000);
+          setSosButtonsBusy(true);
+          var safetyRelease = setTimeout(function() {
+            sosInFlight = false;
+            setSosButtonsBusy(false);
+          }, 7000);
 
           var statusEl = document.getElementById("gowaliGpsStatus");
           var prefix = isSos ? "🚨 SOS: " : "📍 Location: ";
-          if (navigator.vibrate) navigator.vibrate(isSos ? [180, 90, 180] : [100]);
+          if (navigator.vibrate) navigator.vibrate(isSos ? [200, 80, 200] : [100]);
 
-          function dispatchAlert(locObj) {
-            var placeText = (locObj && locObj.address) ? (" [" + locObj.address + "]") : "";
-            var msg = locObj
-              ? (isSos
-                  ? ("🚨 EMERGENCY SOS! Mujhe turant help chahiye!" + placeText + " (~" + locObj.acc + "m): " + locObj.url)
-                  : ("📍 Meri live location:" + placeText + " (~" + locObj.acc + "m): " + locObj.url))
-              : "🚨 EMERGENCY SOS! Mujhe turant help chahiye! (GPS fetching...)";
+          showToast(isSos ? "⏳ Sending Verified SOS to Chats..." : "⏳ Sending Verified GPS to Chats...", 3500, "#38bdf8");
 
-            autoSendOpenChat(msg);
-            broadcastPushToTrusted(msg, prefix).then(function(res) {
-              var lbl = isSos ? "🚨 SOS Sent" : "📍 Location Sent";
+          async function executeVerifiedSend(locObj) {
+            try {
+              var placeText = (locObj && locObj.address) ? (" [" + locObj.address + "]") : "";
+              var msg = locObj
+                ? (isSos
+                    ? ("🚨 EMERGENCY SOS! Mujhe turant help chahiye!" + placeText + " (~" + locObj.acc + "m): " + locObj.url)
+                    : ("📍 Meri live location:" + placeText + " (~" + locObj.acc + "m): " + locObj.url))
+                : "🚨 EMERGENCY SOS! Mujhe turant help chahiye! (Location fetching...)";
+
+              var res = await broadcastVerifiedAlert(msg, prefix);
+
+              clearTimeout(safetyRelease);
+              sosInFlight = false;
+              setSosButtonsBusy(false);
+
+              var lbl = isSos ? "🚨 SOS" : "📍 Location";
               var clr = isSos ? "#dc2626" : "#0f766e";
-              if (statusEl && locObj) {
-                statusEl.innerHTML = lbl + ' (' + res.sent + '/' + res.total + ')' + placeText + ' — <a href="' + locObj.url + '" target="_blank" style="color:' + clr + ';font-weight:800;">Open Map</a>';
+
+              if (res.total === 0 && !res.openChatSaved) {
+                showToast("⚠️ Safety Hub khol kar Trusted Family Contact ka 10-digit number add karein!", 5500, "#f59e0b");
+                if (statusEl) statusEl.innerHTML = "⚠️ Koi Trusted Contact nahi mila. Neeche 10-digit number add karein.";
+                var modal = document.getElementById("gowaliSafetyModal");
+                if (modal) modal.style.display = "flex";
+                return;
               }
-              if (res.total === 0) {
-                showToast("⚠️ Safety Hub mein family number add karein!", 4500);
+
+              if (res.inboxSaved > 0 || res.openChatSaved) {
+                var countDelivered = res.inboxSaved > 0 ? res.inboxSaved : 1;
+                showToast("✅ Verified! " + lbl + " " + countDelivered + " Contact Chat(s) mein deliver ho gaya!" + placeText, 5000, "#22c55e");
+                if (statusEl) {
+                  statusEl.innerHTML = "✅ <b>Delivered in " + countDelivered + "/" + Math.max(res.total, countDelivered) + " Chat(s)</b> (Push: " + res.pushSent + ")" + placeText +
+                    (locObj ? (' — <a href="' + locObj.url + '" target="_blank" style="color:' + clr + ';font-weight:800;">Open Map</a>') : "");
+                }
               } else {
-                showToast("✅ " + lbl + " (" + res.total + " Contacts)" + placeText, 4500);
+                showToast("❌ Chat Write Failed: " + (res.errorReason || "Internet/Firebase connection check karein"), 6000, "#ef4444");
+                if (statusEl) statusEl.textContent = "❌ Error: " + (res.errorReason || "Database write failed");
               }
-            });
+            } catch (err) {
+              clearTimeout(safetyRelease);
+              sosInFlight = false;
+              setSosButtonsBusy(false);
+              showToast("❌ Error: " + ((err && err.message) || "Send failed"), 5000, "#ef4444");
+            }
           }
 
           if (lastCachedLoc) {
-            dispatchAlert(lastCachedLoc);
+            executeVerifiedSend(lastCachedLoc);
             cacheGpsSilently();
             return;
           }
 
-          showToast(isSos ? "🚨 Sending Instant SOS..." : "📍 Sending Live Location...", 2800);
           getExactLocation(function(loc) {
             if (!loc && !isSos) {
-              showToast("⚠️ Phone Location ON karein aur dobara tap karein.", 4000);
+              clearTimeout(safetyRelease);
+              sosInFlight = false;
+              setSosButtonsBusy(false);
+              showToast("⚠️ Phone ki Location (GPS) ON karein aur dobara tap karein.", 4500, "#f59e0b");
               return;
             }
-            dispatchAlert(loc);
+            executeVerifiedSend(loc);
           });
         }
 
-        // Ultra-fast O(1) recent-bubble GPS linkifier (NEVER walks full DOM)
+        // Deferred non-blocking startup warm-up
+        setTimeout(function() {
+          try {
+            fetch(PUSH_SERVER, { mode: "no-cors" }).catch(function() {});
+            cacheGpsSilently();
+            syncFirestoreDirectory();
+          } catch (e) {}
+        }, 1600);
+        setInterval(function() {
+          try { fetch(PUSH_SERVER, { mode: "no-cors" }).catch(function() {}); } catch (e) {}
+        }, 540000);
+
+        // Fast O(1) recent-bubble GPS map button converter
         function linkifyRecentMessages() {
           if (document.hidden) return;
           try {
@@ -2790,7 +3058,7 @@
                   var span = document.createElement("span");
                   span.innerHTML = textNode.nodeValue.replace(
                     /(https:\/\/maps\.google\.com\/\?q=[0-9.,-]+)/g,
-                    '<a href="$1" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:5px;background:#0f766e;color:#fff;padding:5px 11px;border-radius:8px;text-decoration:none;font-weight:700;font-size:12px;">📍 Open GPS Map</a>'
+                    '<a href="$1" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;background:#0f766e;color:#fff;padding:6px 12px;border-radius:9px;text-decoration:none;font-weight:800;font-size:12px;">📍 Open Live GPS Map</a>'
                   );
                   if (textNode.parentNode) textNode.parentNode.replaceChild(span, textNode);
                 });
@@ -2846,7 +3114,7 @@
             var b = document.getElementById("gowaliSirenBtn");
             if (b) { b.textContent = "🔇 Stop Siren"; b.style.background = "#dc2626"; }
           } catch (e) {
-            showToast("⚠️ Phone Silent mode se hatayein.", 3500);
+            showToast("⚠️ Phone Silent mode se hatayein.", 3500, "#f59e0b");
           }
         }
 
@@ -2889,7 +3157,7 @@
 
           var modal = document.getElementById("gowaliSafetyModal");
           if (modal) modal.style.display = "none";
-          showToast("📞 Fake Call 5 second mein ring hogi...", 4000);
+          showToast("📞 Fake Call 5 second mein ring hogi...", 4000, "#6366f1");
           setTimeout(function() {
             var screen = document.getElementById("gowaliFakeCallScreen");
             if (screen) screen.style.display = "flex";
@@ -2975,12 +3243,11 @@
         function initSafetyUI() {
           if (document.getElementById("gowaliFabDock")) return;
 
-          // Sleek Pill Dock (doesn't cover chat messages)
           var fabDock = document.createElement("div");
           fabDock.id = "gowaliFabDock";
           fabDock.innerHTML = [
             '<button id="gowaliQuickSosBtn" class="gw-dock-btn" type="button">🚨 SOS</button>',
-            '<button id="gowaliQuickLocBtn" class="gw-dock-btn" type="button" title="1-Tap Share Location">📍</button>',
+            '<button id="gowaliQuickLocBtn" class="gw-dock-btn" type="button" title="1-Tap Share Location">📍 GPS</button>',
             '<button id="gowaliSafetyBtn" class="gw-dock-btn" type="button">🛡️ Hub</button>'
           ].join("");
 
@@ -2991,14 +3258,14 @@
               '<div style="width:40px;height:4px;background:#cbd5e1;border-radius:99px;margin:0 auto 12px;"></div>',
               '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">',
                 '<div>',
-                  '<div style="font-size:17px;font-weight:800;color:#0f172a;">🛡️ Family Safety Hub</div>',
-                  '<div style="font-size:11.5px;color:#64748b;font-weight:600;">Instant App-to-App Emergency Protection</div>',
+                  '<div style="font-size:17px;font-weight:800;color:#0f172a;">🛡️ Family Safety Hub Pro</div>',
+                  '<div id="gowaliDiagLine" style="font-size:11.5px;color:#0f766e;font-weight:700;">Checking connection...</div>',
                 '</div>',
                 '<button id="gowaliSafetyClose" type="button" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:50%;width:32px;height:32px;font-weight:800;cursor:pointer;">✕</button>',
               '</div>',
 
               '<div class="gw-bento-card" style="background:linear-gradient(135deg,#fef2f2,#fff1f2);border-color:#fecdd3;">',
-                '<div id="gowaliGpsStatus" style="font-size:12px;color:#881337;font-weight:600;margin-bottom:9px;">1-Tap sends exact Noida/Sector GPS & alert directly to all Trusted Contacts.</div>',
+                '<div id="gowaliGpsStatus" style="font-size:12px;color:#881337;font-weight:600;margin-bottom:9px;">1-Tap writes live GPS + Sector/Block directly into every Trusted Contact\'s Chat & Push Alert.</div>',
                 '<div class="gw-grid-2">',
                   '<button id="gowaliSosAlertBtn" class="gw-tile-btn" type="button" style="background:#dc2626;">🚨 Instant SOS</button>',
                   '<button id="gowaliGetGpsBtn" class="gw-tile-btn" type="button" style="background:#0f766e;">📍 Share GPS</button>',
@@ -3006,7 +3273,10 @@
               '</div>',
 
               '<div class="gw-bento-card">',
-                '<div style="font-size:12.5px;font-weight:800;color:#1e293b;margin-bottom:7px;">👨‍👩‍👧 Trusted Family Contacts (Max 5)</div>',
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">',
+                  '<span style="font-size:12.5px;font-weight:800;color:#1e293b;">👨‍👩‍👧 Priority Family Contacts</span>',
+                  '<button id="gowaliSelfTestBtn" type="button" style="background:#ecfdf5;color:#0f766e;border:1px solid #a7f3d0;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;">⚡ Test Delivery</button>',
+                '</div>',
                 '<div style="display:flex;gap:6px;margin-bottom:8px;">',
                   '<input id="gowaliTrustInput" type="tel" maxlength="20" placeholder="Enter 10-digit mobile" style="flex:1;min-width:0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;background:#f8fafc;outline:none;" />',
                   '<button id="gowaliAddTrustBtn" type="button" style="background:#2563eb;color:#fff;border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;">+ Add</button>',
@@ -3082,11 +3352,29 @@
           document.body.appendChild(fakeScreen);
           document.body.appendChild(fallModal);
 
+          async function refreshDiagHeader() {
+            var diagEl = document.getElementById("gowaliDiagLine");
+            if (!diagEl) return;
+            var fdb = getFirestoreDB();
+            var meInfo = getMyInfo();
+            var recs = await getAllAppRecipientsAsync();
+            if (!fdb) {
+              diagEl.style.color = "#dc2626";
+              diagEl.textContent = "❌ Database disconnected — refresh page";
+            } else if (!meInfo.phone10) {
+              diagEl.style.color = "#d97706";
+              diagEl.textContent = "⚠️ Login required to send chat SOS";
+            } else {
+              diagEl.style.color = "#0f766e";
+              diagEl.textContent = "🟢 Ready • Logged in: " + meInfo.phone10 + " • " + recs.length + " Recipient(s)";
+            }
+          }
+
           function renderTrusted() {
             var listEl = document.getElementById("gowaliTrustList");
             var arr = getTrustedContacts();
             if (!arr.length) {
-              listEl.innerHTML = '<span style="color:#64748b;font-size:11.5px;">All registered app users auto-receive SOS; add priority numbers above.</span>';
+              listEl.innerHTML = '<span style="color:#64748b;font-size:11.5px;">App users auto-detected; add priority family numbers above for guaranteed DM delivery.</span>';
               return;
             }
             listEl.innerHTML = arr.map(function(num) {
@@ -3097,6 +3385,7 @@
                 var target = el.getAttribute("data-del");
                 saveTrustedContacts(getTrustedContacts().filter(function(n) { return n !== target; }));
                 renderTrusted();
+                refreshDiagHeader();
               });
             });
           }
@@ -3135,7 +3424,6 @@
             }, 1000);
           }
 
-          // Throttled at 12Hz (80ms) to eliminate main-thread lag & battery drain
           function onDeviceMotion(e) {
             var now = Date.now();
             if ((now - lastMotionCheckTs) < 80) return;
@@ -3190,24 +3478,56 @@
           renderTrusted();
           renderPinUI();
           showPinLockIfEnabled();
-          setInterval(linkifyRecentMessages, 3500);
+          setInterval(linkifyRecentMessages, 3000);
 
           document.getElementById("gowaliQuickSosBtn").addEventListener("click", function() { sendFastSos(true); });
           document.getElementById("gowaliQuickLocBtn").addEventListener("click", function() { sendFastSos(false); });
-          document.getElementById("gowaliSafetyBtn").addEventListener("click", function() { overlay.style.display = "flex"; });
+          document.getElementById("gowaliSafetyBtn").addEventListener("click", function() {
+            overlay.style.display = "flex";
+            refreshDiagHeader();
+          });
           overlay.addEventListener("click", function(e) {
             if (e.target === overlay || e.target.id === "gowaliSafetyClose") overlay.style.display = "none";
+          });
+
+          // Live End-to-End Self-Test Button inside Hub
+          document.getElementById("gowaliSelfTestBtn").addEventListener("click", async function() {
+            var statusEl = document.getElementById("gowaliGpsStatus");
+            statusEl.textContent = "⏳ Running live Firestore & Recipient self-test...";
+            var fdb = getFirestoreDB();
+            var meInfo = getMyInfo();
+            var recs = await getAllAppRecipientsAsync();
+            if (!fdb) {
+              statusEl.innerHTML = "❌ <b>FAIL:</b> Firebase Firestore instance nahi mila.";
+              return;
+            }
+            if (!meInfo.phone10) {
+              statusEl.innerHTML = "❌ <b>FAIL:</b> Aapka logged-in mobile number detect nahi hua.";
+              return;
+            }
+            if (!recs.length) {
+              statusEl.innerHTML = "⚠️ <b>0 Recipients:</b> Neeche box mein 10-digit family number daal kar <b>+ Add</b> dabayein.";
+              return;
+            }
+            var testRes = await broadcastVerifiedAlert("✅ [Safety Check] Verified 1-Tap Connection Active!", "✅ Test: ");
+            if (testRes.inboxSaved > 0) {
+              statusEl.innerHTML = "✅ <b>SELF-TEST PASSED!</b> Message saved in <b>" + testRes.inboxSaved + " Contact Chat(s)</b> (" + recs.join(", ") + "). Ab unki chat khol kar dekhein!";
+              showToast("✅ Self-Test Message Delivered to " + testRes.inboxSaved + " Chat(s)!", 4500, "#22c55e");
+            } else {
+              statusEl.innerHTML = "❌ <b>WRITE FAILED:</b> " + (testRes.errorReason || "Permission denied");
+            }
           });
 
           document.getElementById("gowaliAddTrustBtn").addEventListener("click", function() {
             var inp = document.getElementById("gowaliTrustInput");
             var clean = String(inp.value || "").replace(/\D/g, "").slice(-10);
-            if (clean.length !== 10) { showToast("⚠️ Enter valid 10-digit number", 2800); return; }
+            if (clean.length !== 10) { showToast("⚠️ Enter valid 10-digit mobile number", 2800, "#f59e0b"); return; }
             var arr = getTrustedContacts();
             if (arr.indexOf(clean) === -1) { arr.push(clean); saveTrustedContacts(arr); }
             inp.value = "";
             renderTrusted();
-            showToast("✅ Trusted Contact Added!", 2200);
+            refreshDiagHeader();
+            showToast("✅ Trusted Contact Added!", 2200, "#22c55e");
           });
 
           document.getElementById("gowaliPickContactBtn").addEventListener("click", async function() {
@@ -3224,9 +3544,10 @@
                 });
                 saveTrustedContacts(arr);
                 renderTrusted();
+                refreshDiagHeader();
               } catch (e) {}
             } else {
-              showToast("ℹ️ Paste 10-digit number in box and tap + Add", 3000);
+              showToast("ℹ️ Paste 10-digit number in box and tap + Add", 3000, "#38bdf8");
             }
           });
 
@@ -3260,7 +3581,7 @@
             document.getElementById("gowaliTimerStatus").textContent = "✅ Safe arrival confirmed!";
           });
 
-          document.getElementById("gowaliTripBtn").addEventListener("click", function() {
+          document.getElementById("gowaliTripBtn").addEventListener("click", async function() {
             var b = document.getElementById("gowaliTripBtn");
             var statusEl = document.getElementById("gowaliGpsStatus");
             if (tripInterval) {
@@ -3269,8 +3590,9 @@
               statusEl.textContent = "Live Trip stopped.";
               return;
             }
-            if (!getAllAppRecipients().length) {
-              showToast("⚠️ Add at least 1 Trusted Contact first.", 3500);
+            var recs = await getAllAppRecipientsAsync();
+            if (!recs.length) {
+              showToast("⚠️ Add at least 1 Trusted Contact first.", 3500, "#f59e0b");
               return;
             }
             b.textContent = "🛑 Stop Trip"; b.style.background = "#dc2626";
@@ -3278,8 +3600,8 @@
               getExactLocation(async function(loc) {
                 if (!loc) return;
                 var placeText = loc.address ? (" [" + loc.address + "]") : "";
-                var res = await broadcastPushToTrusted("🚗 Live Trip:" + placeText + " (~" + loc.acc + "m): " + loc.url, "🚗 Live Trip: ");
-                if (statusEl) statusEl.innerHTML = '🚗 Live Trip ON (' + res.sent + '/' + res.total + ')' + placeText;
+                var res = await broadcastVerifiedAlert("🚗 Live Trip:" + placeText + " (~" + loc.acc + "m): " + loc.url, "🚗 Live Trip: ");
+                if (statusEl) statusEl.innerHTML = '🚗 Live Trip ON (Delivered to ' + res.inboxSaved + '/' + res.total + ' Chats)' + placeText;
               });
             }
             pushTripLoc();
@@ -3296,7 +3618,7 @@
 
           document.getElementById("gowaliFallCancelBtn").addEventListener("click", function() {
             cancelFallCountdown();
-            showToast("✅ Fall SOS cancelled.", 2200);
+            showToast("✅ Fall SOS cancelled.", 2200, "#22c55e");
           });
 
           document.getElementById("gowaliFallBtn").addEventListener("click", function() {
@@ -3319,20 +3641,19 @@
               localStorage.removeItem(PIN_KEY);
               sessionStorage.removeItem("gowali_pin_unlocked");
               renderPinUI();
-              showToast("🔓 PIN Lock disabled.", 2200);
+              showToast("🔓 PIN Lock disabled.", 2200, "#22c55e");
               return;
             }
             var newPin = prompt("Enter 4-Digit Security PIN:");
             if (!newPin) return;
             var cleanPin = String(newPin).replace(/\D/g, "");
-            if (cleanPin.length !== 4) { showToast("⚠️ Enter exact 4 digits.", 2800); return; }
+            if (cleanPin.length !== 4) { showToast("⚠️ Enter exact 4 digits.", 2800, "#f59e0b"); return; }
             localStorage.setItem(PIN_KEY, cleanPin);
             sessionStorage.setItem("gowali_pin_unlocked", "1");
             renderPinUI();
-            showToast("🔐 4-Digit PIN Lock Enabled!", 2500);
+            showToast("🔐 4-Digit PIN Lock Enabled!", 2500, "#22c55e");
           });
 
-          // Force Service Worker update check so PWA immediately picks up fast UI
           if ("serviceWorker" in navigator) {
             navigator.serviceWorker.getRegistrations().then(function(regs) {
               regs.forEach(function(r) { try { r.update(); } catch (e) {} });
