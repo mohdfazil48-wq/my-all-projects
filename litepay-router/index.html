@@ -67,7 +67,7 @@
         <canvas id="qrCanvas" style="display:none;"></canvas>
         <div class="grid2" style="margin-bottom:10px;">
           <button id="scanBtn" class="btn" onclick="toggleScan()">📷 Scan QR</button>
-          <button class="btn sec" onclick="loadSample()">✨ Sample QR</button>
+          <button class="btn sec" onclick="document.getElementById('qrFile').click()">🖼️ Gallery QR</button><input id="qrFile" type="file" accept="image/*" style="display:none;" onchange="scanFromGallery(this)" />
         </div>
         <input id="upiId" placeholder="Merchant UPI ID (e.g. shop@okaxis)" autocomplete="off" />
         <input id="upiName" placeholder="Dukaan / Person Name" autocomplete="off" />
@@ -191,10 +191,54 @@
     }
 
     function setAmt(v) { document.getElementById('upiAmt').value = v; }
-    function loadSample() {
-      document.getElementById('upiId').value = 'sharmakirana@okaxis';
-      document.getElementById('upiName').value = 'Sharma Kirana Store';
-      document.getElementById('upiAmt').value = '150';
+    function scanFromGallery(input) {
+      if (!input.files || !input.files[0]) return;
+      var file = input.files[0];
+      loadJsQR(function() {
+        if (!window.jsQR) {
+          alert('QR Scanner library load nahi hui (Offline mein pehli baar net chahiye).');
+          input.value = '';
+          return;
+        }
+        var img = new Image();
+        var objUrl = URL.createObjectURL(file);
+        img.onload = function() {
+          var maxDim = 1200;
+          var w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            var ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          var cvs = document.getElementById('qrCanvas');
+          cvs.width = w; cvs.height = h;
+          var ctx = cvs.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(objUrl);
+          var imgData = ctx.getImageData(0, 0, w, h);
+          var code = window.jsQR(imgData.data, imgData.width, imgData.height);
+          if (code && code.data && code.data.toLowerCase().indexOf('upi://') === 0) {
+            try {
+              var u = new URL(code.data);
+              document.getElementById('upiId').value = u.searchParams.get('pa') || '';
+              document.getElementById('upiName').value = u.searchParams.get('pn') || 'Merchant';
+              if (u.searchParams.get('am')) document.getElementById('upiAmt').value = u.searchParams.get('am');
+              alert('✅ Gallery QR Scanned: ' + (u.searchParams.get('pn') || u.searchParams.get('pa')));
+            } catch (e) {
+              alert('⚠️ UPI QR read karne mein dikkat aayi.');
+            }
+          } else {
+            alert('❌ Is photo mein valid UPI QR code nahi mila.');
+          }
+          input.value = '';
+        };
+        img.onerror = function() {
+          URL.revokeObjectURL(objUrl);
+          alert('❌ Photo load nahi ho payi.');
+          input.value = '';
+        };
+        img.src = objUrl;
+      });
     }
 
     function loadJsQR(cb) {
