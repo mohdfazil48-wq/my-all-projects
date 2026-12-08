@@ -308,33 +308,49 @@
       var am = document.getElementById('upiAmt').value.trim();
       if (!pa) { alert('Pehle UPI ID daalein ya QR scan karein.'); return; }
 
-      var params = new URLSearchParams();
-      if (rawQrUrl && rawQrUrl.toLowerCase().indexOf('upi://') === 0) {
-        try {
-          var orig = new URL(rawQrUrl);
-          orig.searchParams.forEach(function(v, k) { params.set(k, v); });
-        } catch (e) {}
-      }
-      params.set('pa', pa);
-      params.set('pn', pn);
-      params.set('cu', 'INR');
-      if (am) { params.set('am', am); } else { params.delete('am'); }
-      if (!params.get('tn')) { params.set('tn', 'Payment via FazilPay'); }
-
-      var qStr = params.toString();
-      var schemes = {
-        upi: 'upi://pay?' + qStr,
-        gpay: 'tez://upi/pay?' + qStr,
-        phonepe: 'phonepe://pay?' + qStr,
-        paytm: 'paytmmp://pay?' + qStr,
-        bhim: 'bhim://upi/pay?' + qStr
-      };
       var now = new Date();
       var stamp = now.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) + ', ' + now.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
       var h = JSON.parse(localStorage.getItem('fp_hist') || '[]');
       h.unshift({ pa:pa, pn:pn, am:Number(am)||0, app:app.toUpperCase(), day:now.toDateString(), ts:stamp });
       localStorage.setItem('fp_hist', JSON.stringify(h.slice(0, 50)));
-      window.location.href = schemes[app] || schemes.upi;
+
+      // Check if this is a verified Merchant QR (has mc= Merchant Code)
+      var isVerifiedMerchant = false;
+      var exactQuery = '';
+      if (rawQrUrl && rawQrUrl.toLowerCase().indexOf('upi://') === 0) {
+        try {
+          var orig = new URL(rawQrUrl);
+          if (orig.searchParams.get('mc')) {
+            isVerifiedMerchant = true;
+            if (am && !orig.searchParams.get('sign')) { orig.searchParams.set('am', am); }
+            exactQuery = orig.searchParams.toString();
+          }
+        } catch (e) {}
+      }
+
+      if (isVerifiedMerchant && exactQuery) {
+        var mSchemes = {
+          upi: 'upi://pay?' + exactQuery,
+          gpay: 'tez://upi/pay?' + exactQuery,
+          phonepe: 'phonepe://pay?' + exactQuery,
+          paytm: 'paytmmp://pay?' + exactQuery,
+          bhim: 'bhim://upi/pay?' + exactQuery
+        };
+        window.location.href = mSchemes[app] || mSchemes.upi;
+        return;
+      }
+
+      // Personal / Typed UPI ID: NPCI blocks browser deep-links, so auto-copy & open app cleanly
+      if (navigator.clipboard) { navigator.clipboard.writeText(pa).catch(function(){}); }
+      var appOpen = {
+        upi: 'tez://',
+        gpay: 'tez://',
+        phonepe: 'phonepe://',
+        paytm: 'paytmmp://',
+        bhim: 'bhim://'
+      };
+      alert('✅ UPI ID (' + pa + ') Copy ho gaya!\n\nNPCI rule ke karan Personal UPI ID par direct link block hota hai. Ab app khulne par "Pay UPI ID" mein Paste karke ₹' + (am || 'Amount') + ' bhej dein.');
+      window.location.href = appOpen[app] || 'tez://';
     }
 
     function copyUpiOnly() {
