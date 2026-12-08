@@ -913,7 +913,7 @@
         phone10: me.phone10,
         text: text,
         reply: r || null,
-        time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+        time: (new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })),
         createdAt: Date.now()
       });
     }
@@ -939,7 +939,7 @@
             phone10: me.phone10,
             text: "",
             image: dataUrl,
-            time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+            time: (new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })),
             createdAt: Date.now()
           });
         };
@@ -1184,7 +1184,7 @@
         text: "",
         audio: wavDataUrl,
         reply: r || null,
-        time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+        time: (new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })),
         createdAt: Date.now()
       };
 
@@ -1639,7 +1639,7 @@
                 db.collection("chats").doc(room).collection("messages").add({
                   sender: me.name, phone: me.phone, phone10: me.phone10,
                   text: "", audio: dataUrl, reply: rep,
-                  time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+                  time: (new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })),
                   createdAt: Date.now()
                 }).catch(function(err) { alert("Send failed: " + err.message); });
               };
@@ -2482,6 +2482,15 @@
         var sosInFlight = false;
         var discoveredChatMap = {}; // targetPhone10 -> array of verified DM chat doc IDs
 
+                // Smart Date Enhancer: Purane messages جن mein sirf time tha, unke Firestore/DOM attributes se Date bhi clean format mein dikhata hai
+        function formatStampWithDate(dObj) {
+          try {
+            if (!dObj || isNaN(dObj.getTime())) return "";
+            return dObj.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " +
+                   dObj.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+          } catch (e) { return ""; }
+        }
+
         function isIosDevice() {
           return (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") ||
                  /iPad|iPhone|iPod/.test(navigator.userAgent || "");
@@ -2689,7 +2698,7 @@
         var sampleMsgKeysCache = {};
         async function buildExactPayload(cRef, senderInfo, targetP10, textMsg) {
           var sPhone = senderInfo.phone10;
-          var timeStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+          var timeStr = (new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }));
           var serverTs = (typeof firebase !== "undefined" && firebase.firestore && firebase.firestore.FieldValue)
             ? firebase.firestore.FieldValue.serverTimestamp()
             : new Date();
@@ -2702,7 +2711,7 @@
             phone10: sPhone,
             text: textMsg,
             reply: null,
-            time: timeStr,
+            date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }), time: timeStr,
             ts: serverTs,
             createdAt: serverTs,
             timestamp: Date.now()
@@ -2752,7 +2761,7 @@
           var serverTs = (typeof firebase !== "undefined" && firebase.firestore && firebase.firestore.FieldValue)
             ? firebase.firestore.FieldValue.serverTimestamp()
             : new Date();
-          var timeStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+          var timeStr = (new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }));
 
           var writtenIds = [];
           var lastErr = "";
