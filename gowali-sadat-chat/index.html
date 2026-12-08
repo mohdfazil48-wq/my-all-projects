@@ -2417,7 +2417,7 @@
           return { total: contacts.length, sent: sentCount };
         }
 
-        function stopSiren() {
+                function stopSiren() {
           if (sirenTimer) { clearInterval(sirenTimer); sirenTimer = null; }
           if (activeSirenCtx) { try { activeSirenCtx.close(); } catch (e) {} activeSirenCtx = null; }
           var b = document.getElementById("gowaliSirenBtn");
@@ -2430,19 +2430,46 @@
             var AudioCtx = window.AudioContext || window.webkitAudioContext;
             activeSirenCtx = new AudioCtx();
             activeSirenCtx.resume();
-            var osc = activeSirenCtx.createOscillator();
+
+            // Indian Police PCR / Gypsy Yelp-Wail Siren
+            var osc1 = activeSirenCtx.createOscillator();
+            var osc2 = activeSirenCtx.createOscillator();
+            var filter = activeSirenCtx.createBiquadFilter();
             var gain = activeSirenCtx.createGain();
-            osc.type = "sawtooth";
-            osc.frequency.value = 700;
-            gain.gain.value = 0.85;
-            osc.connect(gain);
+
+            osc1.type = "sawtooth";
+            osc2.type = "square";
+            filter.type = "bandpass";
+            filter.frequency.value = 1200;
+            filter.Q.value = 1.2;
+            gain.gain.value = 0.9;
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(gain);
             gain.connect(activeSirenCtx.destination);
-            osc.start();
-            var high = false;
-            sirenTimer = setInterval(function() {
-              if (osc) osc.frequency.value = high ? 700 : 1250;
-              high = !high;
-            }, 350);
+
+            osc1.start();
+            osc2.start();
+
+            function sweepIndianPolice() {
+              if (!activeSirenCtx) return;
+              var now = activeSirenCtx.currentTime;
+              // Fast Indian PCR up-down sweep (650Hz -> 1550Hz -> 650Hz in 0.7s)
+              osc1.frequency.cancelScheduledValues(now);
+              osc2.frequency.cancelScheduledValues(now);
+              osc1.frequency.setValueAtTime(650, now);
+              osc1.frequency.linearRampToValueAtTime(1550, now + 0.32);
+              osc1.frequency.linearRampToValueAtTime(650, now + 0.68);
+
+              osc2.frequency.setValueAtTime(654, now);
+              osc2.frequency.linearRampToValueAtTime(1556, now + 0.32);
+              osc2.frequency.linearRampToValueAtTime(654, now + 0.68);
+            }
+
+            sweepIndianPolice();
+            sirenTimer = setInterval(sweepIndianPolice, 700);
+
             var b = document.getElementById("gowaliSirenBtn");
             if (b) { b.textContent = "🔇 Stop Siren"; b.style.background = "#dc2626"; }
           } catch (e) {
@@ -2463,22 +2490,51 @@
             activeRingCtx = new AudioCtx();
             activeRingCtx.resume();
             var startAt = activeRingCtx.currentTime + 5.0;
-            // Schedule 12 ring bursts (24 seconds) directly inside user gesture so iOS/Android never blocks it
-            for (var r = 0; r < 12; r++) {
-              var t0 = startAt + (r * 2.0);
-              [440, 480].forEach(function(freq) {
+
+            // iPhone-style melodic marimba/bell ringtone (scheduled inside tap so iOS/Android never blocks it)
+            var pattern = [
+              { t: 0.00, f: 587.33 }, // D5
+              { t: 0.16, f: 739.99 }, // F#5
+              { t: 0.32, f: 880.00 }, // A5
+              { t: 0.48, f: 1174.66 },// D6
+              { t: 0.68, f: 880.00 }, // A5
+              { t: 0.84, f: 1174.66 },// D6
+              { t: 1.04, f: 987.77 }, // B5
+              { t: 1.22, f: 880.00 }, // A5
+              { t: 1.40, f: 739.99 }  // F#5
+            ];
+
+            for (var loop = 0; loop < 10; loop++) {
+              var base = startAt + (loop * 2.4);
+              pattern.forEach(function(note) {
+                var nt = base + note.t;
                 var osc = activeRingCtx.createOscillator();
-                var gain = activeRingCtx.createGain();
-                osc.type = "sine";
-                osc.frequency.setValueAtTime(freq, t0);
-                gain.gain.setValueAtTime(0.0001, t0);
-                gain.gain.linearRampToValueAtTime(0.45, t0 + 0.05);
-                gain.gain.setValueAtTime(0.45, t0 + 0.85);
-                gain.gain.linearRampToValueAtTime(0.0001, t0 + 0.95);
-                osc.connect(gain);
-                gain.connect(activeRingCtx.destination);
-                osc.start(t0);
-                osc.stop(t0 + 1.0);
+                var overtone = activeRingCtx.createOscillator();
+                var g = activeRingCtx.createGain();
+                var g2 = activeRingCtx.createGain();
+
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(note.f, nt);
+                overtone.type = "sine";
+                overtone.frequency.setValueAtTime(note.f * 2, nt);
+
+                g.gain.setValueAtTime(0.0001, nt);
+                g.gain.linearRampToValueAtTime(0.45, nt + 0.015);
+                g.gain.exponentialRampToValueAtTime(0.0001, nt + 0.38);
+
+                g2.gain.setValueAtTime(0.0001, nt);
+                g2.gain.linearRampToValueAtTime(0.14, nt + 0.01);
+                g2.gain.exponentialRampToValueAtTime(0.0001, nt + 0.18);
+
+                osc.connect(g);
+                overtone.connect(g2);
+                g.connect(activeRingCtx.destination);
+                g2.connect(activeRingCtx.destination);
+
+                osc.start(nt);
+                osc.stop(nt + 0.42);
+                overtone.start(nt);
+                overtone.stop(nt + 0.22);
               });
             }
           } catch (e) {}
@@ -2490,7 +2546,7 @@
           setTimeout(function() {
             var screen = document.getElementById("gowaliFakeCallScreen");
             if (screen) screen.style.display = "flex";
-            if (navigator.vibrate) navigator.vibrate([500, 300, 500, 300, 500]);
+            if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
           }, 5000);
         }
 
