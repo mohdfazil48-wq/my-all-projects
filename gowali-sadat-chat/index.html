@@ -2667,7 +2667,7 @@
                 '<button id="gowaliTripBtn" type="button" style="background:#0369a1;color:#fff;border:none;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:700;cursor:pointer;">🚗 Live Trip</button>',
                 '<button id="gowaliFakeCallBtn" type="button" style="background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:700;cursor:pointer;">📞 Fake Call</button>',
                 '<button id="gowaliSirenBtn" type="button" style="background:#7c2d12;color:#fff;border:none;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:700;cursor:pointer;">🔊 Panic Siren</button>',
-                '<button id="gowaliFallBtn" type="button" style="background:#334155;color:#fff;border:none;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:700;cursor:pointer;">📉 Fall Alert: OFF</button>',
+                '<button id="gowaliFallBtn" type="button" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:700;cursor:pointer;">📉 Fall Alert: ON</button>',
               '</div>',
 
               '<div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:6px;">📞 Emergency Helplines (Tap to Call)</div>',
@@ -2894,29 +2894,92 @@
             showToast("✅ Fall SOS cancelled.", 3000);
           });
 
-          document.getElementById("gowaliFallBtn").addEventListener("click", async function() {
+                    var iosArmBanner = null;
+
+          function hideIosArmBanner() {
+            if (iosArmBanner) iosArmBanner.style.display = "none";
+          }
+
+          function showIosArmBanner() {
+            if (fallEnabled) return;
+            if (!iosArmBanner) {
+              iosArmBanner = document.createElement("button");
+              iosArmBanner.id = "gowaliIosFallBanner";
+              iosArmBanner.type = "button";
+              iosArmBanner.textContent = "🛡️ Tap here to Activate Fall Alert";
+              iosArmBanner.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:260000;background:#16a34a;color:#fff;border:2px solid #bbf7d0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,0.3);cursor:pointer;font-family:system-ui,-apple-system,sans-serif;";
+              iosArmBanner.addEventListener("click", function(ev) {
+                ev.stopPropagation();
+                startFallSensor(false);
+              });
+              document.body.appendChild(iosArmBanner);
+            }
+            iosArmBanner.style.display = "block";
+          }
+
+          function startFallSensor(silent) {
+            var b = document.getElementById("gowaliFallBtn");
+            if (!("DeviceMotionEvent" in window)) {
+              if (!silent) alert("Is device/browser mein motion sensor supported nahi hai.");
+              return;
+            }
+            if (typeof DeviceMotionEvent.requestPermission === "function") {
+              try {
+                DeviceMotionEvent.requestPermission().then(function(perm) {
+                  if (perm === "granted") {
+                    fallEnabled = true;
+                    hideIosArmBanner();
+                    window.removeEventListener("devicemotion", onDeviceMotion);
+                    window.addEventListener("devicemotion", onDeviceMotion);
+                    if (b) { b.textContent = "📉 Fall Alert: ON"; b.style.background = "#16a34a"; }
+                    if (!silent) showToast("✅ Fall Alert Active!", 3000);
+                  } else {
+                    fallEnabled = false;
+                    if (b) { b.textContent = "📉 Fall Alert: OFF"; b.style.background = "#334155"; }
+                    if (!silent) alert("Motion sensor permission Allow karein.");
+                  }
+                }).catch(function() {
+                  showIosArmBanner();
+                });
+              } catch (e) {
+                showIosArmBanner();
+              }
+            } else {
+              fallEnabled = true;
+              hideIosArmBanner();
+              window.removeEventListener("devicemotion", onDeviceMotion);
+              window.addEventListener("devicemotion", onDeviceMotion);
+              if (b) { b.textContent = "📉 Fall Alert: ON"; b.style.background = "#16a34a"; }
+            }
+          }
+
+          if ("DeviceMotionEvent" in window) {
+            if (typeof DeviceMotionEvent.requestPermission === "function") {
+              showIosArmBanner();
+              var pwaClickArm = function() {
+                if (fallEnabled) {
+                  document.removeEventListener("click", pwaClickArm, true);
+                  return;
+                }
+                startFallSensor(true);
+              };
+              document.addEventListener("click", pwaClickArm, true);
+            } else {
+              startFallSensor(true);
+            }
+          }
+
+          document.getElementById("gowaliFallBtn").addEventListener("click", function() {
             var b = document.getElementById("gowaliFallBtn");
             if (fallEnabled) {
               fallEnabled = false;
               window.removeEventListener("devicemotion", onDeviceMotion);
               cancelFallCountdown();
               b.textContent = "📉 Fall Alert: OFF"; b.style.background = "#334155";
-              showToast("Fall Alert OFF kar diya gaya hai.", 3000);
+              showToast("Fall Alert paused (OFF).", 3000);
               return;
             }
-            if (!("DeviceMotionEvent" in window)) { alert("Is device/browser mein motion sensor supported nahi hai."); return; }
-            try {
-              if (typeof DeviceMotionEvent.requestPermission === "function") {
-                var perm = await DeviceMotionEvent.requestPermission();
-                if (perm !== "granted") { alert("Motion sensor permission Allow karein."); return; }
-              }
-              fallEnabled = true;
-              window.addEventListener("devicemotion", onDeviceMotion);
-              b.textContent = "📉 Fall Alert: ON"; b.style.background = "#16a34a";
-              showToast("✅ Fall Alert ON! Phone girne par 5s mein Auto SOS jayega.", 4500);
-            } catch (err) {
-              alert("Sensor start nahi ho paya: " + (err.message || err));
-            }
+            startFallSensor(false);
           });
         }
 
