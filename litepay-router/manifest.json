@@ -1,6 +1,6 @@
 {
-  "name": "LitePay Router",
-  "short_name": "LitePay",
+  "name": "FazilPay",
+  "short_name": "FazilPay",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
