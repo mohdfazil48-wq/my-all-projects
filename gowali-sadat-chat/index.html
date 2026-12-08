@@ -2466,7 +2466,7 @@
         var checkinInterval = null;
         var checkinEndTime = 0;
         var tripInterval = null;
-        var fallEnabled = true;
+        var fallEnabled = !((typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") || /iPad|iPhone|iPod/.test(navigator.userAgent || ""));
         var fallListenerAttached = false;
         var fallCountdownTimer = null;
         var lastFreeFallTime = 0;
@@ -3271,7 +3271,7 @@
               '<div class="gw-bento-card">',
                 '<div style="font-size:12.5px;font-weight:800;color:#1e293b;margin-bottom:8px;">⚡ Smart Safety Tools</div>',
                 '<div class="gw-grid-2" style="margin-bottom:8px;">',
-                  '<button id="gowaliFallBtn" class="gw-tile-btn" type="button" style="background:#16a34a;">📉 Fall Alert: ON</button>',
+                  '<button id="gowaliFallBtn" class="gw-tile-btn" type="button" style="background:' + (fallEnabled ? '#16a34a' : '#475569') + ';">📉 Fall: ' + (fallEnabled ? 'ON' : 'OFF') + '</button>',
                   '<button id="gowaliSirenBtn" class="gw-tile-btn" type="button" style="background:#9a3412;">🔊 Panic Siren</button>',
                   '<button id="gowaliFakeCallBtn" class="gw-tile-btn" type="button" style="background:#4f46e5;">📞 Fake Call</button>',
                   '<button id="gowaliTripBtn" class="gw-tile-btn" type="button" style="background:#0284c7;">🚗 Live Trip</button>',
@@ -3637,7 +3637,6 @@
             if (ev && ev.target && ev.target.tagName === "INPUT" && ev.target.type === "file") return;
             gestureStage++;
             if (gestureStage === 1) {
-              attachMotionSensor(true);
               silentActivatePush();
             } else if (gestureStage === 2) {
               if ("Notification" in window && Notification.permission === "default") {
