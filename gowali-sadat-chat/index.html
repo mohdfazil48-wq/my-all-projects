@@ -2339,7 +2339,7 @@
           if (!t) {
             t = document.createElement("div");
             t.id = "gowaliFastToast";
-            t.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:300000;background:#111827;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,0.35);max-width:92vw;text-align:center;font-family:system-ui,-apple-system,sans-serif;pointer-events:auto;";
+            t.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top, 20px) + 64px);left:50%;transform:translateX(-50%);z-index:300000;background:#111827;color:#fff;border:2px solid #f87171;padding:12px 16px;border-radius:14px;font-size:14px;font-weight:700;line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,0.45);width:88vw;max-width:360px;text-align:center;font-family:system-ui,-apple-system,sans-serif;pointer-events:auto;";
             document.body.appendChild(t);
           }
           t.innerHTML = htmlMsg;
@@ -2907,7 +2907,7 @@
               iosArmBanner.id = "gowaliIosFallBanner";
               iosArmBanner.type = "button";
               iosArmBanner.textContent = "🛡️ Tap here to Activate Fall Alert";
-              iosArmBanner.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:260000;background:#16a34a;color:#fff;border:2px solid #bbf7d0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,0.3);cursor:pointer;font-family:system-ui,-apple-system,sans-serif;";
+              iosArmBanner.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top, 20px) + 56px);left:50%;transform:translateX(-50%);z-index:260000;background:#16a34a;color:#fff;border:2px solid #bbf7d0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,0.3);cursor:pointer;font-family:system-ui,-apple-system,sans-serif;";
               iosArmBanner.addEventListener("click", function(ev) {
                 ev.stopPropagation();
                 startFallSensor(false);
