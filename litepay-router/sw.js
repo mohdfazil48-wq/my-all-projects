@@ -1,4 +1,4 @@
-const CACHE = 'litepay-v1';
+const CACHE = 'fazilpay-v20261208202816';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json'])));
   self.skipWaiting();
