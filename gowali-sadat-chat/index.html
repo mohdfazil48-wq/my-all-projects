@@ -2607,30 +2607,33 @@
           }, 5000);
         }
 
-        function autoSendChat(msg) {
-          var chatInput = document.querySelector('#msgInput, #messageInput, textarea[placeholder*="message" i], input[placeholder*="message" i]');
-          if (!chatInput) return;
-          chatInput.value = msg;
-          chatInput.dispatchEvent(new Event("input", { bubbles: true }));
-          chatInput.dispatchEvent(new Event("change", { bubbles: true }));
-          setTimeout(function() {
-            var sendBtn = document.querySelector('#sendBtn, #btnSend, #sendMessageBtn, button[type="submit"], button[aria-label*="send" i], button[title*="send" i]');
-            if (!sendBtn && chatInput.parentElement) sendBtn = chatInput.parentElement.querySelector('button');
-            if (!sendBtn) {
-              var allBtns = Array.prototype.slice.call(document.querySelectorAll('button'));
-              sendBtn = allBtns.find(function(b) {
+                function autoSendChat(msg) {
+          try {
+            var chatInput = document.querySelector('#msgInput, #messageInput, textarea[placeholder*="message" i], input[placeholder*="message" i]');
+            if (!chatInput || chatInput.type === "file") return;
+            chatInput.value = msg;
+            chatInput.dispatchEvent(new Event("input", { bubbles: true }));
+            chatInput.dispatchEvent(new Event("change", { bubbles: true }));
+            setTimeout(function() {
+              var candidates = Array.prototype.slice.call(document.querySelectorAll('button, [role="button"]'));
+              var sendBtn = candidates.find(function(b) {
+                if (!b || b.disabled) return false;
+                if (b.closest("#gowaliSafetyModal, #gowaliFakeCallScreen, #gowaliFallCountdownModal")) return false;
+                if (b.id === "gowaliQuickSosBtn" || b.id === "gowaliSafetyBtn") return false;
+                if (b.querySelector('input[type="file"]')) return false;
+                var idOrCls = ((b.id || "") + " " + (b.className || "") + " " + (b.getAttribute("aria-label") || "") + " " + (b.getAttribute("title") || "")).toLowerCase();
+                if (/attach|file|photo|image|camera|gallery|media|mic|voice|emoji|gif|sticker|clip/i.test(idOrCls)) return false;
+                if (b.id === "sendBtn" || b.id === "btnSend" || b.id === "sendMessageBtn") return true;
                 var txt = (b.textContent || "").trim().toLowerCase();
                 return txt === "send" || txt === "➤" || txt === "▶";
               });
-            }
-            if (sendBtn) {
-              sendBtn.click();
-            } else if (chatInput.form) {
-              chatInput.form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-            } else {
-              chatInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true }));
-            }
-          }, 120);
+              if (sendBtn) {
+                sendBtn.click();
+              } else if (chatInput.form && typeof chatInput.form.requestSubmit === "function") {
+                chatInput.form.requestSubmit();
+              }
+            }, 140);
+          } catch (e) {}
         }
 
                 function sendFastSos(isSos) {
