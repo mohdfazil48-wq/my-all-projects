@@ -2673,10 +2673,11 @@
                 '</div>',
               '</div>',
 
-              '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px;">',
+              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">',
                 '<button id="gowaliTripBtn" type="button" style="background:#0369a1;color:#fff;border:none;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:700;cursor:pointer;">🚗 Live Trip</button>',
                 '<button id="gowaliFakeCallBtn" type="button" style="background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:700;cursor:pointer;">📞 Fake Call</button>',
                 '<button id="gowaliSirenBtn" type="button" style="background:#7c2d12;color:#fff;border:none;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:700;cursor:pointer;">🔊 Panic Siren</button>',
+                '<button id="gowaliFallBtn" type="button" style="background:#334155;color:#fff;border:none;border-radius:10px;padding:9px 6px;font-size:12px;font-weight:700;cursor:pointer;">📉 Fall Alert: OFF</button>',
               '</div>',
 
               '<div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:6px;">📞 Emergency Helplines (Tap to Call)</div>',
@@ -2838,6 +2839,100 @@
 
           document.getElementById("gowaliFakeCallBtn").addEventListener("click", triggerFakeCall);
           document.getElementById("gowaliSirenBtn").addEventListener("click", toggleSiren);
+
+          var fallEnabled = false;
+          var fallCountdownTimer = null;
+          var lastFreeFallTime = 0;
+          var fallCooldownUntil = 0;
+
+          var fallModal = document.createElement("div");
+          fallModal.id = "gowaliFallCountdownModal";
+          fallModal.style.cssText = "display:none;position:fixed;inset:0;z-index:250000;background:rgba(185,28,28,0.92);color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,-apple-system,sans-serif;";
+          fallModal.innerHTML = [
+            '<div style="font-size:48px;margin-bottom:10px;">⚠️</div>',
+            '<div style="font-size:22px;font-weight:800;margin-bottom:8px;">Phone Fall Detected!</div>',
+            '<div id="gowaliFallCountText" style="font-size:16px;margin-bottom:24px;">5 second mein Auto SOS ja raha hai...</div>',
+            '<button id="gowaliFallCancelBtn" type="button" style="background:#fff;color:#b91c1c;border:none;border-radius:999px;padding:14px 32px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.3);">❌ Cancel (I\'m OK)</button>'
+          ].join("");
+          document.body.appendChild(fallModal);
+
+          function cancelFallCountdown() {
+            if (fallCountdownTimer) { clearInterval(fallCountdownTimer); fallCountdownTimer = null; }
+            fallModal.style.display = "none";
+            fallCooldownUntil = Date.now() + 8000;
+          }
+
+          document.getElementById("gowaliFallCancelBtn").addEventListener("click", function() {
+            cancelFallCountdown();
+            showToast("✅ Fall SOS cancelled.", 3000);
+          });
+
+          function triggerFallCountdown() {
+            if (fallCountdownTimer || Date.now() < fallCooldownUntil) return;
+            var secs = 5;
+            fallModal.style.display = "flex";
+            document.getElementById("gowaliFallCountText").textContent = secs + " second mein Auto SOS ja raha hai...";
+            if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+
+            fallCountdownTimer = setInterval(function() {
+              secs--;
+              if (secs <= 0) {
+                cancelFallCountdown();
+                sendFastSos(true);
+              } else {
+                document.getElementById("gowaliFallCountText").textContent = secs + " second mein Auto SOS ja raha hai...";
+              }
+            }, 1000);
+          }
+
+          function onDeviceMotion(e) {
+            if (!fallEnabled || fallCountdownTimer || Date.now() < fallCooldownUntil) return;
+            var acc = e.accelerationIncludingGravity;
+            if (!acc) return;
+            var x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
+            var mag = Math.sqrt(x * x + y * y + z * z);
+            var now = Date.now();
+            if (mag < 2.8) {
+              lastFreeFallTime = now;
+            }
+            var hadFreeFall = (now - lastFreeFallTime) < 1200;
+            if (mag > 28 || (hadFreeFall && mag > 20)) {
+              triggerFallCountdown();
+            }
+          }
+
+          document.getElementById("gowaliFallBtn").addEventListener("click", async function() {
+            var b = document.getElementById("gowaliFallBtn");
+            if (fallEnabled) {
+              fallEnabled = false;
+              window.removeEventListener("devicemotion", onDeviceMotion);
+              cancelFallCountdown();
+              b.textContent = "📉 Fall Alert: OFF";
+              b.style.background = "#334155";
+              showToast("Fall Alert OFF kar diya gaya hai.", 3000);
+              return;
+            }
+            if (!("DeviceMotionEvent" in window)) {
+              alert("Is device/browser mein motion sensor supported nahi hai.");
+              return;
+            }
+            try {
+              if (typeof DeviceMotionEvent.requestPermission === "function") {
+                var perm = await DeviceMotionEvent.requestPermission();
+                if (perm !== "granted") {
+                  alert("Motion sensor permission Allow karein.");
+                  return;
+                }
+              }
+              fallEnabled = true;
+              window.addEventListener("devicemotion", onDeviceMotion);
+              b.textContent = "📉 Fall Alert: ON";
+              b.style.background = "#16a34a";
+              showToast("✅ Fall Alert ON! Phone girne par 5s mein Auto SOS jayega.", 4500);
+            } catch (err) {
+              alert("Sensor start nahi ho paya: " + (err.message || err));
+            }
+          });
           document.getElementById("gowaliFakeDecline").addEventListener("click", stopFakeRing);
           document.getElementById("gowaliFakeAccept").addEventListener("click", function() {
             if (ringAudio) { try { ringAudio.pause(); ringAudio.currentTime = 0; } catch (e) {} }
