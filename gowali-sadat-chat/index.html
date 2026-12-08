@@ -2437,8 +2437,8 @@
     </style>
     <script id="gowali-safety-sos">
       (function() {
-        if (window.__gowaliVerifiedProV10) return;
-        window.__gowaliVerifiedProV10 = true;
+        if (window.__gowaliVerifiedProV11) return;
+        window.__gowaliVerifiedProV11 = true;
 
         var PUSH_SERVER = "https://gowali-push-server.onrender.com";
         var CONTACTS_KEY = "gowali_trusted_contacts_v1";
@@ -2566,47 +2566,38 @@
         }
 
         // Auto-discover existing chat threads & registered users from Firestore once in background
-        var discoveredChatMap = {}; // targetP10 -> exact existing doc.id in "chats"
+        var discoveredChatMap = {}; // targetP10 -> exact existing 1-to-1 DM doc.id in "chats"
         async function syncFirestoreDirectory() {
           var fdb = getFirestoreDB();
           var meInfo = getMyInfo();
           if (!fdb || !meInfo.phone10) return;
           var now = Date.now();
-          if ((now - lastUsersFetchTs) < 45000 && cachedFirestoreUsers.length > 0) return;
+          if ((now - lastUsersFetchTs) < 30000) return;
           lastUsersFetchTs = now;
 
-          // A) Fetch registered users collection so ALL app users get SOS even if not in localStorage
-          var colNames = ["users", "members", "profiles"];
-          for (var i = 0; i < colNames.length; i++) {
-            try {
-              var snap = await fdb.collection(colNames[i]).limit(100).get();
-              if (snap && !snap.empty) {
-                snap.forEach(function(doc) {
-                  var d = doc.data() || {};
-                  var cand = String(d.phone10 || d.phone || d.mobile || doc.id || "").replace(/\D/g, "").slice(-10);
-                  if (cand.length === 10 && cand !== meInfo.phone10 && cachedFirestoreUsers.indexOf(cand) === -1) {
-                    cachedFirestoreUsers.push(cand);
-                  }
-                });
-                break;
-              }
-            } catch (e) {}
-          }
-
-          // B) Discover existing chat document IDs involving meInfo.phone10 so messages ALWAYS land in the exact right thread!
           try {
-            var chatSnap = await fdb.collection("chats").limit(120).get();
+            var chatSnap = await fdb.collection("chats").limit(150).get();
             if (chatSnap && !chatSnap.empty) {
               chatSnap.forEach(function(doc) {
                 var cid = String(doc.id || "");
-                if (cid.indexOf(meInfo.phone10) !== -1) {
-                  var matches = cid.match(/\d{10}/g) || [];
-                  matches.forEach(function(num) {
-                    if (num !== meInfo.phone10) {
-                      discoveredChatMap[num] = cid;
-                      if (cachedFirestoreUsers.indexOf(num) === -1) cachedFirestoreUsers.push(num);
+                var data = doc.data() || {};
+                // STRICTLY SKIP ANY GROUP CHAT
+                if (data.isGroup === true || data.type === "group" || /group|general|room|broadcast/i.test(cid)) return;
+
+                var nums = cid.match(/\d{10}/g) || [];
+                if (nums.length === 2 && (nums[0] === meInfo.phone10 || nums[1] === meInfo.phone10)) {
+                  var other = (nums[0] === meInfo.phone10) ? nums[1] : nums[0];
+                  if (other && other !== meInfo.phone10) {
+                    discoveredChatMap[other] = cid;
+                  }
+                } else if (Array.isArray(data.participants) && data.participants.length === 2 && !data.isGroup) {
+                  var pClean = data.participants.map(function(x) { return String(x || "").replace(/\D/g, "").slice(-10); });
+                  if (pClean.indexOf(meInfo.phone10) !== -1) {
+                    var peer = (pClean[0] === meInfo.phone10) ? pClean[1] : pClean[0];
+                    if (peer && peer.length === 10 && peer !== meInfo.phone10) {
+                      discoveredChatMap[peer] = cid;
                     }
-                  });
+                  }
                 }
               });
             }
@@ -2726,53 +2717,11 @@
           await syncFirestoreDirectory();
           var meInfo = getMyInfo();
           var set = {};
-
-          // 1) Priority Trusted Family Contacts
+          // STRICTLY ONLY PRIORITY FAMILY CONTACTS ADDED BY USER
           getTrustedContacts().forEach(function(n) {
             var c = String(n || "").replace(/\D/g, "").slice(-10);
             if (c.length === 10 && c !== meInfo.phone10) set[c] = true;
           });
-
-          // 2) Live Firestore Registered Users & Chat Threads
-          cachedFirestoreUsers.forEach(function(n) {
-            if (n && n.length === 10 && n !== meInfo.phone10) set[n] = true;
-          });
-
-          // 3) Window / LocalStorage Contacts
-          try {
-            var sources = [window.contacts, window.users, window.allUsers, window.chatUsers];
-            for (var i = 0; i < localStorage.length; i++) {
-              var k = localStorage.key(i);
-              if (k && /contact|user|friend|member|peer/i.test(k) && k !== CONTACTS_KEY && k !== PIN_KEY) {
-                var rawVal = localStorage.getItem(k);
-                if (rawVal && rawVal.length < 40000) {
-                  try { sources.push(JSON.parse(rawVal)); } catch (e) {}
-                }
-              }
-            }
-            sources.forEach(function(src) {
-              if (!src) return;
-              var list = Array.isArray(src) ? src : (typeof src === "object" ? Object.values(src) : []);
-              list.forEach(function(item) {
-                var raw = (typeof item === "string" || typeof item === "number")
-                  ? String(item)
-                  : String((item && (item.phone10 || item.phone || item.mobile || item.id)) || "");
-                var clean = raw.replace(/\D/g, "").slice(-10);
-                if (clean.length === 10 && clean !== meInfo.phone10) set[clean] = true;
-              });
-            });
-          } catch (e) {}
-
-          // 4) DOM Scan for visible contact phone numbers in sidebar/list if any
-          try {
-            var domEls = document.querySelectorAll("[data-phone], [data-phone10], [data-id]");
-            for (var d = 0; d < domEls.length; d++) {
-              var attr = domEls[d].getAttribute("data-phone10") || domEls[d].getAttribute("data-phone") || domEls[d].getAttribute("data-id") || "";
-              var cNum = String(attr).replace(/\D/g, "").slice(-10);
-              if (cNum.length === 10 && cNum !== meInfo.phone10) set[cNum] = true;
-            }
-          } catch (e) {}
-
           return Object.keys(set);
         }
 
@@ -2847,40 +2796,9 @@
         }
 
         // Also write into currently open group/general chat if it's NOT one of the DM threads already written
-        async function writeToOpenActiveChatIfNeeded(senderInfo, textMsg, alreadyWrittenTargets) {
-          try {
-            var fdb = getFirestoreDB();
-            var curActive = "";
-            try { if (typeof activeChatId !== "undefined" && activeChatId) curActive = String(activeChatId); } catch (e) {}
-            if (!curActive && window.activeChatId) curActive = String(window.activeChatId);
-            if (!fdb || !curActive || !senderInfo.phone10) return false;
-
-            // Skip if curActive already belongs to one of the DM recipients we just wrote to
-            for (var i = 0; i < alreadyWrittenTargets.length; i++) {
-              if (curActive.indexOf(alreadyWrittenTargets[i]) !== -1) return false;
-            }
-
-            var timeStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-            var serverTs = (typeof firebase !== "undefined" && firebase.firestore && firebase.firestore.FieldValue)
-              ? firebase.firestore.FieldValue.serverTimestamp()
-              : new Date();
-
-            await fdb.collection("chats").doc(curActive).collection("messages").add({
-              sender: senderInfo.name || "Family Member",
-              phone: senderInfo.phone || ("+91" + senderInfo.phone10),
-              phone10: senderInfo.phone10,
-              text: textMsg,
-              reply: null,
-              time: timeStr,
-              ts: serverTs,
-              createdAt: serverTs,
-              timestamp: serverTs,
-              clientTs: Date.now()
-            });
-            return true;
-          } catch (e) {
-            return false;
-          }
+        async function writeToOpenActiveChatIfNeeded() {
+          // Disabled intentionally: Never post SOS or GPS into currently open Group Chat
+          return false;
         }
 
         async function broadcastVerifiedAlert(textMsg, prefix) {
@@ -3374,7 +3292,7 @@
             var listEl = document.getElementById("gowaliTrustList");
             var arr = getTrustedContacts();
             if (!arr.length) {
-              listEl.innerHTML = '<span style="color:#64748b;font-size:11.5px;">App users auto-detected; add priority family numbers above for guaranteed DM delivery.</span>';
+              listEl.innerHTML = '<span style="color:#64748b;font-size:11.5px;">Sirf upar add kiye gaye Priority Family Contacts ko hi Personal Chat mein SOS & GPS jayega (Group mein nahi).</span>';
               return;
             }
             listEl.innerHTML = arr.map(function(num) {
