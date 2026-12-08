@@ -2388,10 +2388,10 @@
           localStorage.setItem(CONTACTS_KEY, JSON.stringify(arr.slice(0, 5)));
         }
 
-        async function getReadableAddress(lat, lng) {
+                async function getReadableAddress(lat, lng) {
           try {
             var ctrl = new AbortController();
-            var t = setTimeout(function() { ctrl.abort(); }, 3000);
+            var t = setTimeout(function() { ctrl.abort(); }, 3500);
             var res = await fetch(
               "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lng) + "&zoom=18&addressdetails=1",
               { signal: ctrl.signal, headers: { "Accept": "application/json" } }
@@ -2400,16 +2400,22 @@
             if (!res.ok) return "";
             var data = await res.json();
             var a = data.address || {};
-            var parts = [
-              a.road || a.pedestrian || a.neighbourhood || a.suburb,
-              a.suburb && a.suburb !== a.road ? a.suburb : (a.city_district || ""),
-              a.city || a.town || a.village || a.state_district,
-              a.state
+            var rawParts = [
+              a.house_number ? ("Block/No. " + a.house_number) : "",
+              a.building || a.amenity || "",
+              a.residential || a.quarter || a.neighbourhood || "",
+              a.road || a.pedestrian || "",
+              a.suburb || a.city_district || "",
+              a.city || a.town || a.village || a.state_district || ""
             ].filter(Boolean);
+
             var unique = [];
-            parts.forEach(function(p) { if (unique.indexOf(p) === -1) unique.push(p); });
-            if (unique.length) return unique.slice(0, 3).join(", ");
-            return (data.display_name || "").split(",").slice(0, 3).join(",").trim();
+            rawParts.forEach(function(p) {
+              var clean = String(p).trim();
+              if (clean && unique.indexOf(clean) === -1) unique.push(clean);
+            });
+            if (unique.length) return unique.slice(0, 4).join(", ");
+            return (data.display_name || "").split(",").slice(0, 4).join(",").trim();
           } catch (e) {
             return "";
           }
@@ -2589,15 +2595,15 @@
 
             if (isSos) {
               var res = await broadcastPushToTrusted(msg);
-              var smsHref = res.contacts.length ? ("sms:" + res.contacts.join(",") + "?body=" + encodeURIComponent(msg)) : "";
-              var smsLink = smsHref ? (' <a href="' + smsHref + '" style="color:#fde047;text-decoration:underline;margin-left:6px;">SMS bhi bhejein</a>') : "";
               if (statusEl) {
-                statusEl.innerHTML = '🚨 SOS sent (' + res.sent + '/' + res.total + ')' + placeText + '! <a href="' + loc.url + '" target="_blank" style="color:#dc2626;font-weight:700;">📍 Open Map</a>';
+                statusEl.innerHTML = '🚨 App SOS Sent (' + res.sent + '/' + res.total + ')' + placeText + '! <a href="' + loc.url + '" target="_blank" style="color:#dc2626;font-weight:700;">📍 Open Map</a>';
               }
               if (res.total === 0) {
                 showToast("⚠️ Pehle Safety > Trusted Contacts mein number add karein!", 6000);
+              } else if (res.sent === 0) {
+                showToast("⚠️ Contact ko app alert nahi gaya—unke phone mein app par 🔔 Alerts ON karwayein.", 7000);
               } else {
-                showToast("🚨 SOS Sent (" + res.sent + "/" + res.total + ")" + placeText + smsLink, 8000);
+                showToast("🚨 App SOS Sent (" + res.sent + "/" + res.total + ")" + placeText, 7000);
               }
             } else {
               if (statusEl) {
