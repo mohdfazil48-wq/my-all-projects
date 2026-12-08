@@ -2299,18 +2299,72 @@
         }
       })();
     </script>
-    <script id="gowali-safety-sos">
+        <script id="gowali-safety-sos">
       (function() {
         var PUSH_SERVER = "https://gowali-push-server.onrender.com";
         var CONTACTS_KEY = "gowali_trusted_contacts_v1";
         var checkinInterval = null;
         var checkinEndTime = 0;
         var tripInterval = null;
-        var sirenCtx = null;
-        var sirenOsc = null;
-        var sirenTimer = null;
-        var fakeRingCtx = null;
-        var fakeRingTimer = null;
+        var sirenAudio = null;
+        var ringAudio = null;
+
+        function createWavDataUrl(freq1, freq2, durationSec, isSiren) {
+          var sampleRate = 8000;
+          var numSamples = Math.floor(sampleRate * durationSec);
+          var buffer = new ArrayBuffer(44 + numSamples * 2);
+          var view = new DataView(buffer);
+          function writeStr(off, str) {
+            for (var i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+          }
+          writeStr(0, "RIFF");
+          view.setUint32(4, 36 + numSamples * 2, true);
+          writeStr(8, "WAVE");
+          writeStr(12, "fmt ");
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true);
+          view.setUint16(22, 1, true);
+          view.setUint32(24, sampleRate, true);
+          view.setUint32(28, sampleRate * 2, true);
+          view.setUint16(32, 2, true);
+          view.setUint16(34, 16, true);
+          writeStr(36, "data");
+          view.setUint32(40, numSamples * 2, true);
+
+          for (var i = 0; i < numSamples; i++) {
+            var t = i / sampleRate;
+            var sample = 0;
+            if (isSiren) {
+              var f = (Math.floor(t * 3) % 2 === 0) ? freq1 : freq2;
+              sample = Math.sin(2 * Math.PI * f * t) * 0.9;
+            } else {
+              var inRing = (t % 2.0) < 0.9;
+              if (inRing) {
+                sample = (Math.sin(2 * Math.PI * freq1 * t) + Math.sin(2 * Math.PI * freq2 * t)) * 0.45;
+              }
+            }
+            view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+          }
+          var blob = new Blob([buffer], { type: "audio/wav" });
+          return URL.createObjectURL(blob);
+        }
+
+        function ensureAudios() {
+          if (!ringAudio) {
+            ringAudio = document.createElement("audio");
+            ringAudio.src = createWavDataUrl(440, 480, 2.0, false);
+            ringAudio.loop = true;
+            ringAudio.playsInline = true;
+            ringAudio.preload = "auto";
+          }
+          if (!sirenAudio) {
+            sirenAudio = document.createElement("audio");
+            sirenAudio.src = createWavDataUrl(700, 1200, 1.0, true);
+            sirenAudio.loop = true;
+            sirenAudio.playsInline = true;
+            sirenAudio.preload = "auto";
+          }
+        }
 
         function getMyInfo() {
           try {
@@ -2334,22 +2388,56 @@
           localStorage.setItem(CONTACTS_KEY, JSON.stringify(arr.slice(0, 5)));
         }
 
+        async function getReadableAddress(lat, lng) {
+          try {
+            var ctrl = new AbortController();
+            var t = setTimeout(function() { ctrl.abort(); }, 3000);
+            var res = await fetch(
+              "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lng) + "&zoom=18&addressdetails=1",
+              { signal: ctrl.signal, headers: { "Accept": "application/json" } }
+            );
+            clearTimeout(t);
+            if (!res.ok) return "";
+            var data = await res.json();
+            var a = data.address || {};
+            var parts = [
+              a.road || a.pedestrian || a.neighbourhood || a.suburb,
+              a.suburb && a.suburb !== a.road ? a.suburb : (a.city_district || ""),
+              a.city || a.town || a.village || a.state_district,
+              a.state
+            ].filter(Boolean);
+            var unique = [];
+            parts.forEach(function(p) { if (unique.indexOf(p) === -1) unique.push(p); });
+            if (unique.length) return unique.slice(0, 3).join(", ");
+            return (data.display_name || "").split(",").slice(0, 3).join(",").trim();
+          } catch (e) {
+            return "";
+          }
+        }
+
         function getExactLocation(cb) {
           if (!("geolocation" in navigator)) {
             cb(null, "GPS supported nahi hai");
             return;
           }
           navigator.geolocation.getCurrentPosition(
-            function(pos) {
+            async function(pos) {
               var lat = pos.coords.latitude.toFixed(6);
               var lng = pos.coords.longitude.toFixed(6);
               var acc = Math.round(pos.coords.accuracy || 0);
-              cb({ lat: lat, lng: lng, acc: acc, url: "https://maps.google.com/?q=" + lat + "," + lng }, null);
+              var address = await getReadableAddress(lat, lng);
+              cb({
+                lat: lat,
+                lng: lng,
+                acc: acc,
+                address: address,
+                url: "https://maps.google.com/?q=" + lat + "," + lng
+              }, null);
             },
             function(err) {
               cb(null, err.message || "Location permission allow karein");
             },
-            { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+            { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
           );
         }
 
@@ -2357,13 +2445,13 @@
           var contacts = getTrustedContacts();
           var me = getMyInfo();
           var sentCount = 0;
-          for (var i = 0; i < contacts.length; i++) {
+          await Promise.all(contacts.map(async function(num) {
             try {
               var res = await fetch(PUSH_SERVER + "/notify-chat", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                  targetPhone10: contacts[i],
+                  targetPhone10: num,
                   senderPhone10: me.phone10 || "0000000000",
                   senderName: "🚨 SOS: " + me.name,
                   text: textMsg,
@@ -2373,91 +2461,168 @@
               var d = await res.json();
               if (d && d.ok) sentCount++;
             } catch (e) {}
+          }));
+          return { total: contacts.length, sent: sentCount, contacts: contacts };
+        }
+
+        function showToast(htmlMsg, durationMs) {
+          var t = document.getElementById("gowaliFastToast");
+          if (!t) {
+            t = document.createElement("div");
+            t.id = "gowaliFastToast";
+            t.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:300000;background:#111827;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,0.35);max-width:92vw;text-align:center;font-family:system-ui,-apple-system,sans-serif;";
+            document.body.appendChild(t);
           }
-          return { total: contacts.length, sent: sentCount };
+          t.innerHTML = htmlMsg;
+          t.style.display = "block";
+          clearTimeout(t._timer);
+          t._timer = setTimeout(function() { t.style.display = "none"; }, durationMs || 6000);
+        }
+
+        function linkifyMapsLinks(root) {
+          if (!root) return;
+          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+          var nodes = [];
+          var n;
+          while ((n = walker.nextNode())) {
+            if (n.nodeValue && n.nodeValue.indexOf("https://maps.google.com/?q=") !== -1) {
+              if (!n.parentElement || n.parentElement.tagName !== "A") {
+                nodes.push(n);
+              }
+            }
+          }
+          nodes.forEach(function(textNode) {
+            var span = document.createElement("span");
+            span.innerHTML = textNode.nodeValue.replace(
+              /(https:\/\/maps\.google\.com\/\?q=[0-9.,-]+)/g,
+              '<a href="$1" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;background:#0f766e;color:#fff;padding:5px 10px;border-radius:8px;text-decoration:none;font-weight:700;font-size:12px;">📍 Open in GPS Maps</a>'
+            );
+            if (textNode.parentNode) textNode.parentNode.replaceChild(span, textNode);
+          });
+        }
+
+        function startMapsLinkObserver() {
+          linkifyMapsLinks(document.body);
+          var obs = new MutationObserver(function(muts) {
+            muts.forEach(function(m) {
+              m.addedNodes.forEach(function(node) {
+                if (node.nodeType === 1 && node.id !== "gowaliSafetyModal") {
+                  linkifyMapsLinks(node);
+                }
+              });
+            });
+          });
+          obs.observe(document.body, { childList: true, subtree: true });
         }
 
         function stopSiren() {
-          if (sirenTimer) { clearInterval(sirenTimer); sirenTimer = null; }
-          if (sirenOsc) { try { sirenOsc.stop(); } catch (e) {} sirenOsc = null; }
-          if (sirenCtx) { try { sirenCtx.close(); } catch (e) {} sirenCtx = null; }
+          if (sirenAudio) { try { sirenAudio.pause(); sirenAudio.currentTime = 0; } catch (e) {} }
           var b = document.getElementById("gowaliSirenBtn");
           if (b) { b.textContent = "🔊 Panic Siren"; b.style.background = "#7c2d12"; }
         }
 
         function toggleSiren() {
-          if (sirenOsc) { stopSiren(); return; }
-          try {
-            var AudioCtx = window.AudioContext || window.webkitAudioContext;
-            sirenCtx = new AudioCtx();
-            sirenOsc = sirenCtx.createOscillator();
-            var gain = sirenCtx.createGain();
-            sirenOsc.type = "sawtooth";
-            sirenOsc.frequency.value = 650;
-            gain.gain.value = 0.85;
-            sirenOsc.connect(gain);
-            gain.connect(sirenCtx.destination);
-            sirenOsc.start();
-            var high = false;
-            sirenTimer = setInterval(function() {
-              if (sirenOsc) sirenOsc.frequency.value = high ? 650 : 1250;
-              high = !high;
-            }, 350);
-            var b = document.getElementById("gowaliSirenBtn");
-            if (b) { b.textContent = "🔇 Stop Siren"; b.style.background = "#dc2626"; }
-          } catch (e) {
-            alert("Siren audio start nahi ho paya.");
+          ensureAudios();
+          var b = document.getElementById("gowaliSirenBtn");
+          if (!sirenAudio.paused) {
+            stopSiren();
+            return;
           }
+          sirenAudio.volume = 1.0;
+          sirenAudio.play().then(function() {
+            if (b) { b.textContent = "🔇 Stop Siren"; b.style.background = "#dc2626"; }
+          }).catch(function() {
+            alert("Phone Silent mode OFF karein aur dobara tap karein.");
+          });
         }
 
         function stopFakeRing() {
-          if (fakeRingTimer) { clearInterval(fakeRingTimer); fakeRingTimer = null; }
-          if (fakeRingCtx) { try { fakeRingCtx.close(); } catch (e) {} fakeRingCtx = null; }
+          if (ringAudio) { try { ringAudio.pause(); ringAudio.currentTime = 0; } catch (e) {} }
           var screen = document.getElementById("gowaliFakeCallScreen");
           if (screen) screen.style.display = "none";
         }
 
-        function startFakeRingTone() {
-          try {
-            var AudioCtx = window.AudioContext || window.webkitAudioContext;
-            fakeRingCtx = new AudioCtx();
-            function beep() {
-              if (!fakeRingCtx) return;
-              var osc = fakeRingCtx.createOscillator();
-              var g = fakeRingCtx.createGain();
-              osc.frequency.value = 440;
-              g.gain.value = 0.4;
-              osc.connect(g);
-              g.connect(fakeRingCtx.destination);
-              osc.start();
-              setTimeout(function() { try { osc.stop(); } catch (e) {} }, 600);
-            }
-            beep();
-            fakeRingTimer = setInterval(beep, 1600);
-          } catch (e) {}
-        }
-
         function triggerFakeCall() {
-          var statusEl = document.getElementById("gowaliGpsStatus");
-          if (statusEl) statusEl.textContent = "📞 Fake Call 10 second mein ring hogi...";
+          ensureAudios();
+          ringAudio.volume = 0.01;
+          ringAudio.play().then(function() {
+            ringAudio.pause();
+            ringAudio.currentTime = 0;
+            ringAudio.volume = 1.0;
+          }).catch(function() {});
+
           var modal = document.getElementById("gowaliSafetyModal");
           if (modal) modal.style.display = "none";
+          showToast("📞 Fake Call 5 second mein ring hogi...", 4500);
+
           setTimeout(function() {
             var screen = document.getElementById("gowaliFakeCallScreen");
-            if (screen) {
-              screen.style.display = "flex";
-              startFakeRingTone();
+            if (screen) screen.style.display = "flex";
+            if (navigator.vibrate) navigator.vibrate([500, 300, 500, 300, 500]);
+            ringAudio.volume = 1.0;
+            ringAudio.currentTime = 0;
+            ringAudio.play().catch(function() {});
+          }, 5000);
+        }
+
+        function sendFastSos(isSos) {
+          var statusEl = document.getElementById("gowaliGpsStatus");
+          if (statusEl) statusEl.textContent = "⏳ Exact GPS & address fetch ho raha hai...";
+          showToast(isSos ? "⏳ SOS bheja ja raha hai..." : "⏳ Location fetch ho rahi hai...", 4000);
+
+          getExactLocation(async function(loc, err) {
+            if (err || !loc) {
+              if (statusEl) statusEl.textContent = "GPS Error: " + err;
+              showToast("❌ GPS Error: " + err, 5000);
+              return;
             }
-          }, 10000);
+            var placeText = loc.address ? (" [" + loc.address + "]") : "";
+            var msg = isSos
+              ? ("🚨 EMERGENCY SOS! Mujhe turant help chahiye!" + placeText + " (~" + loc.acc + "m): " + loc.url)
+              : ("📍 Meri live location:" + placeText + " (~" + loc.acc + "m): " + loc.url);
+
+            var chatInput = document.querySelector('#msgInput, #messageInput, textarea[placeholder*="message" i], input[placeholder*="message" i]');
+            if (chatInput) {
+              chatInput.value = msg;
+              chatInput.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+
+            if (isSos) {
+              var res = await broadcastPushToTrusted(msg);
+              var smsHref = res.contacts.length ? ("sms:" + res.contacts.join(",") + "?body=" + encodeURIComponent(msg)) : "";
+              var smsLink = smsHref ? (' <a href="' + smsHref + '" style="color:#fde047;text-decoration:underline;margin-left:6px;">SMS bhi bhejein</a>') : "";
+              if (statusEl) {
+                statusEl.innerHTML = '🚨 SOS sent (' + res.sent + '/' + res.total + ')' + placeText + '! <a href="' + loc.url + '" target="_blank" style="color:#dc2626;font-weight:700;">📍 Open Map</a>';
+              }
+              if (res.total === 0) {
+                showToast("⚠️ Pehle Safety > Trusted Contacts mein number add karein!", 6000);
+              } else {
+                showToast("🚨 SOS Sent (" + res.sent + "/" + res.total + ")" + placeText + smsLink, 8000);
+              }
+            } else {
+              if (statusEl) {
+                statusEl.innerHTML = '📍 Ready' + placeText + ' (~' + loc.acc + 'm). <a href="' + loc.url + '" target="_blank" style="color:#0f766e;font-weight:700;">📍 Open GPS Map</a>';
+              }
+              if (navigator.share) {
+                navigator.share({ title: "My Live Location", text: msg }).catch(function() {});
+              }
+            }
+          });
         }
 
         function initSafetyUI() {
           if (document.getElementById("gowaliSafetyBtn")) return;
 
+          var sosQuickBtn = document.createElement("button");
+          sosQuickBtn.id = "gowaliQuickSosBtn";
+          sosQuickBtn.type = "button";
+          sosQuickBtn.textContent = "🚨 1-Tap SOS";
+          sosQuickBtn.style.cssText = "position:fixed;bottom:168px;right:14px;z-index:99999;background:#b91c1c;color:#fff;border:2px solid #fecaca;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;box-shadow:0 4px 16px rgba(185,28,28,0.5);cursor:pointer;";
+
           var btn = document.createElement("button");
           btn.id = "gowaliSafetyBtn";
           btn.type = "button";
-          btn.textContent = "🛡️ Safety / SOS";
+          btn.textContent = "🛡️ Safety";
           btn.style.cssText = "position:fixed;bottom:124px;right:14px;z-index:99999;background:#dc2626;color:#fff;border:none;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(220,38,38,0.4);cursor:pointer;";
 
           var overlay = document.createElement("div");
@@ -2473,7 +2638,7 @@
 
               '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:11px;margin-bottom:12px;">',
                 '<div style="font-size:13px;font-weight:700;color:#991b1b;margin-bottom:4px;">📍 Exact GPS & Auto-Broadcast SOS</div>',
-                '<div id="gowaliGpsStatus" style="font-size:12px;color:#4b5563;margin-bottom:8px;">Trusted contacts ko turant GPS alert bhejein.</div>',
+                '<div id="gowaliGpsStatus" style="font-size:12px;color:#4b5563;margin-bottom:8px;">Trusted contacts ko turant GPS + Address alert bhejein.</div>',
                 '<div style="display:flex;gap:8px;">',
                   '<button id="gowaliGetGpsBtn" type="button" style="flex:1;background:#0f766e;color:#fff;border:none;border-radius:8px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;">📍 Share Location</button>',
                   '<button id="gowaliSosAlertBtn" type="button" style="flex:1;background:#dc2626;color:#fff;border:none;border-radius:8px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;">🚨 Auto SOS</button>',
@@ -2535,6 +2700,7 @@
             '</div>'
           ].join("");
 
+          document.body.appendChild(sosQuickBtn);
           document.body.appendChild(btn);
           document.body.appendChild(overlay);
           document.body.appendChild(fakeScreen);
@@ -2559,7 +2725,9 @@
           }
 
           renderTrusted();
+          startMapsLinkObserver();
 
+          sosQuickBtn.addEventListener("click", function() { sendFastSos(true); });
           btn.addEventListener("click", function() { overlay.style.display = "flex"; });
           overlay.addEventListener("click", function(e) {
             if (e.target === overlay || e.target.id === "gowaliSafetyClose") overlay.style.display = "none";
@@ -2599,43 +2767,12 @@
                 if (added > 0) alert(added + " contact(s) Trusted List mein add ho gaye!");
               } catch (e) {}
             } else {
-              alert("iPhone/PC browser direct phonebook access allow nahi karta. Apne Contacts app se number copy karke upar box mein paste karein aur + Add dabaa dein.");
+              alert("iPhone/PC browser direct phonebook allow nahi karta. Contacts se number copy karke upar box mein paste karein aur + Add dabaa dein.");
             }
           });
 
-          function sendSosOrLocation(isSos) {
-            var statusEl = document.getElementById("gowaliGpsStatus");
-            statusEl.textContent = "⏳ Exact GPS fetch ho rahi hai...";
-            getExactLocation(async function(loc, err) {
-              if (err || !loc) {
-                statusEl.textContent = "GPS Error: " + err;
-                return;
-              }
-              var msg = isSos
-                ? ("🚨 EMERGENCY SOS! Mujhe turant help chahiye (~" + loc.acc + "m): " + loc.url)
-                : ("📍 Meri live GPS location (~" + loc.acc + "m): " + loc.url);
-
-              var chatInput = document.querySelector('#msgInput, #messageInput, textarea[placeholder*="message" i], input[placeholder*="message" i]');
-              if (chatInput) {
-                chatInput.value = msg;
-                chatInput.dispatchEvent(new Event("input", { bubbles: true }));
-              }
-
-              if (isSos) {
-                var res = await broadcastPushToTrusted(msg);
-                statusEl.innerHTML = '🚨 SOS sent to ' + res.sent + '/' + res.total + ' trusted contacts! <a href="' + loc.url + '" target="_blank" style="color:#dc2626;font-weight:700;">Map</a>';
-                if (res.total === 0) alert("Pehle Trusted Family Contacts mein 10-digit number add karein! (Message chat box mein bhi fill kar diya gaya hai)");
-              } else {
-                statusEl.innerHTML = '📍 Location ready (~' + loc.acc + 'm). <a href="' + loc.url + '" target="_blank" style="color:#0f766e;font-weight:700;">Map dekhein</a>';
-                if (navigator.share) {
-                  navigator.share({ title: "My Live Location", text: msg }).catch(function() {});
-                }
-              }
-            });
-          }
-
-          document.getElementById("gowaliGetGpsBtn").addEventListener("click", function() { sendSosOrLocation(false); });
-          document.getElementById("gowaliSosAlertBtn").addEventListener("click", function() { sendSosOrLocation(true); });
+          document.getElementById("gowaliGetGpsBtn").addEventListener("click", function() { sendFastSos(false); });
+          document.getElementById("gowaliSosAlertBtn").addEventListener("click", function() { sendFastSos(true); });
 
           document.getElementById("gowaliStartTimerBtn").addEventListener("click", function() {
             var mins = parseInt(document.getElementById("gowaliTimerMins").value, 10) || 30;
@@ -2652,7 +2789,7 @@
                 clearInterval(checkinInterval);
                 checkinInterval = null;
                 document.getElementById("gowaliTimerStatus").textContent = "🚨 Time up! Auto SOS bheja ja raha hai...";
-                sendSosOrLocation(true);
+                sendFastSos(true);
               }
             }, 1000);
           });
@@ -2684,8 +2821,9 @@
             function pushTripLoc() {
               getExactLocation(async function(loc) {
                 if (!loc) return;
-                var res = await broadcastPushToTrusted("🚗 Live Trip:" + (loc.address ? (" [" + loc.address + "]") : "") + " (~" + loc.acc + "m): " + loc.url);
-                statusEl.innerHTML = '🚗 Live Trip ON — last update sent (' + res.sent + '/' + res.total + '). <a href="' + loc.url + '" target="_blank">Map</a>';
+                var placeText = loc.address ? (" [" + loc.address + "]") : "";
+                var res = await broadcastPushToTrusted("🚗 Live Trip:" + placeText + " (~" + loc.acc + "m): " + loc.url);
+                statusEl.innerHTML = '🚗 Live Trip ON (' + res.sent + '/' + res.total + ')' + placeText + '. <a href="' + loc.url + '" target="_blank">📍 Open Map</a>';
               });
             }
             pushTripLoc();
@@ -2696,8 +2834,7 @@
           document.getElementById("gowaliSirenBtn").addEventListener("click", toggleSiren);
           document.getElementById("gowaliFakeDecline").addEventListener("click", stopFakeRing);
           document.getElementById("gowaliFakeAccept").addEventListener("click", function() {
-            if (fakeRingTimer) { clearInterval(fakeRingTimer); fakeRingTimer = null; }
-            if (fakeRingCtx) { try { fakeRingCtx.close(); } catch (e) {} fakeRingCtx = null; }
+            if (ringAudio) { try { ringAudio.pause(); ringAudio.currentTime = 0; } catch (e) {} }
             setTimeout(stopFakeRing, 15000);
           });
         }
