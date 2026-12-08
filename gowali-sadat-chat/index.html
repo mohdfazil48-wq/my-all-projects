@@ -2684,7 +2684,7 @@
             function pushTripLoc() {
               getExactLocation(async function(loc) {
                 if (!loc) return;
-                var res = await broadcastPushToTrusted("🚗 Live Trip Update (~" + loc.acc + "m): " + loc.url);
+                var res = await broadcastPushToTrusted("🚗 Live Trip:" + (loc.address ? (" [" + loc.address + "]") : "") + " (~" + loc.acc + "m): " + loc.url);
                 statusEl.innerHTML = '🚗 Live Trip ON — last update sent (' + res.sent + '/' + res.total + '). <a href="' + loc.url + '" target="_blank">Map</a>';
               });
             }
