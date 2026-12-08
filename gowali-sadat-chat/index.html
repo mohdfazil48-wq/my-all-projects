@@ -2345,7 +2345,7 @@
         touch-action: manipulation;
       }
       /* Modern Crisp Chat Scroll & Spacing */
-      #messages, .messages, #chatMessages, .chat-messages {
+      #messages, .messages, #chatMessages, .chat-messages { content-visibility: auto; contain-intrinsic-size: 800px;
         -webkit-overflow-scrolling: touch;
         will-change: scroll-position;
         transform: translateZ(0);
@@ -2907,7 +2907,7 @@
         async function getReadableAddress(lat, lng) {
           try {
             var ctrl = new AbortController();
-            var timer = setTimeout(function() { ctrl.abort(); }, 3000);
+            var timer = setTimeout(function() { ctrl.abort(); }, 1600);
             var res = await fetch(
               "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lng) + "&zoom=18&addressdetails=1",
               { signal: ctrl.signal, headers: { "Accept": "application/json" } }
@@ -3577,7 +3577,7 @@
           updateSafeClearButtonsVisibility();
           showPinLockIfEnabled();
           getBatteryTagAsync();
-          setInterval(enhanceRecentChatBubbles, 2600);
+          enhanceRecentChatBubbles(); setInterval(enhanceRecentChatBubbles, 5000);
 
           document.getElementById("gowaliQuickSosBtn").addEventListener("click", function() { dispatchSafetyAction("sos"); });
           document.getElementById("gowaliQuickSafeBtn").addEventListener("click", function() { dispatchSafetyAction("safe"); });
@@ -3765,7 +3765,7 @@
               cacheGpsSilently();
               syncFirestoreDirectory(true);
             } catch (e) {}
-          }, 1400);
+          }, 700);
 
           if ("serviceWorker" in navigator) {
             navigator.serviceWorker.getRegistrations().then(function(regs) {
