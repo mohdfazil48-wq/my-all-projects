@@ -2559,7 +2559,8 @@
               }
             }
           } catch (e) {}
-          return batteryInfoCache || "";
+          batteryInfoCache = isIosDevice() ? " [🔋 iOS]" : " [🔋 N/A]";
+          return batteryInfoCache;
         }
 
         // Offline SMS Emergency Fallback (Works on both iPhone `sms:num1,num2&body=...` and Android `sms:num1,num2?body=...`)
@@ -3489,7 +3490,7 @@
                 var target = el.getAttribute("data-del");
                 saveTrustedContacts(getTrustedContacts().filter(function(n) { return n !== target; }));
                 renderTrusted();
-                refreshDiagHeader();
+                getBatteryTagAsync().then(function() { refreshDiagHeader(); });
               });
             });
           }
@@ -3587,7 +3588,7 @@
 
           document.getElementById("gowaliSafetyBtn").addEventListener("click", function() {
             overlay.style.display = "flex";
-            refreshDiagHeader();
+            getBatteryTagAsync().then(function() { refreshDiagHeader(); });
           });
           overlay.addEventListener("click", function(e) {
             if (e.target === overlay || e.target.id === "gowaliSafetyClose") overlay.style.display = "none";
@@ -3636,7 +3637,7 @@
             if (arr.indexOf(clean) === -1) { arr.push(clean); saveTrustedContacts(arr); }
             inp.value = "";
             renderTrusted();
-            refreshDiagHeader();
+            getBatteryTagAsync().then(function() { refreshDiagHeader(); });
             showToast("✅ Priority Contact Saved!", 2200, "#22c55e");
           });
 
@@ -3655,7 +3656,7 @@
                 });
                 saveTrustedContacts(arr);
                 renderTrusted();
-                refreshDiagHeader();
+                getBatteryTagAsync().then(function() { refreshDiagHeader(); });
               } catch (e) {}
             } else {
               showToast("ℹ️ Box mein 10-digit number paste karke + Add dabayein", 3000, "#38bdf8");
