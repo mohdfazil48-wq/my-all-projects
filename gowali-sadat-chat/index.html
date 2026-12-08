@@ -2755,16 +2755,37 @@
             }, 1000);
           }
 
+                    var sensorGotData = false;
           function onDeviceMotion(e) {
             if (!fallEnabled || fallCountdownTimer || Date.now() < fallCooldownUntil) return;
-            var acc = e.accelerationIncludingGravity;
-            if (!acc) return;
-            var x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
-            var mag = Math.sqrt(x * x + y * y + z * z);
+            var accG = e.accelerationIncludingGravity;
+            var accL = e.acceleration;
+            if (!accG && !accL) return;
+
+            if (!sensorGotData) {
+              sensorGotData = true;
+              var b = document.getElementById("gowaliFallBtn");
+              if (b) b.textContent = "📉 Fall Alert: ACTIVE";
+            }
+
             var now = Date.now();
-            if (mag < 2.8) lastFreeFallTime = now;
-            var hadFreeFall = (now - lastFreeFallTime) < 1200;
-            if (mag > 28 || (hadFreeFall && mag > 20)) triggerFallCountdown();
+            var magG = 9.8;
+            if (accG && (accG.x !== null || accG.y !== null || accG.z !== null)) {
+              var gx = accG.x || 0, gy = accG.y || 0, gz = accG.z || 0;
+              magG = Math.sqrt(gx * gx + gy * gy + gz * gz);
+              if (magG < 4.5) lastFreeFallTime = now;
+            }
+
+            var magL = 0;
+            if (accL && (accL.x !== null || accL.y !== null || accL.z !== null)) {
+              var lx = accL.x || 0, ly = accL.y || 0, lz = accL.z || 0;
+              magL = Math.sqrt(lx * lx + ly * ly + lz * lz);
+            }
+
+            var hadFreeFall = (now - lastFreeFallTime) < 1500;
+            if (magG > 19 || magL > 13 || (hadFreeFall && magG > 14)) {
+              triggerFallCountdown();
+            }
           }
 
           renderTrusted();
