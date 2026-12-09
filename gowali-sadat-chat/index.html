@@ -4789,5 +4789,217 @@
 })();
 </script>
 <!-- GOWALI_V20_END -->
+<!-- GOWALI_POLICE_SIREN_V21_START -->
+<script id="gowali-real-police-siren-v21">
+(function() {
+  var realPoliceWavUri = "";
+  var sirenActive = false;
+  var sirenVibInterval = null;
+  var lastToggleMs = 0;
+
+  // Builds a 24kHz 16-bit Real Police PA Horn WAV (2 Wails + 8 Urgent PCR Yelps)
+  function buildRealPoliceSirenWav() {
+    if (realPoliceWavUri) return realPoliceWavUri;
+
+    var sr = 24000;
+    var wailDur = 2.1;          // 1 full wail = 2.1s
+    var wailTotal = 4.2;        // 2 full wails = 4.2s
+    var yelpDur = 0.30;         // 1 fast yelp = 0.30s
+    var totalDur = 6.6;         // 4.2s Wail + 2.4s (8 Yelps) = 6.6s seamless loop
+    var numSamples = Math.floor(sr * totalDur);
+
+    var buffer = new ArrayBuffer(44 + numSamples * 2);
+    var view = new DataView(buffer);
+    function wStr(pos, s) {
+      for (var i = 0; i < s.length; i++) view.setUint8(pos + i, s.charCodeAt(i));
+    }
+    wStr(0, "RIFF");
+    view.setUint32(4, 36 + numSamples * 2, true);
+    wStr(8, "WAVE");
+    wStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sr, true);
+    view.setUint32(28, sr * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    wStr(36, "data");
+    view.setUint32(40, numSamples * 2, true);
+
+    // 1450 Hz Police Roof PA Compression Horn Biquad Filter
+    var w0 = (2 * Math.PI * 1450) / sr;
+    var cosw0 = Math.cos(w0);
+    var sinw0 = Math.sin(w0);
+    var alpha = sinw0 / (2 * 1.15);
+    var A = 1.62;
+    var a0 = 1 + alpha / A;
+    var b0 = (1 + alpha * A) / a0;
+    var b1 = (-2 * cosw0) / a0;
+    var b2 = (1 - alpha * A) / a0;
+    var a1 = (-2 * cosw0) / a0;
+    var a2 = (1 - alpha / A) / a0;
+
+    var x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    var prevRaw = 0, hp = 0, lp = 0;
+    var phase1 = 0, phase2 = 0;
+
+    for (var n = 0; n < numSamples; n++) {
+      var t = n / sr;
+      var freq = 590;
+
+      if (t < wailTotal) {
+        // PHASE 1: Classic Police Wail (Exponential capacitor charge/discharge curve)
+        var wt = t % wailDur;
+        var riseT = 0.78;
+        var curve = (wt < riseT)
+          ? (1 - Math.pow(1 - (wt / riseT), 2.05))
+          : Math.pow(1 - ((wt - riseT) / (wailDur - riseT)), 1.85);
+        freq = 585 + (1565 - 585) * curve;
+      } else {
+        // PHASE 2: Fast Urgent Police PCR Yelp
+        var yt = (t - wailTotal) % yelpDur;
+        var yRise = 0.135;
+        var yCurve = (yt < yRise)
+          ? (1 - Math.pow(1 - (yt / yRise), 1.8))
+          : Math.pow(1 - ((yt - yRise) / (yelpDur - yRise)), 1.7);
+        freq = 635 + (1635 - 635) * yCurve;
+      }
+
+      phase1 += (2 * Math.PI * freq) / sr;
+      phase2 += (2 * Math.PI * (freq * 1.0035)) / sr;
+      if (phase1 > 6283.185) phase1 -= 6283.185;
+      if (phase2 > 6283.185) phase2 -= 6283.185;
+
+      // Brassy 100W Electronic PA Driver Pulse Waveform (Square/Sawtooth Horn Hybrid)
+      var hornA = Math.tanh(3.8 * Math.sin(phase1) + 0.58 * Math.sin(2 * phase1));
+      var hornB = Math.tanh(3.4 * Math.sin(phase2));
+      var raw = 0.84 * hornA + 0.16 * hornB;
+
+      // High-pass (>480 Hz) so phone speakers don't mud out
+      hp = raw - prevRaw + 0.885 * hp;
+      prevRaw = raw;
+
+      // 1450 Hz Police Megaphone Horn Bell Resonance
+      var eq = b0 * hp + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      x2 = x1; x1 = hp;
+      y2 = y1; y1 = eq;
+
+      // Smooth harsh >3.9 kHz digital buzz while keeping sharp PA horn bite
+      lp = lp + 0.64 * (eq - lp);
+
+      // Authentic relay click envelope at Wail->Yelp switch & loop edges
+      var env = 1.0;
+      if (t < 0.012) env = t / 0.012;
+      else if (totalDur - t < 0.012) env = (totalDur - t) / 0.012;
+      else if (Math.abs(t - wailTotal) < 0.008) env = Math.abs(t - wailTotal) / 0.008;
+
+      var out = Math.tanh(lp * 1.55) * 0.97 * env;
+      var s16 = Math.max(-1, Math.min(1, out));
+      view.setInt16(44 + n * 2, s16 < 0 ? s16 * 0x8000 : s16 * 0x7FFF, true);
+    }
+
+    var bytes = new Uint8Array(buffer);
+    var bin = "";
+    var chunk = 8192;
+    for (var b = 0; b < bytes.length; b += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(b, b + chunk));
+    }
+    realPoliceWavUri = "data:audio/wav;base64," + btoa(bin);
+    return realPoliceWavUri;
+  }
+
+  function updateSirenUI() {
+    var hubBtn = document.getElementById("gowaliSirenBtn");
+    var dockStopBtn = document.getElementById("gwQuickStopSirenBtn");
+    if (hubBtn) {
+      hubBtn.textContent = sirenActive ? "🔇 Stop Siren" : "🔊 Police Siren";
+      hubBtn.style.background = sirenActive ? "#dc2626" : "#9a3412";
+    }
+    if (dockStopBtn) {
+      dockStopBtn.style.display = sirenActive ? "inline-flex" : "none";
+    }
+  }
+
+  window.__gwStopSiren = function() {
+    sirenActive = false;
+    try {
+      var a = document.getElementById("gwSirenAudioEl");
+      if (a) { a.pause(); a.currentTime = 0; }
+    } catch (e) {}
+    if (sirenVibInterval) { clearInterval(sirenVibInterval); sirenVibInterval = null; }
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    updateSirenUI();
+  };
+
+  window.__gwToggleSiren = function() {
+    var now = Date.now();
+    if (now - lastToggleMs < 180) return;
+    lastToggleMs = now;
+
+    if (sirenActive) {
+      window.__gwStopSiren();
+      return;
+    }
+
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch (e) {}
+
+    sirenActive = true;
+    updateSirenUI();
+
+    var a = document.getElementById("gwSirenAudioEl");
+    if (!a) {
+      a = document.createElement("audio");
+      a.id = "gwSirenAudioEl";
+      a.playsInline = true;
+      a.setAttribute("playsinline", "");
+      a.preload = "auto";
+      a.style.display = "none";
+      document.body.appendChild(a);
+    }
+    a.loop = true;
+    a.src = buildRealPoliceSirenWav();
+    a.muted = false;
+    a.volume = 1.0;
+    a.currentTime = 0;
+    var p = a.play();
+    if (p && p.catch) {
+      p.catch(function(err) {
+        sirenActive = false;
+        updateSirenUI();
+        alert("Phone volume up karein aur dobara Police Siren tap karein: " + err.message);
+      });
+    }
+
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate([500, 180, 500]);
+        sirenVibInterval = setInterval(function() {
+          if (sirenActive && navigator.vibrate) navigator.vibrate([500, 180, 500]);
+        }, 1400);
+      }
+    } catch (e) {}
+  };
+
+  // Pre-warm WAV buffer after page load so 1st tap plays with zero delay
+  window.addEventListener("load", function() {
+    setTimeout(buildRealPoliceSirenWav, 600);
+  });
+
+  // Fallback capture listener in case V20 master listener isn't present
+  window.addEventListener("click", function(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#gowaliSirenBtn") || t.closest("#gwQuickStopSirenBtn")) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.__gwToggleSiren();
+    }
+  }, true);
+})();
+</script>
+<!-- GOWALI_POLICE_SIREN_V21_END -->
 </body>
 </html>
