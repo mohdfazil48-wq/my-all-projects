@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#075e54" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>gowali call app Messenger</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
@@ -245,29 +245,178 @@
       .send-btn { width: 42px !important; height: 42px !important; }
     }
   </style>
-<style id="gw-overlap-fix">
-  #gowaliFabDock {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 70px) !important;
-    right: 12px !important;
-    z-index: 99990 !important;
+<style id="gowali-ux-pro-v20">
+  /* Safe-area friendly WhatsApp header & zero horizontal overflow on narrow iPhones */
+  .side-head {
+    padding: calc(max(env(safe-area-inset-top, 0px), 8px) + 8px) 12px 10px !important;
   }
+  .chat-head {
+    padding: calc(max(env(safe-area-inset-top, 0px), 8px) + 6px) 12px 8px !important;
+  }
+  .sh-top {
+    flex-wrap: wrap !important;
+    row-gap: 6px !important;
+  }
+  .brand-title {
+    font-size: 15.5px !important;
+  }
+  .head-actions {
+    gap: 5px !important;
+    flex-wrap: wrap !important;
+  }
+  .pill-btn {
+    padding: 4px 9px !important;
+    font-size: 11.5px !important;
+  }
+
+  /* Sleek Quick Tools Strip under Sidebar Header (News, Alerts, App Guide, Safety) */
+  #gwQuickStrip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    background: #ecfdf5;
+    border-bottom: 1px solid #d1fae5;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  #gwQuickStrip::-webkit-scrollbar { display: none; }
+  .gw-qbtn {
+    border: 1px solid #a7f3d0;
+    background: #ffffff;
+    color: #065f46;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .gw-qbtn:active { transform: scale(0.95); }
+  .gw-qbtn.alerts-on {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #15803d;
+  }
+
+  /* Eliminate old overlapping floating buttons (moved into #gwQuickStrip) */
+  #gsAppFabBtn,
   #gowaliEnablePushBtn {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 128px) !important;
-    right: 12px !important;
-    z-index: 99988 !important;
-    padding: 7px 13px !important;
-    font-size: 12px !important;
-  }
-  .app-shell.in-chat ~ #gsAppFabBtn,
-  .app-shell.in-chat ~ #gowaliEnablePushBtn {
     display: none !important;
   }
-  #gsAppFabBtn {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
-    left: 12px !important;
+
+  /* Fix iOS Safari scroll flicker & give roomy bottom spacing */
+  .messages, #messagesBox {
+    content-visibility: visible !important;
+    contain-intrinsic-size: auto !important;
+    padding-bottom: 88px !important;
   }
-  .messages {
-    padding-bottom: 112px !important;
+
+  /* Clean Floating Safety Dock: Bottom-right on list, elevated in chat, hidden while typing */
+  #gowaliFabDock {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px) !important;
+    right: 12px !important;
+    z-index: 99990 !important;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .app-shell.in-chat ~ #gowaliFabDock {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 102px) !important;
+  }
+  body.kb-active #gowaliFabDock {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(16px) !important;
+  }
+
+  /* Flashing 1-Tap Stop Siren Pill on Main Dock */
+  #gwQuickStopSirenBtn {
+    display: none;
+    background: #dc2626;
+    color: #ffffff;
+    padding: 8px 12px;
+    font-size: 12px;
+    animation: gwSirenPulse 0.7s infinite alternate;
+  }
+  @keyframes gwSirenPulse {
+    from { background: #dc2626; box-shadow: 0 0 8px rgba(220,38,38,0.6); }
+    to   { background: #991b1b; box-shadow: 0 0 18px rgba(239,68,68,0.95); }
+  }
+
+  /* Universal Voice Note Bubble Player */
+  .gw-vn-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(7, 94, 84, 0.09);
+    border: 1px solid rgba(7, 94, 84, 0.16);
+    border-radius: 12px;
+    padding: 7px 11px;
+    margin-top: 4px;
+    min-width: 195px;
+  }
+  .gw-vn-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: #00a884;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gw-vn-meta {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    font-weight: 700;
+    color: #075e54;
+    line-height: 1.25;
+  }
+  .gw-vn-sub {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  /* Full-Screen In-App Photo Lightbox */
+  #gwPhotoLightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 320000;
+    background: rgba(2, 6, 23, 0.92);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #gwPhotoLightbox.open { display: flex; }
+  #gwPhotoLightbox img {
+    max-width: 96vw;
+    max-height: 86vh;
+    border-radius: 12px;
+    object-fit: contain;
+  }
+  #gwPhotoLightboxClose {
+    position: absolute;
+    top: calc(max(env(safe-area-inset-top, 12px), 12px) + 8px);
+    right: 16px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
   }
 </style>
 </head>
@@ -922,7 +1071,7 @@
           }
         }
       } catch (e) {}
-    }, 400);
+    }, 2500);
     function sendMessage(e) {
       e.preventDefault();
       if (!me) return;
@@ -1269,7 +1418,7 @@
         var ra = document.getElementById("remoteAudio");
         if (ra) { ra.muted = false; ra.volume = 1.0; ra.play().catch(function(){}); }
         var rv = document.getElementById("remoteVideo");
-        if (rv) { rv.muted = false; rv.volume = 1.0; }
+        if (rv) { rv.muted = true; rv.volume = 1.0; }
       } catch (e) {}
     }
 
@@ -1324,7 +1473,7 @@
         var ra = document.getElementById("remoteAudio");
         var rv = document.getElementById("remoteVideo");
         if (ev.track && ev.track.kind === "video" && rv) {
-          rv.muted = false;
+          rv.muted = true;
           rv.srcObject = streamToUse;
           rv.play().catch(function(){});
         }
@@ -2034,7 +2183,7 @@
         var poll = setInterval(function() {
           tries++;
           if (openCallFromQuery() || tries >= 25) clearInterval(poll);
-        }, 400);
+        }, 2500);
       })();
     </script>
     <script id="gowali-render-push-client">
@@ -2793,7 +2942,7 @@
             date: dateOnly,
             time: fullDateTime,
             ts: serverTs,
-            createdAt: serverTs,
+            createdAt: Date.now(),
             timestamp: Date.now()
           };
 
@@ -3831,5 +3980,814 @@
         }
       })();
     </script>
+<!-- GOWALI_V20_START -->
+<div id="gwPhotoLightbox" onclick="if(event.target===this)this.classList.remove('open')">
+  <button type="button" id="gwPhotoLightboxClose" onclick="document.getElementById('gwPhotoLightbox').classList.remove('open')">✕</button>
+  <img id="gwPhotoLightboxImg" src="" alt="Chat Photo" />
+</div>
+
+<script id="gowali-v20-master-engine">
+(function() {
+  if (window.__gowaliMasterV20) return;
+  window.__gowaliMasterV20 = true;
+
+  // -------------------------------------------------------------------------
+  // 1. iOS + ANDROID LOUD MEDIA WAV SYNTHESIZER (Bypasses iPhone Silent Mode)
+  // -------------------------------------------------------------------------
+  function forcePlaybackAudioSession() {
+    try {
+      if (navigator.audioSession) {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {}
+  }
+
+  function makeWavDataUri(sampleRate, durationSec, sampleFn) {
+    var numSamples = Math.max(1, Math.floor(sampleRate * durationSec));
+    var buffer = new ArrayBuffer(44 + numSamples * 2);
+    var view = new DataView(buffer);
+    function wStr(pos, s) {
+      for (var i = 0; i < s.length; i++) view.setUint8(pos + i, s.charCodeAt(i));
+    }
+    wStr(0, "RIFF");
+    view.setUint32(4, 36 + numSamples * 2, true);
+    wStr(8, "WAVE");
+    wStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    wStr(36, "data");
+    view.setUint32(40, numSamples * 2, true);
+
+    var state = { p1: 0, p2: 0 };
+    for (var n = 0; n < numSamples; n++) {
+      var s = sampleFn(n / sampleRate, durationSec, sampleRate, state);
+      var clamped = Math.max(-1, Math.min(1, s));
+      view.setInt16(44 + n * 2, clamped < 0 ? clamped * 0x8000 : clamped * 0x7FFF, true);
+    }
+
+    var bytes = new Uint8Array(buffer);
+    var bin = "";
+    var chunk = 8192;
+    for (var b = 0; b < bytes.length; b += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(b, b + chunk));
+    }
+    return "data:audio/wav;base64," + btoa(bin);
+  }
+
+  var cachedSirenUri = "";
+  var cachedRingUri = "";
+  var cachedSilentUri = "";
+
+  function getSirenWavUri() {
+    if (cachedSirenUri) return cachedSirenUri;
+    cachedSirenUri = makeWavDataUri(16000, 1.4, function(t, dur, sr, st) {
+      var sweep = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / dur);
+      var freq1 = 680 + 920 * sweep;
+      var freq2 = freq1 * 1.008;
+      st.p1 += (2 * Math.PI * freq1) / sr;
+      st.p2 += (2 * Math.PI * freq2) / sr;
+      var raw = 0.64 * Math.sin(st.p1) + 0.28 * Math.sin(2 * st.p1) + 0.16 * Math.sin(3 * st.p1) + 0.14 * Math.sin(st.p2);
+      var env = 1;
+      if (t < 0.015) env = t / 0.015;
+      else if (dur - t < 0.015) env = (dur - t) / 0.015;
+      return Math.tanh(raw * 1.45) * 0.96 * env;
+    });
+    return cachedSirenUri;
+  }
+
+  function getRingWavUri() {
+    if (cachedRingUri) return cachedRingUri;
+    var notes = [587.33, 739.99, 880.0, 1174.66, 880.0, 1174.66, 987.77, 880.0, 739.99];
+    cachedRingUri = makeWavDataUri(16000, 2.4, function(t, dur, sr, st) {
+      if (t >= 1.62) return 0;
+      var step = 0.18;
+      var idx = Math.min(notes.length - 1, Math.floor(t / step));
+      var localT = t - idx * step;
+      var f = notes[idx];
+      st.p1 = 2 * Math.PI * f * localT;
+      var decay = Math.exp(-localT * 11.5);
+      var attack = localT < 0.008 ? (localT / 0.008) : 1;
+      var wave = 0.72 * Math.sin(st.p1) + 0.24 * Math.sin(2 * st.p1) + 0.08 * Math.sin(3 * st.p1);
+      return Math.tanh(wave * 1.3) * 0.94 * attack * decay;
+    });
+    return cachedRingUri;
+  }
+
+  function getSilentWavUri() {
+    if (cachedSilentUri) return cachedSilentUri;
+    cachedSilentUri = makeWavDataUri(8000, 0.25, function() { return 0.00005; });
+    return cachedSilentUri;
+  }
+
+  function ensureAudioEl(id, loopFlag) {
+    var el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement("audio");
+      el.id = id;
+      el.playsInline = true;
+      el.setAttribute("playsinline", "");
+      el.preload = "auto";
+      el.style.display = "none";
+      document.body.appendChild(el);
+    }
+    el.loop = !!loopFlag;
+    return el;
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. GUARANTEED POLICE SIREN & FAKE CALL ENGINE
+  // -------------------------------------------------------------------------
+  var sirenPlaying = false;
+  var sirenVibTimer = null;
+  var sirenWebCtx = null;
+  var sirenWebTimer = null;
+
+  function syncSirenButtons() {
+    var hubBtn = document.getElementById("gowaliSirenBtn");
+    var dockStopBtn = document.getElementById("gwQuickStopSirenBtn");
+    if (hubBtn) {
+      hubBtn.textContent = sirenPlaying ? "🔇 Stop Siren" : "🔊 Police Siren";
+      hubBtn.style.background = sirenPlaying ? "#dc2626" : "#9a3412";
+    }
+    if (dockStopBtn) {
+      dockStopBtn.style.display = sirenPlaying ? "inline-flex" : "none";
+    }
+  }
+
+  window.__gwStopSiren = function() {
+    sirenPlaying = false;
+    try {
+      var a = document.getElementById("gwSirenAudioEl");
+      if (a) { a.pause(); a.currentTime = 0; }
+    } catch (e) {}
+    if (sirenVibTimer) { clearInterval(sirenVibTimer); sirenVibTimer = null; }
+    if (sirenWebTimer) { clearInterval(sirenWebTimer); sirenWebTimer = null; }
+    if (sirenWebCtx) { try { sirenWebCtx.close(); } catch (e) {} sirenWebCtx = null; }
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    syncSirenButtons();
+  };
+
+  window.__gwToggleSiren = function() {
+    if (sirenPlaying) {
+      window.__gwStopSiren();
+      return;
+    }
+    forcePlaybackAudioSession();
+    sirenPlaying = true;
+    syncSirenButtons();
+
+    var a = ensureAudioEl("gwSirenAudioEl", true);
+    a.src = getSirenWavUri();
+    a.muted = false;
+    a.volume = 1.0;
+    var playPromise = a.play();
+    if (playPromise && playPromise.catch) {
+      playPromise.catch(function() {});
+    }
+
+    // Dual WebAudio booster for desktop/Android maximum loudness
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        sirenWebCtx = new AC();
+        sirenWebCtx.resume().then(function() {
+          if (!sirenPlaying || !sirenWebCtx) return;
+          var osc = sirenWebCtx.createOscillator();
+          var g = sirenWebCtx.createGain();
+          osc.type = "sawtooth";
+          g.gain.value = 0.35;
+          osc.connect(g);
+          g.connect(sirenWebCtx.destination);
+          osc.start();
+          function sweep() {
+            if (!sirenWebCtx || !sirenPlaying) return;
+            var t0 = sirenWebCtx.currentTime;
+            osc.frequency.cancelScheduledValues(t0);
+            osc.frequency.setValueAtTime(680, t0);
+            osc.frequency.linearRampToValueAtTime(1600, t0 + 0.7);
+            osc.frequency.linearRampToValueAtTime(680, t0 + 1.4);
+          }
+          sweep();
+          sirenWebTimer = setInterval(sweep, 1400);
+        }).catch(function() {});
+      }
+    } catch (e) {}
+
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate([500, 200, 500]);
+        sirenVibTimer = setInterval(function() {
+          if (sirenPlaying && navigator.vibrate) navigator.vibrate([500, 200, 500]);
+        }, 1400);
+      }
+    } catch (e) {}
+  };
+
+  var fakeWaitTimer = null;
+  var fakeVibTimer = null;
+  var fakeTalkTimer = null;
+  var fakeTalkSecs = 0;
+
+  function getFakeStatusEl() {
+    var scr = document.getElementById("gowaliFakeCallScreen");
+    if (!scr) return null;
+    var topBox = scr.firstElementChild;
+    return topBox ? topBox.firstElementChild : null;
+  }
+
+  window.__gwStopFakeRing = function() {
+    if (fakeWaitTimer) { clearTimeout(fakeWaitTimer); fakeWaitTimer = null; }
+    if (fakeVibTimer) { clearInterval(fakeVibTimer); fakeVibTimer = null; }
+    if (fakeTalkTimer) { clearInterval(fakeTalkTimer); fakeTalkTimer = null; }
+    try {
+      var fa = document.getElementById("gwFakeRingAudioEl");
+      if (fa) { fa.pause(); fa.currentTime = 0; }
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    var scr = document.getElementById("gowaliFakeCallScreen");
+    if (scr) scr.style.display = "none";
+    var accBtn = document.getElementById("gowaliFakeAccept");
+    if (accBtn) accBtn.style.display = "inline-block";
+    var st = getFakeStatusEl();
+    if (st) { st.textContent = "Incoming Call..."; st.style.color = "#94a3b8"; }
+  };
+
+  window.__gwTriggerFakeCall = function() {
+    window.__gwStopFakeRing();
+    forcePlaybackAudioSession();
+
+    // Unlock HTML5 Audio element synchronously during user tap
+    var fa = ensureAudioEl("gwFakeRingAudioEl", true);
+    fa.src = getSilentWavUri();
+    fa.volume = 0.02;
+    fa.play().catch(function() {});
+
+    var modal = document.getElementById("gowaliSafetyModal");
+    if (modal) modal.style.display = "none";
+
+    var toast = document.getElementById("gowaliFastToast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "gowaliFastToast";
+      document.body.appendChild(toast);
+    }
+    toast.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,18px) + 56px);left:50%;transform:translateX(-50%);z-index:350000;background:#0f172a;color:#fff;border:2px solid #6366f1;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,0.4);text-align:center;";
+    toast.textContent = "📞 Fake Call 5 second mein ring hogi...";
+    toast.style.display = "block";
+    setTimeout(function() { toast.style.display = "none"; }, 4000);
+
+    fakeWaitTimer = setTimeout(function() {
+      var scr = document.getElementById("gowaliFakeCallScreen");
+      if (scr) scr.style.display = "flex";
+      var accBtn = document.getElementById("gowaliFakeAccept");
+      if (accBtn) accBtn.style.display = "inline-block";
+      var st = getFakeStatusEl();
+      if (st) { st.textContent = "Incoming Call..."; st.style.color = "#94a3b8"; }
+
+      fa.pause();
+      fa.src = getRingWavUri();
+      fa.loop = true;
+      fa.muted = false;
+      fa.volume = 1.0;
+      fa.play().catch(function() {});
+
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate([450, 200, 450]);
+          fakeVibTimer = setInterval(function() {
+            if (navigator.vibrate) navigator.vibrate([450, 200, 450]);
+          }, 1600);
+        }
+      } catch (e) {}
+    }, 5000);
+  };
+
+  window.__gwAcceptFakeCall = function() {
+    if (fakeVibTimer) { clearInterval(fakeVibTimer); fakeVibTimer = null; }
+    try {
+      var fa = document.getElementById("gwFakeRingAudioEl");
+      if (fa) { fa.pause(); fa.currentTime = 0; }
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+
+    var accBtn = document.getElementById("gowaliFakeAccept");
+    if (accBtn) accBtn.style.display = "none";
+
+    fakeTalkSecs = 0;
+    var st = getFakeStatusEl();
+    function tickCall() {
+      fakeTalkSecs++;
+      var m = Math.floor(fakeTalkSecs / 60);
+      var s = fakeTalkSecs % 60;
+      if (st) {
+        st.style.color = "#4ade80";
+        st.textContent = "🟢 Connected • " + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+    }
+    tickCall();
+    if (fakeTalkTimer) clearInterval(fakeTalkTimer);
+    fakeTalkTimer = setInterval(tickCall, 1000);
+  };
+
+  // Capture-phase interceptor so old broken WebAudio handlers never fire
+  window.addEventListener("click", function(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    if (t.closest("#gowaliSirenBtn") || t.closest("#gwQuickStopSirenBtn")) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      window.__gwToggleSiren();
+      return;
+    }
+    if (t.closest("#gowaliFakeCallBtn")) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      window.__gwTriggerFakeCall();
+      return;
+    }
+    if (t.closest("#gowaliFakeAccept")) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      window.__gwAcceptFakeCall();
+      return;
+    }
+    if (t.closest("#gowaliFakeDecline")) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      window.__gwStopFakeRing();
+      return;
+    }
+    if (t.closest("#gowaliQuickSafeBtn") || t.closest("#gowaliAllClearHubBtn")) {
+      window.__gwStopSiren();
+    }
+  }, true);
+
+  // -------------------------------------------------------------------------
+  // 3. WEBRTC CALLING FIXES (Loud Ringtone + Outgoing Call Background Push)
+  // -------------------------------------------------------------------------
+  var origPlayTone = window.playTone;
+  window.playTone = function(isRing) {
+    if (isRing) {
+      forcePlaybackAudioSession();
+      try {
+        var ca = ensureAudioEl("gwCallRingAudioEl", true);
+        if (ca.paused) {
+          ca.src = getRingWavUri();
+          ca.muted = false;
+          ca.volume = 1.0;
+          ca.play().catch(function() {});
+        }
+      } catch (e) {}
+    }
+    if (typeof origPlayTone === "function") origPlayTone(isRing);
+  };
+
+  var origStopRing = window.stopRingAndVib;
+  window.stopRingAndVib = function() {
+    try {
+      var ca = document.getElementById("gwCallRingAudioEl");
+      if (ca) { ca.pause(); ca.currentTime = 0; }
+    } catch (e) {}
+    if (typeof origStopRing === "function") origStopRing();
+  };
+
+  // Hook Firestore DocumentReference.prototype.set so outgoing calls trigger Push Notification
+  var hookDocSetTimer = setInterval(function() {
+    if (typeof firebase !== "undefined" && firebase.firestore && firebase.firestore.DocumentReference) {
+      clearInterval(hookDocSetTimer);
+      var proto = firebase.firestore.DocumentReference.prototype;
+      if (!proto.__gwCallPushHooked) {
+        proto.__gwCallPushHooked = true;
+        var origSet = proto.set;
+        proto.set = function(data) {
+          var ref = this;
+          var res = origSet.apply(ref, arguments);
+          try {
+            if (ref && ref.parent && ref.parent.id === "calls" && data && data.status === "ringing" && data.calleePhone10) {
+              if (typeof window.notifyIncomingCallPush === "function") {
+                window.notifyIncomingCallPush(data.calleePhone10, !!data.isVideo, ref.id);
+              }
+            }
+          } catch (e) {}
+          return res;
+        };
+      }
+    }
+  }, 300);
+
+  // Throttle 5-second push subscription spam to once every 10 minutes
+  var lastPushRegTs = 0;
+  var origRegPush = window.registerGowaliPushSubscription;
+  if (typeof origRegPush === "function") {
+    window.registerGowaliPushSubscription = function() {
+      var now = Date.now();
+      if (now - lastPushRegTs < 600000) return;
+      lastPushRegTs = now;
+      return origRegPush.apply(this, arguments);
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. UNIVERSAL CROSS-PLATFORM WAV VOICE RECORDER & SAFE MESSAGE RENDERER
+  // -------------------------------------------------------------------------
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatSafeMessageText(rawText) {
+    var safe = escapeHtml(rawText);
+    if (safe.indexOf("https://maps.google.com/?q=") !== -1) {
+      var isSos  = safe.indexOf("EMERGENCY SOS") !== -1;
+      var isSafe = safe.indexOf("ALL CLEAR") !== -1;
+      var bg  = isSos ? "#dc2626" : (isSafe ? "#16a34a" : "#0f766e");
+      var lbl = isSos ? "🚨 Track Emergency GPS Map" : (isSafe ? "✅ View Safe Location" : "📍 Open Live GPS Map");
+      safe = safe.replace(
+        /(https:\/\/maps\.google\.com\/\?q=[0-9.,-]+)/g,
+        '<br><a href="$1" target="_blank" rel="noopener noreferrer" class="gw-map-cta" style="background:' + bg + ';">' + lbl + '</a>'
+      );
+    }
+    return safe;
+  }
+
+  window.__gwOpenPhoto = function(src) {
+    if (!src) return;
+    var lb = document.getElementById("gwPhotoLightbox");
+    var im = document.getElementById("gwPhotoLightboxImg");
+    if (lb && im) {
+      im.src = src;
+      lb.classList.add("open");
+    }
+  };
+
+  var activeVnAudio = null;
+  var activeVnBtn = null;
+  var activeVnSub = null;
+
+  window.playVoiceBubble = function(btn) {
+    if (!btn) return;
+    var src = btn.getAttribute("data-audio");
+    if (!src) return;
+    forcePlaybackAudioSession();
+
+    var subEl = btn.parentNode ? btn.parentNode.querySelector(".gw-vn-sub") : null;
+
+    if (activeVnAudio && activeVnBtn === btn && !activeVnAudio.paused) {
+      activeVnAudio.pause();
+      btn.textContent = "▶";
+      if (subEl) subEl.textContent = "Paused • Tap to resume";
+      return;
+    }
+
+    if (activeVnAudio && activeVnBtn === btn && activeVnAudio.paused && activeVnAudio.currentTime > 0) {
+      activeVnAudio.play().catch(function() {});
+      btn.textContent = "⏸";
+      return;
+    }
+
+    if (activeVnAudio) {
+      try { activeVnAudio.pause(); } catch (e) {}
+      if (activeVnBtn) activeVnBtn.textContent = "▶";
+      if (activeVnSub) activeVnSub.textContent = "Tap to play";
+    }
+
+    var aud = new Audio(src);
+    aud.playsInline = true;
+    aud.preload = "auto";
+    activeVnAudio = aud;
+    activeVnBtn = btn;
+    activeVnSub = subEl;
+    btn.textContent = "⏸";
+    if (subEl) subEl.textContent = "Playing... 0:00";
+
+    aud.ontimeupdate = function() {
+      if (!subEl) return;
+      var cur = Math.floor(aud.currentTime || 0);
+      var m = Math.floor(cur / 60);
+      var s = cur % 60;
+      subEl.textContent = "Playing • " + m + ":" + (s < 10 ? "0" : "") + s;
+    };
+    aud.onended = function() {
+      btn.textContent = "▶";
+      if (subEl) subEl.textContent = "Tap to replay";
+    };
+    aud.onerror = function() {
+      btn.textContent = "▶";
+      if (subEl) subEl.textContent = "Unsupported older audio";
+    };
+    aud.play().catch(function(err) {
+      btn.textContent = "▶";
+      if (subEl) subEl.textContent = "Tap again to play";
+    });
+  };
+
+  window.subscribeMessages = function(chatId) {
+    if (window.unsubMessages) { try { window.unsubMessages(); } catch (e) {} }
+    var box = document.getElementById("messagesBox");
+    if (!box || !window.db) return;
+    box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:40px;font-size:13px;">Loading messages...</div>';
+
+    window.unsubMessages = window.db.collection("chats").doc(chatId).collection("messages")
+      .orderBy("createdAt", "asc")
+      .limitToLast(100)
+      .onSnapshot(function(snap) {
+        if (snap.empty) {
+          box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.88);padding:9px 14px;border-radius:12px;align-self:center;">🔒 Messages & calls are private to Gowali Messenger. Say Assalam-o-Alaikum!</div>';
+          return;
+        }
+        var html = "";
+        var myP10 = (window.me && window.me.phone10) ? window.norm10(window.me.phone10) : "";
+
+        snap.forEach(function(doc) {
+          var m = doc.data() || {};
+          var hasText = !!(m.text && String(m.text).trim().length > 0);
+          var hasImg  = !!(m.image && String(m.image).length > 30);
+          var hasAud  = !!(m.audio && String(m.audio).length > 30);
+          if (!hasText && !hasImg && !hasAud) return;
+
+          var mine = window.norm10(m.phone10 || m.phone) === myP10;
+          var msgTs = (m.createdAt && typeof m.createdAt.toMillis === "function") ? m.createdAt.toMillis() : Number(m.createdAt || 0);
+          if (!mine && msgTs > (window.bootTs || 0) && typeof window.notifyIncoming === "function") {
+            window.notifyIncoming(m.sender || "New Message", hasText ? m.text : (hasAud ? "🎤 Voice message" : "📷 Photo"), doc.id);
+          }
+
+          var rawSender = String(m.sender || "Member");
+          var jsSafeSender = rawSender.replace(/\\/g, "").replace(/'/g, "").replace(/"/g, "");
+          var rawSnippet = hasText ? String(m.text) : (hasAud ? "🎤 Voice message" : "📷 Photo");
+          var jsSafeSnippet = rawSnippet.replace(/\\/g, "").replace(/'/g, "").replace(/"/g, "").replace(/\r?\n/g, " ").slice(0, 45);
+          var canDel = mine || window.isAdmin;
+
+          html += '<div class="msg ' + (mine ? 'mine' : '') + '" data-gw-v14="1">' +
+            '<div class="m-head"><span>' + (mine ? 'You' : escapeHtml(rawSender)) + '</span>' +
+              '<div style="display:flex;gap:8px;">' +
+                '<button type="button" class="mini-act" onclick="setReply(\'' + escapeHtml(jsSafeSender) + '\', \'' + escapeHtml(jsSafeSnippet) + '\')">Reply</button>' +
+                (canDel ? '<button type="button" class="mini-act" style="color:#dc2626;" onclick="deleteMessage(\'' + doc.id + '\')">🗑️ Del</button>' : '') +
+              '</div></div>' +
+            (m.reply ? '<div class="m-quote"><strong>' + escapeHtml(m.reply.sender) + ':</strong> ' + escapeHtml(m.reply.text) + '</div>' : '') +
+            (hasImg ? '<img src="' + escapeHtml(m.image) + '" class="m-img" onclick="window.__gwOpenPhoto(this.src)" />' : '') +
+            (hasAud ? (
+              '<div class="gw-vn-wrap">' +
+                '<button type="button" class="gw-vn-btn" data-audio="' + escapeHtml(m.audio) + '" onclick="playVoiceBubble(this)">▶</button>' +
+                '<div class="gw-vn-meta"><span>🎤 Voice Message</span><span class="gw-vn-sub">Tap to play</span></div>' +
+              '</div>'
+            ) : '') +
+            (hasText ? '<div class="m-text">' + formatSafeMessageText(m.text) + '</div>' : '') +
+            '<div class="m-foot"><span>' + escapeHtml(m.time || '') + '</span>' + (mine ? '<span class="ticks">✓✓</span>' : '') + '</div>' +
+          '</div>';
+        });
+        box.innerHTML = html;
+        box.scrollTop = box.scrollHeight;
+      });
+  };
+
+  // Zero-feedback Universal 8kHz WAV Voice Recorder (Plays on 100% iPhones & Androids)
+  var recCtx = null, recStream = null, recProc = null, recSrc = null, recMute = null;
+  var recChunks = [], recTmr = null, recSec = 0, recActive = false;
+
+  function cleanRecorder() {
+    recActive = false;
+    if (recTmr) { clearInterval(recTmr); recTmr = null; }
+    var bar = document.getElementById("recBar");
+    var btn = document.getElementById("micBtn");
+    var tEl = document.getElementById("recTimer");
+    if (bar) bar.classList.remove("open");
+    if (btn) btn.classList.remove("recording");
+    if (tEl) tEl.textContent = "0:00";
+    try { if (recProc) recProc.disconnect(); } catch (e) {}
+    try { if (recMute) recMute.disconnect(); } catch (e) {}
+    try { if (recSrc) recSrc.disconnect(); } catch (e) {}
+    try { if (recStream) recStream.getTracks().forEach(function(t) { t.stop(); }); } catch (e) {}
+    try { if (recCtx && recCtx.state !== "closed") recCtx.close(); } catch (e) {}
+    recProc = null; recMute = null; recSrc = null; recStream = null; recCtx = null;
+  }
+
+  function buildMonoWav8k(chunks, inRate) {
+    var total = 0;
+    for (var i = 0; i < chunks.length; i++) total += chunks[i].length;
+    var merged = new Float32Array(total);
+    var off = 0;
+    for (var j = 0; j < chunks.length; j++) {
+      merged.set(chunks[j], off);
+      off += chunks[j].length;
+    }
+    var outRate = 8000;
+    var ratio = inRate / outRate;
+    var outLen = Math.max(1, Math.floor(merged.length / ratio));
+    return makeWavDataUri(outRate, outLen / outRate, function(t) {
+      var idx = Math.min(merged.length - 1, Math.floor(t * inRate));
+      return merged[idx] * 1.15;
+    });
+  }
+
+  window.startVoiceRecording = function() {
+    if (!window.me) { if (window.openModal) window.openModal("loginModal"); return; }
+    if (recActive) { window.stopVoiceRecording(true); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert("Voice recording ke liye HTTPS Safari ya Chrome use karein.");
+      return;
+    }
+
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      .then(function(stream) {
+        recStream = stream;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        recCtx = new AC();
+        if (recCtx.state === "suspended") recCtx.resume();
+
+        recChunks = [];
+        recSrc = recCtx.createMediaStreamSource(stream);
+        recProc = recCtx.createScriptProcessor(4096, 1, 1);
+        recMute = recCtx.createGain();
+        recMute.gain.value = 0; // Prevents live speaker echo while recording!
+
+        recProc.onaudioprocess = function(ev) {
+          if (!recActive) return;
+          recChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+        };
+
+        recSrc.connect(recProc);
+        recProc.connect(recMute);
+        recMute.connect(recCtx.destination);
+
+        recActive = true;
+        recSec = 0;
+        var tEl = document.getElementById("recTimer");
+        var bar = document.getElementById("recBar");
+        var btn = document.getElementById("micBtn");
+        if (tEl) tEl.textContent = "0:00";
+        if (bar) bar.classList.add("open");
+        if (btn) btn.classList.add("recording");
+
+        recTmr = setInterval(function() {
+          recSec++;
+          var m = Math.floor(recSec / 60), s = recSec % 60;
+          if (tEl) tEl.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+          if (recSec >= 35) window.stopVoiceRecording(true);
+        }, 1000);
+      })
+      .catch(function(err) {
+        cleanRecorder();
+        alert("Microphone permission allow karein: " + err.message);
+      });
+  };
+
+  window.stopVoiceRecording = function(sendNow) {
+    if (!recActive) { cleanRecorder(); return; }
+    var sr = recCtx ? recCtx.sampleRate : 44100;
+    var copyChunks = recChunks.slice();
+    recChunks = [];
+    cleanRecorder();
+
+    if (!sendNow || !copyChunks.length || !window.db || !window.me) return;
+    var wavData = buildMonoWav8k(copyChunks, sr);
+    var room = window.activeChatId;
+    var rep = window.replyObj || null;
+    if (window.clearReply) window.clearReply();
+
+    var stamp = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " +
+                new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+    window.db.collection("chats").doc(room).collection("messages").add({
+      sender: window.me.name,
+      phone: window.me.phone,
+      phone10: window.me.phone10,
+      text: "",
+      audio: wavData,
+      reply: rep,
+      time: stamp,
+      createdAt: Date.now()
+    }).catch(function(err) {
+      alert("Voice note upload failed: " + err.message);
+    });
+  };
+
+  // -------------------------------------------------------------------------
+  // 5. HEADER QUICK TOOLS BAR, NEWS FIX & KEYBOARD UX SMOOTHNESS
+  // -------------------------------------------------------------------------
+  function mountCleanUX() {
+    // A) Mount Quick Tools Strip below .side-head (Restores News + Clean Alerts + App Guide + Safety)
+    var sideHead = document.querySelector(".side-head");
+    if (sideHead && !document.getElementById("gwQuickStrip")) {
+      var strip = document.createElement("div");
+      strip.id = "gwQuickStrip";
+      strip.innerHTML = [
+        '<button type="button" class="gw-qbtn" id="gwTopNewsBtn">📰 News</button>',
+        '<button type="button" class="gw-qbtn" id="gwTopAlertsBtn">🔔 Alerts</button>',
+        '<button type="button" class="gw-qbtn" id="gwTopAppBtn">📲 App Guide</button>',
+        '<button type="button" class="gw-qbtn" id="gwTopSafetyBtn">🛡️ Safety Hub</button>'
+      ].join("");
+      sideHead.insertAdjacentElement("afterend", strip);
+
+      // Fix orphaned News Modal open & close events
+      var newsModal = document.getElementById("gsNewsModal");
+      var newsClose = document.getElementById("gsNewsClose");
+      document.getElementById("gwTopNewsBtn").addEventListener("click", function() {
+        if (newsModal) newsModal.classList.add("open");
+      });
+      if (newsClose && newsModal) {
+        newsClose.onclick = function() { newsModal.classList.remove("open"); };
+        newsModal.onclick = function(ev) { if (ev.target === newsModal) newsModal.classList.remove("open"); };
+      }
+
+      // App Guide Modal trigger
+      document.getElementById("gwTopAppBtn").addEventListener("click", function() {
+        var appModal = document.getElementById("gsAppModal");
+        if (appModal) appModal.classList.add("open");
+      });
+
+      // Safety Hub trigger
+      document.getElementById("gwTopSafetyBtn").addEventListener("click", function() {
+        var sBtn = document.getElementById("gowaliSafetyBtn");
+        if (sBtn) sBtn.click();
+      });
+
+      // Alerts status sync & 1-tap activation
+      var topAlertsBtn = document.getElementById("gwTopAlertsBtn");
+      function syncTopAlertsLabel() {
+        if (!topAlertsBtn) return;
+        if (!("Notification" in window)) {
+          topAlertsBtn.textContent = "📲 Add to Home";
+          topAlertsBtn.classList.remove("alerts-on");
+        } else if (Notification.permission === "granted") {
+          topAlertsBtn.textContent = "🔔 Alerts ON";
+          topAlertsBtn.classList.add("alerts-on");
+        } else if (Notification.permission === "denied") {
+          topAlertsBtn.textContent = "🔕 Alerts Blocked";
+          topAlertsBtn.classList.remove("alerts-on");
+        } else {
+          topAlertsBtn.textContent = "🔔 Enable Alerts";
+          topAlertsBtn.classList.remove("alerts-on");
+        }
+      }
+      syncTopAlertsLabel();
+      setInterval(syncTopAlertsLabel, 4000);
+
+      topAlertsBtn.addEventListener("click", function() {
+        if (!("Notification" in window)) {
+          var appModal = document.getElementById("gsAppModal");
+          if (appModal) appModal.classList.add("open");
+          return;
+        }
+        var hiddenPushBtn = document.getElementById("gowaliEnablePushBtn");
+        if (hiddenPushBtn) {
+          hiddenPushBtn.click();
+          setTimeout(syncTopAlertsLabel, 1500);
+        }
+      });
+    }
+
+    // B) Add 1-Tap Stop Siren button inside #gowaliFabDock so user can stop siren anywhere
+    var fabDock = document.getElementById("gowaliFabDock");
+    if (fabDock && !document.getElementById("gwQuickStopSirenBtn")) {
+      var stopBtn = document.createElement("button");
+      stopBtn.id = "gwQuickStopSirenBtn";
+      stopBtn.type = "button";
+      stopBtn.className = "gw-dock-btn";
+      stopBtn.textContent = "🔇 Stop Siren";
+      fabDock.insertBefore(stopBtn, fabDock.firstChild);
+    }
+
+    // C) Mobile Keyboard Auto-Roominess (toggles body.kb-active & scrolls chat smoothly)
+    document.addEventListener("focusin", function(ev) {
+      if (ev.target && (ev.target.id === "msgInput" || ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) {
+        document.body.classList.add("kb-active");
+        setTimeout(function() {
+          var box = document.getElementById("messagesBox");
+          if (box) box.scrollTop = box.scrollHeight;
+        }, 220);
+      }
+    });
+    document.addEventListener("focusout", function() {
+      setTimeout(function() {
+        var ae = document.activeElement;
+        if (!ae || (ae.tagName !== "INPUT" && ae.tagName !== "TEXTAREA")) {
+          document.body.classList.remove("kb-active");
+        }
+      }, 120);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() { setTimeout(mountCleanUX, 150); });
+  } else {
+    setTimeout(mountCleanUX, 150);
+  }
+})();
+</script>
+<!-- GOWALI_V20_END -->
 </body>
 </html>
