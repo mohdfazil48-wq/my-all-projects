@@ -1,0 +1,7 @@
+{
+  "camera_source": "0",
+  "bark_key": "YOUR_BARK_DEVICE_KEY",
+  "bark_server": "https://api.day.app",
+  "cooldown_seconds": 15,
+  "confidence_threshold": 0.45
+}
