@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laptop Intruder Guard — Face ID</title>
+  <title>Laptop Intruder Guard — UP Police Siren</title>
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
   <style>
     :root { --bg:#090d16; --card:#121927; --border:#233047; --text:#e2e8f0; --muted:#94a3b8; --accent:#22c55e; --danger:#ef4444; --warn:#f59e0b; }
@@ -33,8 +33,8 @@
     .logs { max-height:165px; overflow-y:auto; font-size:.82rem; display:grid; gap:6px; margin-top:8px; }
     .log-item { padding:7px 10px; background:#090d16; border-left:3px solid var(--accent); border-radius:6px; }
     #guardOverlay { position:fixed; inset:0; background:#000; z-index:9999; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; }
-    #guardOverlay.alarm { background:#450a0a; animation:flash .45s infinite alternate; }
-    @keyframes flash { from { background:#450a0a; } to { background:#b91c1c; } }
+    #guardOverlay.alarm { background:#1e1b4b; animation:policeFlash .28s infinite alternate; }
+    @keyframes policeFlash { from { background:#7f1d1d; } to { background:#1d4ed8; } }
     .unlock-box { background:rgba(9,13,22,.94); border:1px solid #334155; padding:24px; border-radius:14px; width:320px; }
   </style>
 </head>
@@ -42,7 +42,7 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>LAPTOP INTRUDER GUARD <span style="color:var(--accent);font-size:.85rem;">| Owner Face ID</span></h1>
+        <h1>LAPTOP INTRUDER GUARD <span style="color:var(--accent);font-size:.85rem;">| UP Police Siren</span></h1>
         <div id="faceModelStatus" style="font-size:.8rem;color:var(--muted);margin-top:3px;">Loading Face Recognition AI...</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
@@ -55,7 +55,7 @@
       <div class="card">
         <strong>1. Owner Face Registration (Sirf Aapko Pehchanega)</strong>
         <p style="font-size:.82rem;color:var(--muted);margin:6px 0 10px;">
-          Apna chehra register karein (1–3 angles). Aapko dekh kar guard auto-unlock ho jayega; kisi aur ko dekh kar tez siren bajega.
+          Apna chehra register karein (1–3 angles). Aapko dekh kar guard auto-unlock ho jayega; kisi aur ko dekh kar UP Police siren bajega.
         </p>
         <div class="btns" style="margin-top:0;">
           <button class="primary" onclick="captureOwnerFace()">Register / Add My Face</button>
@@ -69,7 +69,7 @@
         <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px;">
           <strong>2. Active Tripwire Sensors</strong>
           <label class="chk"><input type="checkbox" id="sWake" checked /> <strong>Keep Screen Awake (Wake-Lock)</strong></label>
-          <label class="chk"><input type="checkbox" id="sLoud" checked /> Max-Volume Laptop Speaker Siren</label>
+          <label class="chk"><input type="checkbox" id="sLoud" checked /> <strong>Max-Volume UP Police PCR Siren</strong></label>
           <label class="chk"><input type="checkbox" id="sMouse" checked /> Mouse / Trackpad (If Not Owner)</label>
           <label class="chk"><input type="checkbox" id="sKey" checked /> Keyboard Press (If Not Owner)</label>
           <label class="chk"><input type="checkbox" id="sTab" checked /> Tab Switch / Minimize / Esc</label>
@@ -93,7 +93,7 @@
         <input id="barkKey" type="password" placeholder="Optional — Leave blank for laptop-only siren" />
         <div class="btns">
           <button onclick="saveSettings()">Save Settings</button>
-          <button id="testSirenBtn" class="warn" onclick="toggleTestSiren()">Test Laptop Siren</button>
+          <button id="testSirenBtn" class="warn" onclick="toggleTestSiren()">Test UP Police Siren</button>
         </div>
 
         <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;">
@@ -105,20 +105,20 @@
     </div>
 
     <div class="card">
-      <button class="primary" style="width:100%;padding:14px;font-size:1.05rem;" onclick="startArming()">ARM LAPTOP GUARD (FACE ID + WAKE-LOCK)</button>
+      <button class="primary" style="width:100%;padding:14px;font-size:1.05rem;" onclick="startArming()">ARM LAPTOP GUARD (UP POLICE SIREN)</button>
     </div>
   </div>
 
   <div id="guardOverlay">
     <div id="sleepMsg" style="color:#475569;font-size:.9rem;margin-bottom:18px;"></div>
     <div id="alarmBanner" style="display:none;margin-bottom:18px;">
-      <div style="font-size:1.75rem;font-weight:900;color:#fff;letter-spacing:.5px;">UNKNOWN INTRUDER ALERT!</div>
-      <div id="triggerReason" style="color:#fecaca;margin-top:6px;font-size:1rem;font-weight:600;"></div>
+      <div style="font-size:1.85rem;font-weight:900;color:#fff;letter-spacing:1px;">UP POLICE INTRUDER ALERT!</div>
+      <div id="triggerReason" style="color:#fef08a;margin-top:6px;font-size:1rem;font-weight:700;"></div>
     </div>
     <div class="unlock-box">
       <div style="font-weight:700;margin-bottom:6px;">Look at Camera or Enter PIN</div>
       <input id="pinInput" type="password" placeholder="PIN" style="text-align:center;font-size:1.2rem;letter-spacing:4px;" />
-      <button class="danger" style="width:100%;margin-top:12px;" onclick="disarmGuard('Admin PIN')">DISARM WITH PIN</button>
+      <button class="danger" style="width:100%;margin-top:12px;" onclick="disarmGuard('Admin PIN')">STOP SIREN & DISARM</button>
     </div>
   </div>
 
@@ -285,34 +285,67 @@
       fetch(url, { mode: 'no-cors' }).catch(() => {});
     }
 
+    // Authentic UP Police PCR / Dial-112 Multi-Mode Siren (Hi-Lo + Wail + Yelp)
     function startSirenAudio(force = false) {
       if (!force && !document.getElementById('sLoud').checked) return;
       if (sirenTimer) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const hornBoost = audioCtx.createBiquadFilter();
+        hornBoost.type = 'peaking';
+        hornBoost.frequency.value = 1350;
+        hornBoost.Q.value = 1.8;
+        hornBoost.gain.value = 9;
+
+        const compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -10;
+        compressor.knee.value = 6;
+        compressor.ratio.value = 12;
+
         const masterGain = audioCtx.createGain();
         masterGain.gain.value = 1.0;
+
+        hornBoost.connect(compressor);
+        compressor.connect(masterGain);
         masterGain.connect(audioCtx.destination);
 
         const osc1 = audioCtx.createOscillator();
         const osc2 = audioCtx.createOscillator();
         osc1.type = 'sawtooth';
         osc2.type = 'square';
-        osc1.frequency.value = 950;
-        osc2.frequency.value = 1850;
-        osc1.connect(masterGain);
-        osc2.connect(masterGain);
+        osc1.frequency.value = 780;
+        osc2.frequency.value = 784;
+        osc1.connect(hornBoost);
+        osc2.connect(hornBoost);
         osc1.start();
         osc2.start();
 
-        let high = true;
+        const startTime = audioCtx.currentTime;
         sirenTimer = setInterval(() => {
           const now = audioCtx.currentTime;
-          osc1.frequency.setValueAtTime(high ? 1480 : 950, now);
-          osc2.frequency.setValueAtTime(high ? 2650 : 1850, now);
-          high = !high;
-        }, 210);
+          const t = (now - startTime) % 7.5;
+          let freq = 780;
+
+          if (t < 2.4) {
+            // Mode 1: UP Police Hi-Lo Two-Tone (Nee-Naw)
+            const step = Math.floor(t / 0.30) % 2;
+            freq = step === 0 ? 780 : 1060;
+          } else if (t < 5.0) {
+            // Mode 2: Emergency Wail Sweep
+            const p = (t - 2.4) / 2.6;
+            freq = 650 + 900 * Math.sin(p * Math.PI);
+          } else {
+            // Mode 3: Urgent Rapid Yelp Burst
+            const p = ((t - 5.0) % 0.28) / 0.28;
+            freq = 720 + 880 * (0.5 - 0.5 * Math.cos(p * Math.PI * 2));
+          }
+
+          osc1.frequency.setTargetAtTime(freq, now, 0.012);
+          osc2.frequency.setTargetAtTime(freq * 1.005, now, 0.012);
+        }, 25);
+
         activeOscs = [osc1, osc2];
       } catch (e) {}
     }
@@ -328,14 +361,14 @@
       if (testingSiren) {
         testingSiren = false;
         stopSirenAudio();
-        btn.textContent = 'Test Laptop Siren';
+        btn.textContent = 'Test UP Police Siren';
         btn.className = 'warn';
       } else {
         testingSiren = true;
         startSirenAudio(true);
         btn.textContent = 'Stop Test Siren';
         btn.className = 'danger';
-        addLog('Testing max-volume laptop siren.', '#f59e0b');
+        addLog('Testing UP Police PCR Siren (Hi-Lo + Wail + Yelp).', '#f59e0b');
       }
     }
 
@@ -425,7 +458,7 @@
           const b = document.getElementById('statusBadge');
           b.textContent = 'ARMED'; b.className = 'badge armed';
           startFaceRecognitionGuard();
-          addLog('Laptop Guard ARMED.', '#ef4444');
+          addLog('Laptop Guard ARMED (UP Police Siren Ready).', '#ef4444');
         }
       }, 1000);
     }
@@ -444,7 +477,7 @@
       if (Date.now() - lastBark > 10000) {
         lastBark = Date.now();
         sendBark('LAPTOP INTRUDER ALERT', `Unauthorized user detected! (${reason})`);
-        addLog(`SIREN TRIGGERED: ${reason}`, '#ef4444');
+        addLog(`UP POLICE SIREN TRIGGERED: ${reason}`, '#ef4444');
       }
     }
 
