@@ -1,0 +1,244 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qubo AI Console — Web Edition</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <style>
+    :root { --bg:#0b0f17; --card:#131a26; --border:#243044; --text:#e6edf7; --muted:#8b9bb4; --accent:#22c55e; --danger:#ef4444; --warn:#f59e0b; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:16px; }
+    .wrap { max-width:980px; margin:0 auto; display:grid; gap:16px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:var(--card); border:1px solid var(--border); padding:14px 18px; border-radius:12px; }
+    h1 { margin:0; font-size:1.15rem; letter-spacing:.4px; }
+    .badge { padding:4px 10px; border-radius:999px; font-size:.8rem; font-weight:600; background:#1e293b; color:var(--muted); }
+    .badge.armed { background:rgba(239,68,68,.18); color:#fca5a5; border:1px solid var(--danger); }
+    .grid { display:grid; grid-template-columns:1.6fr 1fr; gap:16px; }
+    @media(max-width:800px){ .grid{ grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .stage { position:relative; width:100%; aspect-ratio:16/10; background:#05070b; border-radius:10px; overflow:hidden; }
+    video, canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .controls { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    button { border:1px solid var(--border); background:#1c2536; color:var(--text); padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600; font-size:.88rem; }
+    button:hover { filter:brightness(1.12); }
+    button.primary { background:var(--accent); color:#052e16; border-color:var(--accent); }
+    button.danger { background:var(--danger); color:#fff; border-color:var(--danger); }
+    label { display:block; font-size:.8rem; color:var(--muted); margin:10px 0 4px; }
+    input { width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:#0b0f17; color:var(--text); }
+    .row { display:flex; gap:8px; margin-top:8px; }
+    .logs { max-height:220px; overflow-y:auto; font-size:.82rem; display:grid; gap:6px; margin-top:8px; }
+    .log-item { padding:7px 10px; background:#0b0f17; border-left:3px solid var(--danger); border-radius:6px; }
+    #stealth, #pinModal { position:fixed; inset:0; background:#000; z-index:999; display:none; align-items:center; justify-content:center; flex-direction:column; gap:12px; }
+    #stealth p { color:#334155; font-size:.85rem; }
+    #pinModal { background:rgba(5,7,11,.95); }
+    .pin-box { background:var(--card); border:1px solid var(--border); padding:20px; border-radius:12px; width:290px; text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>QUBO AI CONSOLE <span style="color:var(--muted);font-weight:400;">| Browser Edition</span></h1>
+        <div id="modelStatus" style="font-size:.8rem;color:var(--muted);margin-top:3px;">Loading AI Vision Model...</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="armBadge" class="badge">DISARMED</span>
+        <button onclick="lockScreen()">Lock PIN</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="stage">
+          <video id="vid" autoplay playsinline muted></video>
+          <canvas id="cvs"></canvas>
+        </div>
+        <div class="controls">
+          <button id="camBtn" class="primary" onclick="toggleCamera()">Start Camera</button>
+          <button id="armBtn" onclick="toggleArm()">Arm Siren</button>
+          <button onclick="testBark()">Test Bark Siren</button>
+          <button onclick="enableStealth()">Stealth Dimmer</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong style="font-size:.95rem;">iPhone Bark & Security Settings</strong>
+        <label>Bark Device Key (Saved Locally in Browser)</label>
+        <input id="barkKey" type="password" placeholder="Paste Bark Key (e.g. J6dumeG9G7B5WYKjNoCy8Z)" />
+        <div class="row">
+          <div style="flex:1;">
+            <label>Cooldown (sec)</label>
+            <input id="cooldown" type="number" min="5" max="300" value="15" />
+          </div>
+          <div style="flex:1;">
+            <label>Admin PIN</label>
+            <input id="adminPin" type="password" maxlength="8" value="7860" />
+          </div>
+        </div>
+        <div class="row">
+          <button class="primary" style="flex:1;" onclick="saveSettings()">Save Settings</button>
+        </div>
+
+        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:.9rem;">Detection Log</strong>
+          <button style="padding:4px 8px;font-size:.75rem;" onclick="document.getElementById('logs').innerHTML=''">Clear</button>
+        </div>
+        <div id="logs" class="logs"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="stealth" onclick="this.style.display='none'">
+    <p>Stealth Mode Active (AI Monitoring Running) — Tap anywhere to wake</p>
+  </div>
+
+  <div id="pinModal">
+    <div class="pin-box">
+      <strong>Console Locked</strong>
+      <p style="font-size:.82rem;color:var(--muted);">Enter Admin PIN to unlock controls</p>
+      <input id="pinInput" type="password" placeholder="PIN" style="text-align:center;font-size:1.1rem;" />
+      <button class="primary" style="width:100%;margin-top:10px;" onclick="unlockScreen()">Unlock</button>
+    </div>
+  </div>
+
+  <script>
+    let model = null, stream = null, running = false, armed = false, lastAlert = 0;
+    const vid = document.getElementById('vid');
+    const cvs = document.getElementById('cvs');
+    const ctx = cvs.getContext('2d');
+
+    function loadSettings() {
+      document.getElementById('barkKey').value = localStorage.getItem('qubo_bark_key') || '';
+      document.getElementById('cooldown').value = localStorage.getItem('qubo_cooldown') || '15';
+      document.getElementById('adminPin').value = localStorage.getItem('qubo_pin') || '7860';
+    }
+
+    function saveSettings() {
+      localStorage.setItem('qubo_bark_key', document.getElementById('barkKey').value.trim());
+      localStorage.setItem('qubo_cooldown', document.getElementById('cooldown').value || '15');
+      localStorage.setItem('qubo_pin', document.getElementById('adminPin').value.trim() || '7860');
+      addLog('Settings saved to local browser storage.', '#22c55e');
+    }
+
+    function addLog(msg, color = '#ef4444') {
+      const box = document.getElementById('logs');
+      const el = document.createElement('div');
+      el.className = 'log-item';
+      el.style.borderLeftColor = color;
+      el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      box.prepend(el);
+    }
+
+    async function initModel() {
+      try {
+        model = await cocoSsd.load();
+        const st = document.getElementById('modelStatus');
+        st.textContent = 'AI Vision Ready (COCO-SSD Client-Side)';
+        st.style.color = '#86efac';
+      } catch (e) {
+        document.getElementById('modelStatus').textContent = 'Model load error: ' + e.message;
+      }
+    }
+
+    async function toggleCamera() {
+      const btn = document.getElementById('camBtn');
+      if (running) {
+        running = false;
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        vid.srcObject = null;
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        btn.textContent = 'Start Camera';
+        btn.className = 'primary';
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        vid.srcObject = stream;
+        await vid.play();
+        running = true;
+        btn.textContent = 'Stop Camera';
+        btn.className = 'danger';
+        detectLoop();
+      } catch (e) {
+        alert('Camera access blocked. Open via HTTPS (GitHub Pages) or localhost and allow camera permission.');
+      }
+    }
+
+    function toggleArm() {
+      armed = !armed;
+      const b = document.getElementById('armBadge');
+      const btn = document.getElementById('armBtn');
+      b.textContent = armed ? 'ARMED' : 'DISARMED';
+      b.className = armed ? 'badge armed' : 'badge';
+      btn.textContent = armed ? 'Disarm Siren' : 'Arm Siren';
+      btn.className = armed ? 'danger' : '';
+    }
+
+    function triggerBark(title, body) {
+      const key = (localStorage.getItem('qubo_bark_key') || document.getElementById('barkKey').value).trim();
+      if (!key) { addLog('Bark Key missing! Paste key and click Save.', '#f59e0b'); return; }
+      const url = `https://api.day.app/${encodeURIComponent(key)}/${encodeURIComponent(title)}/${encodeURIComponent(body)}?level=critical&sound=alarm&volume=10&call=1`;
+      fetch(url, { mode: 'no-cors' }).catch(() => {});
+    }
+
+    function testBark() {
+      triggerBark('Qubo Test Siren', 'Browser Web Console connected successfully.');
+      addLog('Test Bark critical siren sent to iPhone.', '#f59e0b');
+    }
+
+    function enableStealth() { document.getElementById('stealth').style.display = 'flex'; }
+    function lockScreen() { document.getElementById('pinInput').value = ''; document.getElementById('pinModal').style.display = 'flex'; }
+    function unlockScreen() {
+      const pin = localStorage.getItem('qubo_pin') || '7860';
+      if (document.getElementById('pinInput').value === pin) {
+        document.getElementById('pinModal').style.display = 'none';
+      } else {
+        alert('Incorrect PIN');
+      }
+    }
+
+    async function detectLoop() {
+      if (!running) return;
+      if (model && vid.readyState === 4) {
+        cvs.width = vid.videoWidth;
+        cvs.height = vid.videoHeight;
+        const preds = await model.detect(vid);
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        let personMax = 0;
+
+        for (const p of preds) {
+          if (p.class === 'person' && p.score >= 0.55) {
+            const [x, y, w, h] = p.bbox;
+            ctx.strokeStyle = armed ? '#ef4444' : '#22c55e';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x, y, w, h);
+            ctx.fillStyle = armed ? '#ef4444' : '#22c55e';
+            const label = `PERSON ${Math.round(p.score * 100)}%`;
+            ctx.fillRect(x, Math.max(0, y - 22), ctx.measureText(label).width + 12, 22);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.fillText(label, x + 6, Math.max(15, y - 6));
+            if (p.score > personMax) personMax = p.score;
+          }
+        }
+
+        if (armed && personMax > 0) {
+          const cd = parseInt(localStorage.getItem('qubo_cooldown') || '15', 10) * 1000;
+          if (Date.now() - lastAlert >= cd) {
+            lastAlert = Date.now();
+            const pct = Math.round(personMax * 100);
+            triggerBark('QUBO INTRUDER ALERT', `Person detected on webcam (${pct}% confidence)`);
+            addLog(`Person detected (${pct}%) — Bark critical alert sent.`);
+          }
+        }
+      }
+      requestAnimationFrame(detectLoop);
+    }
+
+    loadSettings();
+    initModel();
+  </script>
+</body>
+</html>
