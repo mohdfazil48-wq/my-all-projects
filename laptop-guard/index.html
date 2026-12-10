@@ -68,6 +68,7 @@
 
         <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px;">
           <strong>2. Active Tripwire Sensors</strong>
+          <label class="chk"><input type="checkbox" id="sWake" checked /> <strong>Keep Screen Awake (Wake-Lock)</strong></label>
           <label class="chk"><input type="checkbox" id="sLoud" checked /> Max-Volume Laptop Speaker Siren</label>
           <label class="chk"><input type="checkbox" id="sMouse" checked /> Mouse / Trackpad (If Not Owner)</label>
           <label class="chk"><input type="checkbox" id="sKey" checked /> Keyboard Press (If Not Owner)</label>
@@ -85,7 +86,7 @@
           </div>
           <div style="flex:1;">
             <label class="field">Exit Delay (sec)</label>
-            <input id="delaySec" type="number" min="3" max="30" value="5" />
+            <input id="delaySec" type="number" min="3" max="30" value="10" />
           </div>
         </div>
         <label class="field">iPhone Bark Key (Optional)</label>
@@ -104,7 +105,7 @@
     </div>
 
     <div class="card">
-      <button class="primary" style="width:100%;padding:14px;font-size:1.05rem;" onclick="startArming()">ARM LAPTOP GUARD (FACE ID ACTIVE)</button>
+      <button class="primary" style="width:100%;padding:14px;font-size:1.05rem;" onclick="startArming()">ARM LAPTOP GUARD (FACE ID + WAKE-LOCK)</button>
     </div>
   </div>
 
@@ -126,7 +127,7 @@
     let modelsReady = false, ownerDescriptors = [];
     let state = 'DISARMED'; // DISARMED | COUNTDOWN | ARMED | ALARM
     let startX = null, startY = null, lastBark = 0, audioCtx = null, sirenTimer = null, activeOscs = [], testingSiren = false;
-    let camStream = null, faceLoopId = null, ownerStreak = 0, intruderStreak = 0;
+    let camStream = null, faceLoopId = null, ownerStreak = 0, intruderStreak = 0, wakeLock = null;
 
     const vid = document.getElementById('vid');
     const fCvs = document.getElementById('faceCanvas');
@@ -150,7 +151,7 @@
 
     function loadSettings() {
       document.getElementById('barkKey').value = localStorage.getItem('lg_bark_key') || '';
-      document.getElementById('delaySec').value = localStorage.getItem('lg_delay') || '5';
+      document.getElementById('delaySec').value = localStorage.getItem('lg_delay') || '10';
       document.getElementById('adminPin').value = localStorage.getItem('lg_pin') || '2835';
       try {
         const saved = JSON.parse(localStorage.getItem('lg_owner_faces') || '[]');
@@ -172,7 +173,7 @@
 
     function saveSettings() {
       localStorage.setItem('lg_bark_key', document.getElementById('barkKey').value.trim());
-      localStorage.setItem('lg_delay', document.getElementById('delaySec').value || '5');
+      localStorage.setItem('lg_delay', document.getElementById('delaySec').value || '10');
       localStorage.setItem('lg_pin', document.getElementById('adminPin').value.trim() || '2835');
       addLog('Settings saved in browser.', '#22c55e');
     }
@@ -184,6 +185,28 @@
       el.style.borderLeftColor = color;
       el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
       box.prepend(el);
+    }
+
+    async function requestWakeLock() {
+      if (!document.getElementById('sWake').checked) return;
+      if (!('wakeLock' in navigator)) {
+        addLog('Screen Wake-Lock is browser mein supported nahi hai.', '#f59e0b');
+        return;
+      }
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        addLog('Screen Wake-Lock ON — break ke dauran screen dim nahi hogi.', '#22c55e');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } catch (e) {
+        addLog('Wake-Lock active nahi ho paya: ' + e.message, '#f59e0b');
+      }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
     }
 
     async function ensureCamera(showPreview) {
@@ -365,6 +388,8 @@
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
+      await requestWakeLock();
+
       if (ownerDescriptors.length > 0) {
         await ensureCamera(false);
       } else {
@@ -382,7 +407,7 @@
       state = 'COUNTDOWN';
       ownerStreak = 0;
       intruderStreak = 0;
-      let sec = parseInt(document.getElementById('delaySec').value || '5', 10);
+      let sec = parseInt(document.getElementById('delaySec').value || '10', 10);
       sleepMsg.textContent = `Arming Guard in ${sec}s... Step away from laptop.`;
 
       const timer = setInterval(() => {
@@ -395,8 +420,8 @@
           state = 'ARMED';
           startX = null; startY = null;
           sleepMsg.textContent = ownerDescriptors.length > 0
-            ? 'Face ID Guard Active — Only Owner Face Will Auto-Unlock'
-            : 'Touch Guard Active — Enter PIN to Unlock';
+            ? 'Face ID & Wake-Lock Active — Only Owner Face Will Auto-Unlock'
+            : 'Touch Guard & Wake-Lock Active — Enter PIN to Unlock';
           const b = document.getElementById('statusBadge');
           b.textContent = 'ARMED'; b.className = 'badge armed';
           startFaceRecognitionGuard();
@@ -434,6 +459,7 @@
       state = 'DISARMED';
       stopSirenAudio();
       stopCamera();
+      releaseWakeLock();
       document.getElementById('pinInput').value = '';
       document.getElementById('sleepMsg').style.display = 'block';
       document.getElementById('guardOverlay').style.display = 'none';
