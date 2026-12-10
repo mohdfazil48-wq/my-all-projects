@@ -1,0 +1,491 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laptop Intruder Guard — Face ID</title>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
+  <style>
+    :root { --bg:#090d16; --card:#121927; --border:#233047; --text:#e2e8f0; --muted:#94a3b8; --accent:#22c55e; --danger:#ef4444; --warn:#f59e0b; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:20px; }
+    .wrap { max-width:840px; margin:0 auto; display:grid; gap:16px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:var(--card); border:1px solid var(--border); padding:16px 20px; border-radius:12px; }
+    h1 { margin:0; font-size:1.15rem; }
+    .badge { padding:5px 12px; border-radius:999px; font-size:.8rem; font-weight:700; background:#1e293b; color:var(--muted); }
+    .badge.armed { background:rgba(239,68,68,.2); color:#fca5a5; border:1px solid var(--danger); }
+    .badge.ok { background:rgba(34,197,94,.18); color:#86efac; border:1px solid var(--accent); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media(max-width:720px){ .grid{ grid-template-columns:1fr; } }
+    label.field { display:block; font-size:.8rem; color:var(--muted); margin:10px 0 4px; }
+    input[type="password"], input[type="number"] { width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--border); background:#090d16; color:var(--text); }
+    .chk { display:flex; align-items:center; gap:9px; margin:8px 0; font-size:.88rem; cursor:pointer; }
+    .chk input { width:16px; height:16px; accent-color:var(--accent); }
+    .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    button { border:1px solid var(--border); background:#1e293b; color:var(--text); padding:9px 13px; border-radius:8px; cursor:pointer; font-weight:600; font-size:.86rem; }
+    button:hover { filter:brightness(1.12); }
+    button.primary { background:var(--accent); color:#052e16; border-color:var(--accent); }
+    button.danger { background:var(--danger); color:#fff; border-color:var(--danger); }
+    button.warn { background:var(--warn); color:#1c1917; border-color:var(--warn); }
+    .cam-box { position:relative; width:100%; aspect-ratio:16/10; background:#05070b; border-radius:10px; overflow:hidden; margin-top:10px; display:none; border:1px solid var(--border); }
+    .cam-box video, .cam-box canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+    .logs { max-height:165px; overflow-y:auto; font-size:.82rem; display:grid; gap:6px; margin-top:8px; }
+    .log-item { padding:7px 10px; background:#090d16; border-left:3px solid var(--accent); border-radius:6px; }
+    #guardOverlay { position:fixed; inset:0; background:#000; z-index:9999; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; }
+    #guardOverlay.alarm { background:#450a0a; animation:flash .45s infinite alternate; }
+    @keyframes flash { from { background:#450a0a; } to { background:#b91c1c; } }
+    .unlock-box { background:rgba(9,13,22,.94); border:1px solid #334155; padding:24px; border-radius:14px; width:320px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>LAPTOP INTRUDER GUARD <span style="color:var(--accent);font-size:.85rem;">| Owner Face ID</span></h1>
+        <div id="faceModelStatus" style="font-size:.8rem;color:var(--muted);margin-top:3px;">Loading Face Recognition AI...</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="faceBadge" class="badge">NO FACE SAVED</span>
+        <span id="statusBadge" class="badge">DISARMED</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <strong>1. Owner Face Registration (Sirf Aapko Pehchanega)</strong>
+        <p style="font-size:.82rem;color:var(--muted);margin:6px 0 10px;">
+          Apna chehra register karein (1–3 angles). Aapko dekh kar guard auto-unlock ho jayega; kisi aur ko dekh kar tez siren bajega.
+        </p>
+        <div class="btns" style="margin-top:0;">
+          <button class="primary" onclick="captureOwnerFace()">Register / Add My Face</button>
+          <button onclick="clearOwnerFaces()">Reset Face</button>
+        </div>
+        <div id="facePreviewWrap" class="cam-box">
+          <video id="vid" autoplay playsinline muted></video>
+          <canvas id="faceCanvas"></canvas>
+        </div>
+
+        <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px;">
+          <strong>2. Active Tripwire Sensors</strong>
+          <label class="chk"><input type="checkbox" id="sLoud" checked /> Max-Volume Laptop Speaker Siren</label>
+          <label class="chk"><input type="checkbox" id="sMouse" checked /> Mouse / Trackpad (If Not Owner)</label>
+          <label class="chk"><input type="checkbox" id="sKey" checked /> Keyboard Press (If Not Owner)</label>
+          <label class="chk"><input type="checkbox" id="sTab" checked /> Tab Switch / Minimize / Esc</label>
+          <label class="chk"><input type="checkbox" id="sPower" checked /> Power Charger Unplugged</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>3. Security PIN & Alerts</strong>
+        <div style="display:flex;gap:10px;">
+          <div style="flex:1;">
+            <label class="field">Backup Admin PIN</label>
+            <input id="adminPin" type="password" maxlength="8" value="2835" />
+          </div>
+          <div style="flex:1;">
+            <label class="field">Exit Delay (sec)</label>
+            <input id="delaySec" type="number" min="3" max="30" value="5" />
+          </div>
+        </div>
+        <label class="field">iPhone Bark Key (Optional)</label>
+        <input id="barkKey" type="password" placeholder="Optional — Leave blank for laptop-only siren" />
+        <div class="btns">
+          <button onclick="saveSettings()">Save Settings</button>
+          <button id="testSirenBtn" class="warn" onclick="toggleTestSiren()">Test Laptop Siren</button>
+        </div>
+
+        <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:.9rem;">Security Event Log</strong>
+          <button style="padding:4px 8px;font-size:.75rem;" onclick="document.getElementById('logs').innerHTML=''">Clear</button>
+        </div>
+        <div id="logs" class="logs"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="primary" style="width:100%;padding:14px;font-size:1.05rem;" onclick="startArming()">ARM LAPTOP GUARD (FACE ID ACTIVE)</button>
+    </div>
+  </div>
+
+  <div id="guardOverlay">
+    <div id="sleepMsg" style="color:#475569;font-size:.9rem;margin-bottom:18px;"></div>
+    <div id="alarmBanner" style="display:none;margin-bottom:18px;">
+      <div style="font-size:1.75rem;font-weight:900;color:#fff;letter-spacing:.5px;">UNKNOWN INTRUDER ALERT!</div>
+      <div id="triggerReason" style="color:#fecaca;margin-top:6px;font-size:1rem;font-weight:600;"></div>
+    </div>
+    <div class="unlock-box">
+      <div style="font-weight:700;margin-bottom:6px;">Look at Camera or Enter PIN</div>
+      <input id="pinInput" type="password" placeholder="PIN" style="text-align:center;font-size:1.2rem;letter-spacing:4px;" />
+      <button class="danger" style="width:100%;margin-top:12px;" onclick="disarmGuard('Admin PIN')">DISARM WITH PIN</button>
+    </div>
+  </div>
+
+  <script>
+    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
+    let modelsReady = false, ownerDescriptors = [];
+    let state = 'DISARMED'; // DISARMED | COUNTDOWN | ARMED | ALARM
+    let startX = null, startY = null, lastBark = 0, audioCtx = null, sirenTimer = null, activeOscs = [], testingSiren = false;
+    let camStream = null, faceLoopId = null, ownerStreak = 0, intruderStreak = 0;
+
+    const vid = document.getElementById('vid');
+    const fCvs = document.getElementById('faceCanvas');
+    const fCtx = fCvs.getContext('2d');
+
+    async function initFaceModels() {
+      try {
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+        ]);
+        modelsReady = true;
+        const st = document.getElementById('faceModelStatus');
+        st.textContent = 'Face Recognition AI Ready (100% Local in Browser)';
+        st.style.color = '#86efac';
+      } catch (e) {
+        document.getElementById('faceModelStatus').textContent = 'AI Model load error: ' + e.message;
+      }
+    }
+
+    function loadSettings() {
+      document.getElementById('barkKey').value = localStorage.getItem('lg_bark_key') || '';
+      document.getElementById('delaySec').value = localStorage.getItem('lg_delay') || '5';
+      document.getElementById('adminPin').value = localStorage.getItem('lg_pin') || '2835';
+      try {
+        const saved = JSON.parse(localStorage.getItem('lg_owner_faces') || '[]');
+        ownerDescriptors = saved.map(arr => new Float32Array(arr));
+      } catch (e) { ownerDescriptors = []; }
+      updateFaceBadge();
+    }
+
+    function updateFaceBadge() {
+      const b = document.getElementById('faceBadge');
+      if (ownerDescriptors.length > 0) {
+        b.textContent = `OWNER FACE SAVED (${ownerDescriptors.length}/3)`;
+        b.className = 'badge ok';
+      } else {
+        b.textContent = 'NO FACE SAVED';
+        b.className = 'badge';
+      }
+    }
+
+    function saveSettings() {
+      localStorage.setItem('lg_bark_key', document.getElementById('barkKey').value.trim());
+      localStorage.setItem('lg_delay', document.getElementById('delaySec').value || '5');
+      localStorage.setItem('lg_pin', document.getElementById('adminPin').value.trim() || '2835');
+      addLog('Settings saved in browser.', '#22c55e');
+    }
+
+    function addLog(msg, color = '#22c55e') {
+      const box = document.getElementById('logs');
+      const el = document.createElement('div');
+      el.className = 'log-item';
+      el.style.borderLeftColor = color;
+      el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      box.prepend(el);
+    }
+
+    async function ensureCamera(showPreview) {
+      document.getElementById('facePreviewWrap').style.display = showPreview ? 'block' : 'none';
+      if (camStream && camStream.active) return true;
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        vid.srcObject = camStream;
+        await vid.play();
+        return true;
+      } catch (e) {
+        alert('Webcam permission allow karein taaki Face Recognition kaam kar sake.');
+        return false;
+      }
+    }
+
+    function stopCamera() {
+      if (faceLoopId) { clearInterval(faceLoopId); faceLoopId = null; }
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+      vid.srcObject = null;
+      document.getElementById('facePreviewWrap').style.display = 'none';
+    }
+
+    async function captureOwnerFace() {
+      if (!modelsReady) { alert('Face AI model load ho raha hai, 2 second ruk kar click karein.'); return; }
+      const ok = await ensureCamera(true);
+      if (!ok) return;
+
+      addLog('Scanning your face... Look straight at the webcam.', '#f59e0b');
+      await new Promise(r => setTimeout(r, 400));
+
+      const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 });
+      const det = await faceapi.detectSingleFace(vid, opts).withFaceLandmarks(true).withFaceDescriptor();
+
+      if (!det) {
+        addLog('Face nahi dikha! Lighting mein camera ke saamne dekhkar dobara click karein.', '#ef4444');
+        return;
+      }
+
+      fCvs.width = vid.videoWidth;
+      fCvs.height = vid.videoHeight;
+      fCtx.clearRect(0, 0, fCvs.width, fCvs.height);
+      const box = det.detection.box;
+      fCtx.strokeStyle = '#22c55e';
+      fCtx.lineWidth = 4;
+      fCtx.strokeRect(box.x, box.y, box.width, box.height);
+
+      if (ownerDescriptors.length >= 3) ownerDescriptors.shift();
+      ownerDescriptors.push(det.descriptor);
+      localStorage.setItem('lg_owner_faces', JSON.stringify(ownerDescriptors.map(d => Array.from(d))));
+      updateFaceBadge();
+      addLog(`Owner Face sample ${ownerDescriptors.length}/3 saved locally!`, '#22c55e');
+    }
+
+    function clearOwnerFaces() {
+      ownerDescriptors = [];
+      localStorage.removeItem('lg_owner_faces');
+      updateFaceBadge();
+      stopCamera();
+      addLog('Saved owner face data cleared.', '#f59e0b');
+    }
+
+    function getMinOwnerDistance(descriptor) {
+      let min = 999;
+      for (const saved of ownerDescriptors) {
+        const d = faceapi.euclideanDistance(saved, descriptor);
+        if (d < min) min = d;
+      }
+      return min;
+    }
+
+    function sendBark(title, body) {
+      const key = (localStorage.getItem('lg_bark_key') || document.getElementById('barkKey').value).trim();
+      if (!key) return;
+      const url = `https://api.day.app/${encodeURIComponent(key)}/${encodeURIComponent(title)}/${encodeURIComponent(body)}?level=critical&sound=alarm&volume=10&call=1`;
+      fetch(url, { mode: 'no-cors' }).catch(() => {});
+    }
+
+    function startSirenAudio(force = false) {
+      if (!force && !document.getElementById('sLoud').checked) return;
+      if (sirenTimer) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const masterGain = audioCtx.createGain();
+        masterGain.gain.value = 1.0;
+        masterGain.connect(audioCtx.destination);
+
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        osc1.type = 'sawtooth';
+        osc2.type = 'square';
+        osc1.frequency.value = 950;
+        osc2.frequency.value = 1850;
+        osc1.connect(masterGain);
+        osc2.connect(masterGain);
+        osc1.start();
+        osc2.start();
+
+        let high = true;
+        sirenTimer = setInterval(() => {
+          const now = audioCtx.currentTime;
+          osc1.frequency.setValueAtTime(high ? 1480 : 950, now);
+          osc2.frequency.setValueAtTime(high ? 2650 : 1850, now);
+          high = !high;
+        }, 210);
+        activeOscs = [osc1, osc2];
+      } catch (e) {}
+    }
+
+    function stopSirenAudio() {
+      if (sirenTimer) { clearInterval(sirenTimer); sirenTimer = null; }
+      activeOscs.forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
+      activeOscs = [];
+    }
+
+    function toggleTestSiren() {
+      const btn = document.getElementById('testSirenBtn');
+      if (testingSiren) {
+        testingSiren = false;
+        stopSirenAudio();
+        btn.textContent = 'Test Laptop Siren';
+        btn.className = 'warn';
+      } else {
+        testingSiren = true;
+        startSirenAudio(true);
+        btn.textContent = 'Stop Test Siren';
+        btn.className = 'danger';
+        addLog('Testing max-volume laptop siren.', '#f59e0b');
+      }
+    }
+
+    function startFaceRecognitionGuard() {
+      if (!modelsReady || ownerDescriptors.length === 0) return;
+      const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 });
+
+      faceLoopId = setInterval(async () => {
+        if ((state !== 'ARMED' && state !== 'ALARM') || vid.readyState < 2) return;
+        const dets = await faceapi.detectAllFaces(vid, opts).withFaceLandmarks(true).withFaceDescriptors();
+        if (!dets || dets.length === 0) {
+          ownerStreak = 0;
+          intruderStreak = 0;
+          return;
+        }
+
+        let ownerSeen = false;
+        let unknownSeen = false;
+        let bestMatchPct = 0;
+
+        for (const d of dets) {
+          const dist = getMinOwnerDistance(d.descriptor);
+          if (dist < 0.52) {
+            ownerSeen = true;
+            bestMatchPct = Math.max(bestMatchPct, Math.round((1 - dist) * 100));
+          } else {
+            unknownSeen = true;
+          }
+        }
+
+        if (ownerSeen && !unknownSeen) {
+          ownerStreak++;
+          intruderStreak = 0;
+          if ((state === 'ARMED' && ownerStreak >= 2) || (state === 'ALARM' && ownerStreak >= 3)) {
+            disarmGuard(`Owner Face Verified (${bestMatchPct}% match)`);
+          }
+        } else if (unknownSeen) {
+          intruderStreak++;
+          ownerStreak = 0;
+          if (intruderStreak >= 2) {
+            triggerAlarm('Unknown Person Face Detected on Camera!');
+          }
+        }
+      }, 450);
+    }
+
+    async function startArming() {
+      if (testingSiren) toggleTestSiren();
+      saveSettings();
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (ownerDescriptors.length > 0) {
+        await ensureCamera(false);
+      } else {
+        stopCamera();
+        addLog('Warning: Owner face not registered yet (running in touch/PIN mode).', '#f59e0b');
+      }
+
+      const overlay = document.getElementById('guardOverlay');
+      const sleepMsg = document.getElementById('sleepMsg');
+      document.getElementById('alarmBanner').style.display = 'none';
+      overlay.classList.remove('alarm');
+      overlay.style.display = 'flex';
+      document.documentElement.requestFullscreen().catch(() => {});
+
+      state = 'COUNTDOWN';
+      ownerStreak = 0;
+      intruderStreak = 0;
+      let sec = parseInt(document.getElementById('delaySec').value || '5', 10);
+      sleepMsg.textContent = `Arming Guard in ${sec}s... Step away from laptop.`;
+
+      const timer = setInterval(() => {
+        if (state !== 'COUNTDOWN') { clearInterval(timer); return; }
+        sec--;
+        if (sec > 0) {
+          sleepMsg.textContent = `Arming Guard in ${sec}s... Step away from laptop.`;
+        } else {
+          clearInterval(timer);
+          state = 'ARMED';
+          startX = null; startY = null;
+          sleepMsg.textContent = ownerDescriptors.length > 0
+            ? 'Face ID Guard Active — Only Owner Face Will Auto-Unlock'
+            : 'Touch Guard Active — Enter PIN to Unlock';
+          const b = document.getElementById('statusBadge');
+          b.textContent = 'ARMED'; b.className = 'badge armed';
+          startFaceRecognitionGuard();
+          addLog('Laptop Guard ARMED.', '#ef4444');
+        }
+      }, 1000);
+    }
+
+    function triggerAlarm(reason) {
+      if (state !== 'ARMED' && state !== 'ALARM') return;
+      state = 'ALARM';
+      const overlay = document.getElementById('guardOverlay');
+      overlay.style.display = 'flex';
+      overlay.classList.add('alarm');
+      document.getElementById('sleepMsg').style.display = 'none';
+      document.getElementById('alarmBanner').style.display = 'block';
+      document.getElementById('triggerReason').textContent = `Trigger: ${reason}`;
+      startSirenAudio();
+
+      if (Date.now() - lastBark > 10000) {
+        lastBark = Date.now();
+        sendBark('LAPTOP INTRUDER ALERT', `Unauthorized user detected! (${reason})`);
+        addLog(`SIREN TRIGGERED: ${reason}`, '#ef4444');
+      }
+    }
+
+    function disarmGuard(method = 'Admin PIN') {
+      if (method === 'Admin PIN') {
+        const pin = localStorage.getItem('lg_pin') || '2835';
+        if (document.getElementById('pinInput').value !== pin) {
+          alert('Incorrect Admin PIN!');
+          return;
+        }
+      }
+      state = 'DISARMED';
+      stopSirenAudio();
+      stopCamera();
+      document.getElementById('pinInput').value = '';
+      document.getElementById('sleepMsg').style.display = 'block';
+      document.getElementById('guardOverlay').style.display = 'none';
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      const b = document.getElementById('statusBadge');
+      b.textContent = 'DISARMED'; b.className = 'badge';
+      addLog(`Guard Auto-Disarmed via ${method}.`, '#22c55e');
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      if (state !== 'ARMED' || !document.getElementById('sMouse').checked) return;
+      if (startX === null) { startX = e.clientX; startY = e.clientY; return; }
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 25) triggerAlarm('Mouse Moved by Unverified User');
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (state === 'ARMED' && document.getElementById('sMouse').checked && !e.target.closest('.unlock-box')) {
+        triggerAlarm('Mouse Clicked by Unverified User');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (state === 'ARMED' && document.getElementById('sKey').checked && document.activeElement.id !== 'pinInput') {
+        triggerAlarm(`Key Pressed (${e.key}) by Unverified User`);
+      }
+      if (e.key === 'Enter' && document.activeElement.id === 'pinInput') disarmGuard('Admin PIN');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (state === 'ARMED' && document.getElementById('sTab').checked && document.hidden) {
+        triggerAlarm('Tab Switched / Window Minimized');
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (state === 'ARMED' && document.getElementById('sTab').checked && !document.fullscreenElement) {
+        triggerAlarm('Exited Fullscreen (Esc Pressed)');
+      }
+    });
+
+    if ('getBattery' in navigator) {
+      navigator.getBattery().then(bat => {
+        bat.addEventListener('chargingchange', () => {
+          if (state === 'ARMED' && document.getElementById('sPower').checked && !bat.charging) {
+            triggerAlarm('Power Charger Unplugged');
+          }
+        });
+      }).catch(() => {});
+    }
+
+    loadSettings();
+    initFaceModels();
+  </script>
+</body>
+</html>
