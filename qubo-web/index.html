@@ -74,7 +74,7 @@
           </div>
           <div style="flex:1;">
             <label>Admin PIN</label>
-            <input id="adminPin" type="password" maxlength="8" value="7860" />
+            <input id="adminPin" type="password" maxlength="8" value="2835" />
           </div>
         </div>
         <div class="row">
@@ -112,13 +112,13 @@
     function loadSettings() {
       document.getElementById('barkKey').value = localStorage.getItem('qubo_bark_key') || '';
       document.getElementById('cooldown').value = localStorage.getItem('qubo_cooldown') || '15';
-      document.getElementById('adminPin').value = localStorage.getItem('qubo_pin') || '7860';
+      document.getElementById('adminPin').value = localStorage.getItem('qubo_pin') || '2835';
     }
 
     function saveSettings() {
       localStorage.setItem('qubo_bark_key', document.getElementById('barkKey').value.trim());
       localStorage.setItem('qubo_cooldown', document.getElementById('cooldown').value || '15');
-      localStorage.setItem('qubo_pin', document.getElementById('adminPin').value.trim() || '7860');
+      localStorage.setItem('qubo_pin', document.getElementById('adminPin').value.trim() || '2835');
       addLog('Settings saved to local browser storage.', '#22c55e');
     }
 
@@ -191,7 +191,7 @@
     function enableStealth() { document.getElementById('stealth').style.display = 'flex'; }
     function lockScreen() { document.getElementById('pinInput').value = ''; document.getElementById('pinModal').style.display = 'flex'; }
     function unlockScreen() {
-      const pin = localStorage.getItem('qubo_pin') || '7860';
+      const pin = localStorage.getItem('qubo_pin') || '2835';
       if (document.getElementById('pinInput').value === pin) {
         document.getElementById('pinModal').style.display = 'none';
       } else {
@@ -242,3 +242,4 @@
   </script>
 </body>
 </html>
+
