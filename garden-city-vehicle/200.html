@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Garden City Super App | Gr. Noida West</title>
+  <title>Garden City Vehicle Directory | 2W & 4W</title>
   <meta name="theme-color" content="#065f46" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -14,102 +14,73 @@
       --text: #0f172a;
       --muted: #475569;
       --primary: #065f46;
-      --primary-dark: #064e3b;
       --primary-light: #d1fae5;
       --accent: #d97706;
       --danger: #dc2626;
-      --info: #0284c7;
       --border: #cbd5e1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
 
     header {
       background: linear-gradient(135deg, #064e3b, #047857);
-      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 30;
+      color: #fff; padding: 15px 16px; position: sticky; top: 0; z-index: 20;
       box-shadow: 0 2px 10px rgba(0,0,0,0.15);
     }
     .hdr-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 900px; margin: 0 auto; }
-    h1 { margin: 0; font-size: 1.15rem; }
-    .sub { font-size: 0.75rem; color: #a7f3d0; margin-top: 2px; }
-    .badge-offline { background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+    h1 { margin: 0; font-size: 1.2rem; }
+    .sub { font-size: 0.76rem; color: #a7f3d0; margin-top: 2px; }
+    .badge-offline { background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
 
-    .container { max-width: 900px; margin: 12px auto; padding: 0 12px; }
-    .card { background: var(--card); border-radius: 14px; padding: 15px; border: 1px solid var(--border); margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
-    .card h3 { margin: 0 0 10px 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .container { max-width: 900px; margin: 14px auto; padding: 0 12px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-box { background: var(--card); border-radius: 12px; padding: 10px; text-align: center; border: 1px solid var(--border); }
+    .stat-num { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
 
-    /* Stats & Utility Grids */
-    .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat-box { background: var(--card); border-radius: 12px; padding: 10px 6px; text-align: center; border: 1px solid var(--border); }
-    .stat-num { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
-    .stat-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
-
-    .util-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .util-tile {
-      border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 12px;
-      background: #f8fafc; cursor: pointer; text-align: left; transition: 0.15s;
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 11px 6px; border: 1px solid var(--border); background: var(--card); border-radius: 10px;
+      font-weight: 800; font-size: 0.84rem; cursor: pointer; color: var(--text);
     }
-    .util-tile:active { transform: scale(0.98); }
-    .util-title { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
-    .util-val { font-size: 0.9rem; font-weight: 800; margin-top: 3px; }
-    .util-ok { border-color: #10b981; background: #ecfdf5; color: #065f46; }
-    .util-warn { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
-    .util-alert { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .quick-btn {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 6px; text-align: center; cursor: pointer; font-weight: 700; font-size: 0.74rem; color: var(--text);
-    }
-    .quick-btn .ico { font-size: 1.35rem; display: block; margin-bottom: 4px; }
-
-    /* Sub Tabs */
-    .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
-    .sub-tab-btn {
-      flex: 1; padding: 10px 8px; border: 1px solid var(--border); background: var(--card); border-radius: 10px;
-      font-weight: 800; font-size: 0.82rem; cursor: pointer; color: var(--text); white-space: nowrap;
-    }
-    .sub-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    /* Forms */
+    .card { background: var(--card); border-radius: 14px; padding: 16px; border: 1px solid var(--border); margin-bottom: 14px; }
     .search-box {
-      width: 100%; padding: 12px 14px; border: 2px solid var(--primary); border-radius: 12px;
-      font-size: 0.98rem; font-weight: 700; background: #f8fafc; margin-bottom: 10px;
+      width: 100%; padding: 13px 14px; border: 2px solid var(--primary); border-radius: 12px;
+      font-size: 1rem; font-weight: 700; background: #f8fafc; margin-bottom: 10px;
     }
-    .filter-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .filter-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .chip {
       padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
-      font-size: 0.76rem; font-weight: 700; cursor: pointer; color: var(--text);
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; color: var(--text);
     }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select {
       width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px;
-      font-size: 0.92rem; background: #fff; color: var(--text);
+      font-size: 0.95rem; background: #fff; color: var(--text);
     }
-    textarea { resize: vertical; min-height: 68px; }
-    input.plate { text-transform: uppercase; font-weight: 800; letter-spacing: 1px; font-size: 1rem; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    input.plate { text-transform: uppercase; font-weight: 800; letter-spacing: 1px; font-size: 1.05rem; }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
 
     .type-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .pill {
       padding: 10px; border: 1.5px solid var(--border); border-radius: 10px; text-align: center;
-      font-weight: 800; cursor: pointer; background: #f8fafc; font-size: 0.88rem;
+      font-weight: 800; cursor: pointer; background: #f8fafc; font-size: 0.9rem;
     }
     .pill.selected { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
 
     .btn {
-      width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 800;
-      font-size: 0.92rem; cursor: pointer; margin-top: 10px;
+      width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 800;
+      font-size: 0.95rem; cursor: pointer; margin-top: 10px;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
-    .btn-dark { background: #334155; color: #fff; }
     .btn-sm {
-      padding: 6px 10px; width: auto; margin: 0; font-size: 0.76rem; border-radius: 8px;
+      padding: 7px 11px; width: auto; margin: 0; font-size: 0.78rem; border-radius: 8px;
       font-weight: 700; text-decoration: none; display: inline-block; border: none; cursor: pointer;
     }
     .btn-call { background: #0284c7; color: #fff; }
@@ -118,49 +89,26 @@
     .btn-edit { background: #e2e8f0; color: #0f172a; }
     .btn-del { background: #fee2e2; color: #b91c1c; }
 
-    /* Item Cards */
-    .item-card {
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px;
-      background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    .veh-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 10px;
+      background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .veh-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .plate-tag {
       display: inline-block; background: #fef3c7; border: 1.5px solid #f59e0b; color: #78350f;
-      padding: 2px 9px; border-radius: 7px; font-weight: 900; font-size: 0.95rem; letter-spacing: 1px;
+      padding: 3px 10px; border-radius: 7px; font-weight: 900; font-size: 1rem; letter-spacing: 1px;
     }
-    .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; }
     .tag-2w { background: #e0f2fe; color: #0369a1; }
     .tag-4w { background: #ede9fe; color: #5b21b6; }
     .tag-flat { background: #d1fae5; color: #065f46; }
-    .tag-open { background: #fee2e2; color: #b91c1c; }
-    .tag-prog { background: #fef3c7; color: #92400e; }
-    .tag-done { background: #d1fae5; color: #065f46; }
-    .tag-info { background: #e0f2fe; color: #0369a1; }
+    .meta { font-size: 0.86rem; color: var(--text); margin-top: 7px; line-height: 1.5; }
+    .sub-meta { font-size: 0.78rem; color: var(--muted); }
+    .actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .hidden { display: none; }
 
-    .meta { font-size: 0.85rem; color: var(--text); margin-top: 6px; line-height: 1.45; }
-    .sub-meta { font-size: 0.76rem; color: var(--muted); }
-    .actions { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
-
-    /* Bottom Navigation Bar */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: #ffffff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
-    }
-    .nav-btn {
-      background: none; border: none; padding: 4px 2px; cursor: pointer;
-      color: var(--muted); font-size: 0.68rem; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-    }
-    .nav-btn .nav-ico { font-size: 1.25rem; line-height: 1; }
-    .nav-btn.active { color: var(--primary); }
-
-    .hidden { display: none !important; }
     @media (max-width: 600px) {
       .grid-2 { grid-template-columns: 1fr; }
-      .stats-4 { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -168,486 +116,116 @@
   <header>
     <div class="hdr-top">
       <div>
-        <h1>🏡 Garden City Super App</h1>
-        <div class="sub">Low-Rise Society Hub • Bisrakh–Aimnabad Rd, Gr. Noida West</div>
+        <h1>🚗 Garden City Vehicles</h1>
+        <div class="sub">2-Wheeler & 4-Wheeler Directory • Gr. Noida West</div>
       </div>
       <span class="badge-offline" id="netStatus">● Offline Ready</span>
     </div>
   </header>
 
   <div class="container">
+    <div class="stats">
+      <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">Total Vehicles</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat2W">0</div><div class="stat-lbl">🏍️ 2-Wheelers</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat4W">0</div><div class="stat-lbl">🚗 4-Wheelers</div></div>
+    </div>
 
-    <!-- ==================== SECTION 1: HOME HUB ==================== -->
-    <section id="sec-home">
-      <div class="stats-4">
-        <div class="stat-box" onclick="goSection('vehicles')" style="cursor:pointer;">
-          <div class="stat-num" id="homeVeh">0</div>
-          <div class="stat-lbl">🚗 Vehicles</div>
+    <div class="tabs">
+      <button class="tab-btn active" id="btnTabSearch" onclick="switchTab('search', this)">🔍 Find Vehicle</button>
+      <button class="tab-btn" id="btnTabAdd" onclick="switchTab('add', this)">➕ Add / Edit</button>
+      <button class="tab-btn" id="btnTabBackup" onclick="switchTab('backup', this)">📊 Export / Backup</button>
+    </div>
+
+    <!-- TAB 1: SEARCH -->
+    <div id="tab-search" class="card">
+      <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search Vehicle No. (e.g. 6008 / UP16...), Flat, Brand, or Name..." oninput="renderList()" />
+      <div class="filter-row">
+        <button class="chip active" onclick="setFilter('ALL', this)">All Vehicles</button>
+        <button class="chip" onclick="setFilter('4-Wheeler', this)">🚗 4-Wheeler Only</button>
+        <button class="chip" onclick="setFilter('2-Wheeler', this)">🏍️ 2-Wheeler Only</button>
+      </div>
+      <div id="vehicleList"></div>
+    </div>
+
+    <!-- TAB 2: ADD / EDIT -->
+    <div id="tab-add" class="card hidden">
+      <h3 id="formTitle" style="margin-top:0;font-size:1rem;">Add Resident Vehicle</h3>
+      <input type="hidden" id="editId" value="" />
+
+      <label>Vehicle Type *</label>
+      <div class="type-pills">
+        <div class="pill selected" id="pill2W" onclick="selectType('2-Wheeler')">🏍️ 2-Wheeler (Bike/Scooty)</div>
+        <div class="pill" id="pill4W" onclick="selectType('4-Wheeler')">🚗 4-Wheeler (Car/SUV)</div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Vehicle Number *</label>
+          <input type="text" id="vNumber" class="plate" placeholder="UP16 AX 6008" />
         </div>
-        <div class="stat-box" onclick="goSection('gate')" style="cursor:pointer;">
-          <div class="stat-num" id="homeVis">0</div>
-          <div class="stat-lbl">🚪 Inside Now</div>
-        </div>
-        <div class="stat-box" onclick="goSection('society'); switchSocTab('complaints')" style="cursor:pointer;">
-          <div class="stat-num" id="homeComp">0</div>
-          <div class="stat-lbl">🛠️ Open Issues</div>
-        </div>
-        <div class="stat-box" onclick="goSection('society'); switchSocTab('notices')" style="cursor:pointer;">
-          <div class="stat-num" id="homeNot">0</div>
-          <div class="stat-lbl">📢 Notices</div>
+        <div>
+          <label>Tower / Flat No. *</label>
+          <input type="text" id="vFlat" placeholder="e.g. Rose02-104" />
         </div>
       </div>
 
-      <div class="card">
-        <h3>⚡ Live Society Status <span class="sub-meta" style="font-weight:600;">Tap to update</span></h3>
-        <div class="util-grid" id="utilityGrid"></div>
-      </div>
-
-      <div class="card">
-        <h3>🚀 Quick Actions</h3>
-        <div class="quick-grid">
-          <button class="quick-btn" onclick="goSection('vehicles')"><span class="ico">🔍</span>Find Vehicle</button>
-          <button class="quick-btn" onclick="goSection('gate')"><span class="ico">📝</span>Log Visitor</button>
-          <button class="quick-btn" onclick="goSection('society'); switchSocTab('complaints')"><span class="ico">🛠️</span>Complaint</button>
-          <button class="quick-btn" onclick="goSection('more')"><span class="ico">🚨</span>Emergency</button>
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label>Resident / Owner Name *</label>
+          <input type="text" id="vOwner" placeholder="Full Name" />
+        </div>
+        <div>
+          <label>Mobile Number *</label>
+          <input type="tel" id="vPhone" placeholder="10-digit Mobile" maxlength="10" />
         </div>
       </div>
 
-      <div class="card">
-        <h3>📌 Latest RWA Notice <button class="btn-sm btn-edit" onclick="goSection('society'); switchSocTab('notices')">View All</button></h3>
-        <div id="homeNoticeBox"></div>
-      </div>
-    </section>
-
-    <!-- ==================== SECTION 2: VEHICLES ==================== -->
-    <section id="sec-vehicles" class="hidden">
-      <div class="stats-3">
-        <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">Total Vehicles</div></div>
-        <div class="stat-box"><div class="stat-num" id="stat2W">0</div><div class="stat-lbl">🏍️ 2-Wheelers</div></div>
-        <div class="stat-box"><div class="stat-num" id="stat4W">0</div><div class="stat-lbl">🚗 4-Wheelers</div></div>
-      </div>
-
-      <div class="sub-tabs">
-        <button class="sub-tab-btn active" id="vTabSearchBtn" onclick="switchVehTab('search')">🔍 Find Vehicle</button>
-        <button class="sub-tab-btn" id="vTabAddBtn" onclick="switchVehTab('add')">➕ Add / Edit</button>
-      </div>
-
-      <div id="veh-search" class="card">
-        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search Vehicle No. (e.g. 6008 or UP16...), Flat, Brand, or Name..." oninput="renderVehicles()" />
-        <div class="filter-row">
-          <button class="chip active" onclick="setVehFilter('ALL', this)">All Vehicles</button>
-          <button class="chip" onclick="setVehFilter('4-Wheeler', this)">🚗 4-Wheeler Only</button>
-          <button class="chip" onclick="setVehFilter('2-Wheeler', this)">🏍️ 2-Wheeler Only</button>
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label>Brand / Model & Colour</label>
+          <input type="text" id="vModel" placeholder="e.g. Honda Amaze (White) / Activa" oninput="autoDetectType(this.value)" />
         </div>
-        <div id="vehicleList"></div>
-      </div>
-
-      <div id="veh-add" class="card hidden">
-        <h3 id="formTitle">Add Resident Vehicle</h3>
-        <input type="hidden" id="editId" value="" />
-
-        <label>Vehicle Type *</label>
-        <div class="type-pills">
-          <div class="pill selected" id="pill2W" onclick="selectType('2-Wheeler')">🏍️ 2-Wheeler (Bike/Scooty)</div>
-          <div class="pill" id="pill4W" onclick="selectType('4-Wheeler')">🚗 4-Wheeler (Car/SUV)</div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label>Vehicle Number *</label>
-            <input type="text" id="vNumber" class="plate" placeholder="UP16 AX 6008" />
-          </div>
-          <div>
-            <label>Tower / Floor / Flat No. *</label>
-            <input type="text" id="vFlat" placeholder="e.g. Rose02-104" />
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-top:10px;">
-          <div>
-            <label>Resident / Owner Name *</label>
-            <input type="text" id="vOwner" placeholder="Full Name" />
-          </div>
-          <div>
-            <label>Mobile Number *</label>
-            <input type="tel" id="vPhone" placeholder="10-digit Mobile" maxlength="10" />
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-top:10px;">
-          <div>
-            <label>Brand / Model & Colour</label>
-            <input type="text" id="vModel" placeholder="e.g. Honda Amaze (White) / Activa" oninput="autoDetectType(this.value)" />
-          </div>
-          <div>
-            <label>Sticker No. / Stilt Parking Slot</label>
-            <input type="text" id="vSticker" placeholder="e.g. GC-108 / Stilt-2" />
-          </div>
-        </div>
-
-        <button class="btn btn-primary" onclick="saveVehicle()">💾 Save Vehicle to Inventory</button>
-        <button class="btn" id="cancelEditBtn" style="background:#e2e8f0;color:#0f172a;display:none;" onclick="resetVehForm()">Cancel Edit</button>
-      </div>
-    </section>
-
-    <!-- ==================== SECTION 3: GATE & DAILY HELP ==================== -->
-    <section id="sec-gate" class="hidden">
-      <div class="sub-tabs">
-        <button class="sub-tab-btn active" id="gTabVisBtn" onclick="switchGateTab('visitors')">🚪 Visitor / Delivery Log</button>
-        <button class="sub-tab-btn" id="gTabHelpBtn" onclick="switchGateTab('help')">🧹 Daily Help & Vendors</button>
-      </div>
-
-      <!-- Visitors Sub-tab -->
-      <div id="gate-visitors">
-        <div class="card">
-          <h3>📝 Quick Gate Entry</h3>
-          <div class="grid-2">
-            <div>
-              <label>Visitor / Delivery Name *</label>
-              <input type="text" id="visName" placeholder="e.g. Raju (Blinkit) / Guest" />
-            </div>
-            <div>
-              <label>Category</label>
-              <select id="visType">
-                <option value="Delivery">📦 Delivery</option>
-                <option value="Guest">👥 Guest</option>
-                <option value="Cab/Auto">🚕 Cab / Auto</option>
-                <option value="Technician">🔧 Technician / Repair</option>
-                <option value="Other">🔹 Other</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid-2" style="margin-top:8px;">
-            <div>
-              <label>Visiting Flat No. *</label>
-              <input type="text" id="visFlat" placeholder="e.g. Rose02-104" />
-            </div>
-            <div>
-              <label>Vehicle No. / Phone (Optional)</label>
-              <input type="text" id="visNote" placeholder="e.g. UP16 XX 1234 / 98xxxx" />
-            </div>
-          </div>
-          <button class="btn btn-primary" onclick="addVisitor()">✅ Log Entry</button>
-        </div>
-
-        <div class="card">
-          <h3>Gate Register</h3>
-          <div class="filter-row">
-            <button class="chip active" onclick="setVisFilter('IN', this)">🟢 Inside Now</button>
-            <button class="chip" onclick="setVisFilter('ALL', this)">📋 All Entries</button>
-          </div>
-          <div id="visitorList"></div>
+        <div>
+          <label>Sticker No. / Parking Slot</label>
+          <input type="text" id="vSticker" placeholder="e.g. GC-108 / Stilt-2" />
         </div>
       </div>
 
-      <!-- Daily Help Sub-tab -->
-      <div id="gate-help" class="hidden">
-        <div class="card">
-          <h3>➕ Add Daily Help / Vendor</h3>
-          <div class="grid-2">
-            <div>
-              <label>Name *</label>
-              <input type="text" id="helpName" placeholder="e.g. Sunita Didi / Ramesh" />
-            </div>
-            <div>
-              <label>Role</label>
-              <select id="helpRole">
-                <option value="Maid / Househelp">🧹 Maid / Househelp</option>
-                <option value="Cook">🍳 Cook</option>
-                <option value="Car Cleaner">🚿 Car / Bike Cleaner</option>
-                <option value="Milk / Water Can">🥛 Milk / Water Can</option>
-                <option value="Ironing (Press)">👔 Ironing (Press)</option>
-                <option value="Newspaper / Other">📰 Newspaper / Other</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid-2" style="margin-top:8px;">
-            <div>
-              <label>Mobile Number *</label>
-              <input type="tel" id="helpPhone" placeholder="10-digit Mobile" maxlength="10" />
-            </div>
-            <div>
-              <label>Working Flats / Timing</label>
-              <input type="text" id="helpFlats" placeholder="e.g. Rose02-104, 201 (8 AM)" />
-            </div>
-          </div>
-          <button class="btn btn-primary" onclick="addHelp()">💾 Save Daily Help</button>
-        </div>
+      <button class="btn btn-primary" onclick="saveVehicle()">💾 Save Vehicle</button>
+      <button class="btn" id="cancelEditBtn" style="background:#e2e8f0;color:#0f172a;display:none;" onclick="resetForm()">Cancel Edit</button>
+    </div>
 
-        <div class="card">
-          <h3>Society Daily Help Directory</h3>
-          <div id="helpList"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== SECTION 4: SOCIETY (NOTICES, COMPLAINTS, DUES) ==================== -->
-    <section id="sec-society" class="hidden">
-      <div class="sub-tabs">
-        <button class="sub-tab-btn active" id="sTabNotBtn" onclick="switchSocTab('notices')">📢 Notices</button>
-        <button class="sub-tab-btn" id="sTabCompBtn" onclick="switchSocTab('complaints')">🛠️ Complaints</button>
-        <button class="sub-tab-btn" id="sTabDuesBtn" onclick="switchSocTab('dues')">💳 RWA Dues</button>
-      </div>
-
-      <!-- Notices -->
-      <div id="soc-notices">
-        <div class="card">
-          <h3>📢 Post Society Notice</h3>
-          <div class="grid-2">
-            <div>
-              <label>Notice Title *</label>
-              <input type="text" id="notTitle" placeholder="e.g. Overhead Tank Cleaning Sunday" />
-            </div>
-            <div>
-              <label>Category</label>
-              <select id="notCat">
-                <option value="General">📌 General</option>
-                <option value="Water/Power">💧 Water / Power</option>
-                <option value="Parking">🚗 Parking</option>
-                <option value="Urgent">🚨 Urgent</option>
-                <option value="Event">🎉 Event / Meeting</option>
-              </select>
-            </div>
-          </div>
-          <div style="margin-top:8px;">
-            <label>Details *</label>
-            <textarea id="notBody" placeholder="Write notice details, timing, or instructions..."></textarea>
-          </div>
-          <button class="btn btn-primary" onclick="addNotice()">📣 Publish Notice</button>
-        </div>
-        <div class="card">
-          <h3>Notice Board</h3>
-          <div id="noticeList"></div>
-        </div>
-      </div>
-
-      <!-- Complaints -->
-      <div id="soc-complaints" class="hidden">
-        <div class="card">
-          <h3>🛠️ Raise Maintenance Complaint</h3>
-          <div class="grid-2">
-            <div>
-              <label>Flat / Area *</label>
-              <input type="text" id="compFlat" placeholder="e.g. Rose02-104 / Stilt Area" />
-            </div>
-            <div>
-              <label>Issue Type</label>
-              <select id="compCat">
-                <option value="Water / Plumbing">💧 Water / Plumbing</option>
-                <option value="Electricity / Staircase Light">💡 Electricity / Lights</option>
-                <option value="Stilt Parking / Gate">🚗 Parking / Gate</option>
-                <option value="Cleaning / Garbage">🧹 Cleaning / Garbage</option>
-                <option value="CCTV / Security">📷 CCTV / Security</option>
-                <option value="Other">🔹 Other</option>
-              </select>
-            </div>
-          </div>
-          <div style="margin-top:8px;">
-            <label>Issue Description *</label>
-            <textarea id="compDesc" placeholder="Describe the issue clearly..."></textarea>
-          </div>
-          <button class="btn btn-primary" onclick="addComplaint()">📩 Submit Ticket</button>
-        </div>
-
-        <div class="card">
-          <h3>Helpdesk Tickets <span class="sub-meta">Tap status to update</span></h3>
-          <div id="complaintList"></div>
-        </div>
-      </div>
-
-      <!-- RWA Maintenance & UPI -->
-      <div id="soc-dues" class="hidden">
-        <div class="card">
-          <h3>💳 Monthly RWA Maintenance</h3>
-          <p class="sub-meta" style="margin-top:0;">Configure Garden City RWA UPI details so residents can pay maintenance directly and share receipts on WhatsApp.</p>
-          <div class="grid-2">
-            <div>
-              <label>RWA UPI ID</label>
-              <input type="text" id="upiId" placeholder="e.g. gardencityrwa@okaxis" />
-            </div>
-            <div>
-              <label>Monthly Amount (₹)</label>
-              <input type="number" id="upiAmt" placeholder="e.g. 1500" />
-            </div>
-          </div>
-          <div style="margin-top:8px;">
-            <label>Treasurer / RWA WhatsApp No. (for receipt)</label>
-            <input type="tel" id="upiWa" placeholder="10-digit Mobile" maxlength="10" />
-          </div>
-          <button class="btn btn-primary" onclick="saveUpiConfig()">💾 Save RWA Payment Info</button>
-
-          <div id="upiActionBox" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== SECTION 5: MORE (EMERGENCY & BACKUP) ==================== -->
-    <section id="sec-more" class="hidden">
-      <div class="card">
-        <h3>🚨 Emergency & Society Contacts</h3>
-        <div id="contactList"></div>
-        <details style="margin-top:10px;">
-          <summary style="cursor:pointer;font-weight:800;font-size:0.85rem;color:var(--primary);">➕ Add New Contact</summary>
-          <div class="grid-2" style="margin-top:8px;">
-            <div><label>Name / Role *</label><input type="text" id="cName" placeholder="e.g. Electrician - Manoj" /></div>
-            <div><label>Phone *</label><input type="tel" id="cPhone" placeholder="Mobile / Helpline" /></div>
-          </div>
-          <button class="btn btn-primary" onclick="addContact()">💾 Save Contact</button>
-        </details>
-      </div>
-
-      <div class="card">
-        <h3>📊 Backup & Excel Export</h3>
-        <p class="sub-meta" style="margin-top:0;">All data is stored offline on this device. Share JSON backup with RWA or Guard phones to keep everyone synced.</p>
-        <button class="btn btn-primary" onclick="exportCSV()">📥 Export Vehicles to Excel (CSV)</button>
-        <button class="btn btn-dark" onclick="exportVisitorsCSV()">📥 Export Gate Log to Excel (CSV)</button>
-        <button class="btn btn-accent" onclick="backupJSON()">💾 Download Full Super App Backup (JSON)</button>
-        <label class="btn" style="background:#475569;color:#fff;text-align:center;cursor:pointer;display:block;">
-          📂 Import / Restore Backup (JSON)
-          <input type="file" accept=".json" onchange="restoreJSON(event)" style="display:none;" />
-        </label>
-      </div>
-    </section>
-
+    <!-- TAB 3: EXPORT / BACKUP -->
+    <div id="tab-backup" class="card hidden">
+      <h3 style="margin-top:0;font-size:1rem;">Vehicle Backup & Excel Export</h3>
+      <p class="sub-meta">All 2W & 4W data is saved offline on this device. Export Excel (CSV) or share JSON backup with Guard/RWA phones.</p>
+      <button class="btn btn-primary" onclick="exportCSV()">📥 Download Excel Sheet (CSV)</button>
+      <button class="btn btn-accent" onclick="backupJSON()">💾 Download Backup File (JSON)</button>
+      <label class="btn" style="background:#334155;color:#fff;text-align:center;cursor:pointer;display:block;">
+        📂 Import / Restore Backup (JSON)
+        <input type="file" accept=".json" onchange="restoreJSON(event)" style="display:none;" />
+      </label>
+    </div>
   </div>
 
-  <!-- ==================== BOTTOM NAVIGATION ==================== -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-home" onclick="goSection('home')"><span class="nav-ico">🏠</span>Home</button>
-    <button class="nav-btn" id="nav-vehicles" onclick="goSection('vehicles')"><span class="nav-ico">🚗</span>Vehicles</button>
-    <button class="nav-btn" id="nav-gate" onclick="goSection('gate')"><span class="nav-ico">🚪</span>Gate</button>
-    <button class="nav-btn" id="nav-society" onclick="goSection('society')"><span class="nav-ico">📢</span>Society</button>
-    <button class="nav-btn" id="nav-more" onclick="goSection('more')"><span class="nav-ico">☎️</span>More</button>
-  </nav>
-
   <script>
-    // Storage Keys (Vehicle key kept identical for 100% backward compatibility)
-    const KEYS = {
-      vehicles: "gc_resident_inventory_v1",
-      visitors: "gc_visitors_v1",
-      help: "gc_daily_help_v1",
-      notices: "gc_notices_v1",
-      complaints: "gc_complaints_v1",
-      contacts: "gc_contacts_v1",
-      utilities: "gc_utilities_v1",
-      upi: "gc_upi_v1"
-    };
-
+    const STORAGE_KEY = "gc_resident_inventory_v1";
     let selectedType = "2-Wheeler";
-    let currentVehFilter = "ALL";
-    let currentVisFilter = "IN";
+    let currentFilter = "ALL";
 
-    const DEFAULT_UTILITIES = [
-      { id: "water", label: "💧 Water Motor", states: ["ON - Supply Active", "Scheduled (6-9 AM/PM)", "OFF / Tank Full"], idx: 0 },
-      { id: "power", label: "⚡ Power / DG", states: ["Grid Power ON", "DG Backup Active", "Power Outage"], idx: 0 },
-      { id: "gate", label: "🚪 Main Gate", states: ["Open (Guarded)", "Night Lock (11 PM)", "Restricted"], idx: 0 },
-      { id: "garbage", label: "🗑️ Garbage Van", states: ["Morning Round Done", "Pending Today", "Delayed"], idx: 0 }
-    ];
-
-    const DEFAULT_CONTACTS = [
-      { id: 1, name: "Police / Emergency Helpline", phone: "112" },
-      { id: 2, name: "Ambulance", phone: "108" },
-      { id: 3, name: "Fire Brigade", phone: "101" },
-      { id: 4, name: "Main Gate Security Guard", phone: "" },
-      { id: 5, name: "Society Plumber", phone: "" },
-      { id: 6, name: "Society Electrician", phone: "" }
-    ];
-
-    function load(key, fallback) {
-      try {
-        const v = localStorage.getItem(key);
-        return v ? JSON.parse(v) : fallback;
-      } catch (e) { return fallback; }
+    function getInventory() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (e) { return []; }
     }
-    function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
-    function norm(str) { return (str || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+    function setInventory(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+    function norm(str) {
+      return (str || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
     function esc(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-    function fmtTime(iso) {
-      if (!iso) return "";
-      const d = new Date(iso);
-      return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) + ", " +
-             d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[m]));
     }
 
-    // ==================== NAVIGATION ====================
-    function goSection(sec) {
-      ["home", "vehicles", "gate", "society", "more"].forEach(s => {
-        document.getElementById("sec-" + s).classList.toggle("hidden", s !== sec);
-        document.getElementById("nav-" + s).classList.toggle("active", s === sec);
-      });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      renderAll();
-    }
-
-    function switchVehTab(tab) {
-      document.getElementById("veh-search").classList.toggle("hidden", tab !== "search");
-      document.getElementById("veh-add").classList.toggle("hidden", tab !== "add");
-      document.getElementById("vTabSearchBtn").classList.toggle("active", tab === "search");
-      document.getElementById("vTabAddBtn").classList.toggle("active", tab === "add");
-    }
-
-    function switchGateTab(tab) {
-      document.getElementById("gate-visitors").classList.toggle("hidden", tab !== "visitors");
-      document.getElementById("gate-help").classList.toggle("hidden", tab !== "help");
-      document.getElementById("gTabVisBtn").classList.toggle("active", tab === "visitors");
-      document.getElementById("gTabHelpBtn").classList.toggle("active", tab === "help");
-    }
-
-    function switchSocTab(tab) {
-      ["notices", "complaints", "dues"].forEach(t => {
-        document.getElementById("soc-" + t).classList.toggle("hidden", t !== tab);
-      });
-      document.getElementById("sTabNotBtn").classList.toggle("active", tab === "notices");
-      document.getElementById("sTabCompBtn").classList.toggle("active", tab === "complaints");
-      document.getElementById("sTabDuesBtn").classList.toggle("active", tab === "dues");
-    }
-
-    // ==================== HOME & UTILITIES ====================
-    function toggleUtility(id) {
-      const utils = load(KEYS.utilities, DEFAULT_UTILITIES);
-      const updated = utils.map(u => u.id === id ? { ...u, idx: (u.idx + 1) % u.states.length } : u);
-      save(KEYS.utilities, updated);
-      renderHome();
-    }
-
-    function renderHome() {
-      const veh = load(KEYS.vehicles, []);
-      const vis = load(KEYS.visitors, []);
-      const comp = load(KEYS.complaints, []);
-      const nots = load(KEYS.notices, []);
-
-      document.getElementById("homeVeh").textContent = veh.length;
-      document.getElementById("homeVis").textContent = vis.filter(v => !v.outAt).length;
-      document.getElementById("homeComp").textContent = comp.filter(c => c.status !== "Resolved").length;
-      document.getElementById("homeNot").textContent = nots.length;
-
-      const utils = load(KEYS.utilities, DEFAULT_UTILITIES);
-      document.getElementById("utilityGrid").innerHTML = utils.map(u => {
-        const cls = u.idx === 0 ? "util-ok" : (u.idx === 1 ? "util-warn" : "util-alert");
-        return `
-          <button class="util-tile ${cls}" onclick="toggleUtility('${u.id}')">
-            <div class="util-title">${esc(u.label)}</div>
-            <div class="util-val">${esc(u.states[u.idx])}</div>
-          </button>
-        `;
-      }).join("");
-
-      const box = document.getElementById("homeNoticeBox");
-      if (!nots.length) {
-        box.innerHTML = `<div class="sub-meta">No notices posted yet. Tap Society → Notices to add announcements.</div>`;
-      } else {
-        const latest = nots[0];
-        box.innerHTML = `
-          <div style="font-weight:800;font-size:0.92rem;">${esc(latest.title)} <span class="tag tag-info">${esc(latest.cat)}</span></div>
-          <div class="meta">${esc(latest.body)}</div>
-          <div class="sub-meta" style="margin-top:4px;">Posted: ${fmtTime(latest.createdAt)}</div>
-        `;
-      }
-    }
-
-    // ==================== VEHICLES (ENHANCED) ====================
     function autoDetectType(val) {
       const s = (val || "").toLowerCase();
       const cars = ["amaze","city","civic","elevate","swift","dzire","baleno","brezza","wagonr","alto","ertiga","fronx","grand vitara","creta","venue","i10","i20","verna","aura","exter","nexon","punch","harrier","safari","tiago","tigor","altroz","xuv","scorpio","thar","bolero","innova","fortuner","glanza","hyryder","seltos","sonet","carens","hector","kushaq","slavia","taigun","virtus","car","suv","sedan","hatchback"];
@@ -656,17 +234,26 @@
       else if (bikes.some(k => s.includes(k))) selectType("2-Wheeler");
     }
 
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["search", "add", "backup"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      renderList();
+    }
+
     function selectType(type) {
       selectedType = type;
       document.getElementById("pill2W").classList.toggle("selected", type === "2-Wheeler");
       document.getElementById("pill4W").classList.toggle("selected", type === "4-Wheeler");
     }
 
-    function setVehFilter(type, btn) {
-      currentVehFilter = type;
-      document.querySelectorAll("#veh-search .chip").forEach(c => c.classList.remove("active"));
+    function setFilter(type, btn) {
+      currentFilter = type;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
       btn.classList.add("active");
-      renderVehicles();
+      renderList();
     }
 
     function saveVehicle() {
@@ -679,11 +266,11 @@
       const sticker = document.getElementById("vSticker").value.trim();
 
       if (!number || !flat || !owner) {
-        alert("Please enter Vehicle Number, Flat No., and Resident Name.");
+        alert("Please enter Vehicle Number, Tower / Flat No., and Resident Name.");
         return;
       }
 
-      let list = load(KEYS.vehicles, []);
+      let list = getInventory();
       if (editId) {
         list = list.map(item => String(item.id) === String(editId)
           ? { ...item, type: selectedType, number, flat, owner, phone, model, sticker, updatedAt: new Date().toISOString() }
@@ -696,15 +283,14 @@
         list.unshift({ id: Date.now(), type: selectedType, number, flat, owner, phone, model, sticker, updatedAt: new Date().toISOString() });
       }
 
-      save(KEYS.vehicles, list);
-      resetVehForm();
-      alert("✅ Resident Vehicle Saved!");
-      switchVehTab("search");
-      renderAll();
+      setInventory(list);
+      resetForm();
+      alert("✅ Vehicle Saved!");
+      switchTab("search", document.getElementById("btnTabSearch"));
     }
 
     function editVehicle(id) {
-      const item = load(KEYS.vehicles, []).find(x => x.id === id);
+      const item = getInventory().find(x => x.id === id);
       if (!item) return;
       document.getElementById("editId").value = item.id;
       selectType(item.type);
@@ -716,16 +302,16 @@
       document.getElementById("vSticker").value = item.sticker || "";
       document.getElementById("formTitle").textContent = "Edit Resident Vehicle";
       document.getElementById("cancelEditBtn").style.display = "block";
-      switchVehTab("add");
+      switchTab("add", document.getElementById("btnTabAdd"));
     }
 
     function deleteVehicle(id) {
-      if (!confirm("Delete this vehicle from Garden City inventory?")) return;
-      save(KEYS.vehicles, load(KEYS.vehicles, []).filter(x => x.id !== id));
-      renderAll();
+      if (!confirm("Delete this vehicle?")) return;
+      setInventory(getInventory().filter(x => x.id !== id));
+      renderList();
     }
 
-    function resetVehForm() {
+    function resetForm() {
       document.getElementById("editId").value = "";
       ["vNumber","vFlat","vOwner","vPhone","vModel","vSticker"].forEach(id => document.getElementById(id).value = "");
       selectType("2-Wheeler");
@@ -733,17 +319,17 @@
       document.getElementById("cancelEditBtn").style.display = "none";
     }
 
-    function renderVehicles() {
-      const list = load(KEYS.vehicles, []);
+    function renderList() {
+      const list = getInventory();
       document.getElementById("statTotal").textContent = list.length;
       document.getElementById("stat2W").textContent = list.filter(x => x.type === "2-Wheeler").length;
       document.getElementById("stat4W").textContent = list.filter(x => x.type === "4-Wheeler").length;
 
-      const rawQ = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const rawQ = document.getElementById("searchInput").value.trim().toLowerCase();
       const normQ = norm(rawQ);
 
       const filtered = list.filter(x => {
-        if (currentVehFilter !== "ALL" && x.type !== currentVehFilter) return false;
+        if (currentFilter !== "ALL" && x.type !== currentFilter) return false;
         if (!rawQ) return true;
         return (
           norm(x.number).includes(normQ) ||
@@ -758,17 +344,19 @@
 
       const container = document.getElementById("vehicleList");
       if (!filtered.length) {
-        container.innerHTML = `<p class="sub-meta" style="text-align:center;padding:18px 0;">${list.length ? "No matching vehicle found." : "Inventory is empty. Tap '➕ Add / Edit' to register resident vehicles."}</p>`;
+        container.innerHTML = `<p style="text-align:center;color:#64748b;padding:20px 0;">
+          ${list.length ? "No matching vehicle found." : "Inventory is empty. Tap '➕ Add / Edit' to register 2W & 4W vehicles."}
+        </p>`;
         return;
       }
 
       container.innerHTML = filtered.map(x => {
         const cleanPhone = (x.phone || "").replace(/\D/g, "");
-        const waNormal = encodeURIComponent(`Hello ${x.owner} (${x.flat}), regarding your ${x.model ? x.model + " " : ""}${x.type} (${x.number}) at Garden City, Gr. Noida West.`);
-        const waPark = encodeURIComponent(`Hi ${x.owner} (${x.flat}), polite request from Garden City Society: Your vehicle ${x.number} is currently blocking the parking/lane. Kindly move it when possible. Thank you!`);
+        const waMsg = encodeURIComponent(`Hello ${x.owner} (${x.flat}), regarding your ${x.model ? x.model + " " : ""}${x.type} (${x.number}) at Garden City, Gr. Noida West.`);
+        const waPark = encodeURIComponent(`Hi ${x.owner} (${x.flat}), polite request from Garden City: Your vehicle ${x.number} is blocking the parking/lane. Kindly move it when possible. Thank you!`);
         return `
-          <div class="item-card">
-            <div class="item-top">
+          <div class="veh-card">
+            <div class="veh-top">
               <div>
                 <span class="plate-tag">${esc(x.number)}</span>
                 <span class="tag ${x.type === '2-Wheeler' ? 'tag-2w' : 'tag-4w'}">${x.type === '2-Wheeler' ? '🏍️ 2W' : '🚗 4W'}</span>
@@ -778,13 +366,13 @@
             <div class="meta">
               <b>👤 ${esc(x.owner)}</b> ${x.phone ? `• 📱 ${esc(x.phone)}` : ""}<br/>
               <span class="sub-meta">
-                ${x.model ? `🚘 ${esc(x.model)}` : ""}
-                ${x.sticker ? `${x.model ? " • " : ""}🏷️ Slot/Sticker: <b>${esc(x.sticker)}</b>` : ""}
+                ${x.model ? `🚘 Brand/Model: <b>${esc(x.model)}</b>` : ""}
+                ${x.sticker ? `${x.model ? " • " : ""}🏷️ Sticker/Slot: <b>${esc(x.sticker)}</b>` : ""}
               </span>
             </div>
             <div class="actions">
               ${cleanPhone ? `<a class="btn-sm btn-call" href="tel:${cleanPhone}">📞 Call</a>` : ""}
-              ${cleanPhone.length >= 10 ? `<a class="btn-sm btn-wa" target="_blank" href="https://wa.me/91${cleanPhone.slice(-10)}?text=${waNormal}">💬 WhatsApp</a>` : ""}
+              ${cleanPhone.length >= 10 ? `<a class="btn-sm btn-wa" target="_blank" href="https://wa.me/91${cleanPhone.slice(-10)}?text=${waMsg}">💬 WhatsApp</a>` : ""}
               ${cleanPhone.length >= 10 ? `<a class="btn-sm btn-warn" target="_blank" href="https://wa.me/91${cleanPhone.slice(-10)}?text=${waPark}">🚨 Wrong Parking</a>` : ""}
               <button class="btn-sm btn-edit" onclick="editVehicle(${x.id})">✏️ Edit</button>
               <button class="btn-sm btn-del" onclick="deleteVehicle(${x.id})">🗑️</button>
@@ -794,326 +382,26 @@
       }).join("");
     }
 
-    // ==================== GATE VISITORS & DAILY HELP ====================
-    function setVisFilter(f, btn) {
-      currentVisFilter = f;
-      document.querySelectorAll("#gate-visitors .chip").forEach(c => c.classList.remove("active"));
-      btn.classList.add("active");
-      renderVisitors();
-    }
-
-    function addVisitor() {
-      const name = document.getElementById("visName").value.trim();
-      const type = document.getElementById("visType").value;
-      const flat = document.getElementById("visFlat").value.trim();
-      const note = document.getElementById("visNote").value.trim();
-      if (!name || !flat) { alert("Enter Visitor Name and Flat No."); return; }
-      const list = load(KEYS.visitors, []);
-      list.unshift({ id: Date.now(), name, type, flat, note, inAt: new Date().toISOString(), outAt: null });
-      save(KEYS.visitors, list);
-      ["visName","visFlat","visNote"].forEach(id => document.getElementById(id).value = "");
-      renderAll();
-    }
-
-    function markVisitorOut(id) {
-      const list = load(KEYS.visitors, []).map(v => v.id === id ? { ...v, outAt: new Date().toISOString() } : v);
-      save(KEYS.visitors, list);
-      renderAll();
-    }
-
-    function deleteVisitor(id) {
-      save(KEYS.visitors, load(KEYS.visitors, []).filter(v => v.id !== id));
-      renderAll();
-    }
-
-    function renderVisitors() {
-      const list = load(KEYS.visitors, []);
-      const filtered = currentVisFilter === "IN" ? list.filter(v => !v.outAt) : list;
-      const box = document.getElementById("visitorList");
-      if (!filtered.length) {
-        box.innerHTML = `<p class="sub-meta" style="text-align:center;padding:12px 0;">${currentVisFilter === "IN" ? "No visitors currently inside." : "No gate entries yet."}</p>`;
-        return;
-      }
-      box.innerHTML = filtered.map(v => `
-        <div class="item-card">
-          <div class="item-top">
-            <div><b>${esc(v.name)}</b> <span class="tag tag-info">${esc(v.type)}</span></div>
-            <span class="tag tag-flat">🏢 ${esc(v.flat)}</span>
-          </div>
-          <div class="sub-meta" style="margin-top:5px;">
-            ${v.note ? `🔹 ${esc(v.note)} • ` : ""}In: ${fmtTime(v.inAt)}
-            ${v.outAt ? ` • Out: ${fmtTime(v.outAt)}` : ""}
-          </div>
-          <div class="actions">
-            ${!v.outAt ? `<button class="btn-sm btn-wa" onclick="markVisitorOut(${v.id})">✅ Mark Exit</button>` : `<span class="tag tag-done">Exited</span>`}
-            <button class="btn-sm btn-del" onclick="deleteVisitor(${v.id})">🗑️</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function addHelp() {
-      const name = document.getElementById("helpName").value.trim();
-      const role = document.getElementById("helpRole").value;
-      const phone = document.getElementById("helpPhone").value.trim();
-      const flats = document.getElementById("helpFlats").value.trim();
-      if (!name || !phone) { alert("Enter Name and Mobile Number."); return; }
-      const list = load(KEYS.help, []);
-      list.unshift({ id: Date.now(), name, role, phone, flats });
-      save(KEYS.help, list);
-      ["helpName","helpPhone","helpFlats"].forEach(id => document.getElementById(id).value = "");
-      renderHelp();
-    }
-
-    function deleteHelp(id) {
-      save(KEYS.help, load(KEYS.help, []).filter(h => h.id !== id));
-      renderHelp();
-    }
-
-    function renderHelp() {
-      const list = load(KEYS.help, []);
-      const box = document.getElementById("helpList");
-      if (!list.length) { box.innerHTML = `<p class="sub-meta" style="text-align:center;">No daily help added yet.</p>`; return; }
-      box.innerHTML = list.map(h => {
-        const clean = (h.phone || "").replace(/\D/g, "");
-        return `
-          <div class="item-card">
-            <div class="item-top">
-              <b>${esc(h.name)}</b>
-              <span class="tag tag-2w">${esc(h.role)}</span>
-            </div>
-            <div class="sub-meta" style="margin-top:4px;">📱 ${esc(h.phone)} ${h.flats ? `• 🏢 ${esc(h.flats)}` : ""}</div>
-            <div class="actions">
-              <a class="btn-sm btn-call" href="tel:${clean}">📞 Call</a>
-              ${clean.length >= 10 ? `<a class="btn-sm btn-wa" target="_blank" href="https://wa.me/91${clean.slice(-10)}">💬 WhatsApp</a>` : ""}
-              <button class="btn-sm btn-del" onclick="deleteHelp(${h.id})">🗑️</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    // ==================== SOCIETY: NOTICES, COMPLAINTS, DUES ====================
-    function addNotice() {
-      const title = document.getElementById("notTitle").value.trim();
-      const cat = document.getElementById("notCat").value;
-      const body = document.getElementById("notBody").value.trim();
-      if (!title || !body) { alert("Enter Notice Title and Details."); return; }
-      const list = load(KEYS.notices, []);
-      list.unshift({ id: Date.now(), title, cat, body, createdAt: new Date().toISOString() });
-      save(KEYS.notices, list);
-      document.getElementById("notTitle").value = "";
-      document.getElementById("notBody").value = "";
-      renderAll();
-    }
-
-    function deleteNotice(id) {
-      save(KEYS.notices, load(KEYS.notices, []).filter(n => n.id !== id));
-      renderAll();
-    }
-
-    function renderNotices() {
-      const list = load(KEYS.notices, []);
-      const box = document.getElementById("noticeList");
-      if (!list.length) { box.innerHTML = `<p class="sub-meta" style="text-align:center;">No notices yet.</p>`; return; }
-      box.innerHTML = list.map(n => {
-        const waShare = encodeURIComponent(`📢 *Garden City Notice [${n.cat}]*\n*${n.title}*\n${n.body}`);
-        return `
-          <div class="item-card">
-            <div class="item-top">
-              <b>${esc(n.title)}</b>
-              <span class="tag ${n.cat === 'Urgent' ? 'tag-open' : 'tag-info'}">${esc(n.cat)}</span>
-            </div>
-            <div class="meta">${esc(n.body)}</div>
-            <div class="sub-meta" style="margin-top:4px;">${fmtTime(n.createdAt)}</div>
-            <div class="actions">
-              <a class="btn-sm btn-wa" target="_blank" href="https://wa.me/?text=${waShare}">📤 Share on WhatsApp</a>
-              <button class="btn-sm btn-del" onclick="deleteNotice(${n.id})">🗑️</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function addComplaint() {
-      const flat = document.getElementById("compFlat").value.trim();
-      const cat = document.getElementById("compCat").value;
-      const desc = document.getElementById("compDesc").value.trim();
-      if (!flat || !desc) { alert("Enter Flat/Area and Issue Description."); return; }
-      const list = load(KEYS.complaints, []);
-      list.unshift({ id: Date.now(), flat, cat, desc, status: "Open", createdAt: new Date().toISOString() });
-      save(KEYS.complaints, list);
-      document.getElementById("compFlat").value = "";
-      document.getElementById("compDesc").value = "";
-      renderAll();
-    }
-
-    function cycleComplaint(id) {
-      const order = ["Open", "In Progress", "Resolved"];
-      const list = load(KEYS.complaints, []).map(c => {
-        if (c.id !== id) return c;
-        const next = order[(order.indexOf(c.status) + 1) % order.length];
-        return { ...c, status: next };
-      });
-      save(KEYS.complaints, list);
-      renderAll();
-    }
-
-    function deleteComplaint(id) {
-      save(KEYS.complaints, load(KEYS.complaints, []).filter(c => c.id !== id));
-      renderAll();
-    }
-
-    function renderComplaints() {
-      const list = load(KEYS.complaints, []);
-      const box = document.getElementById("complaintList");
-      if (!list.length) { box.innerHTML = `<p class="sub-meta" style="text-align:center;">No complaints raised. All good!</p>`; return; }
-      box.innerHTML = list.map(c => {
-        const cls = c.status === "Open" ? "tag-open" : (c.status === "In Progress" ? "tag-prog" : "tag-done");
-        return `
-          <div class="item-card">
-            <div class="item-top">
-              <span class="tag tag-flat">🏢 ${esc(c.flat)} • ${esc(c.cat)}</span>
-              <button class="tag ${cls}" style="border:none;cursor:pointer;" onclick="cycleComplaint(${c.id})">${esc(c.status)} ↻</button>
-            </div>
-            <div class="meta">${esc(c.desc)}</div>
-            <div class="sub-meta" style="margin-top:4px;">${fmtTime(c.createdAt)}</div>
-            <div class="actions">
-              <button class="btn-sm btn-edit" onclick="cycleComplaint(${c.id})">🔄 Change Status</button>
-              <button class="btn-sm btn-del" onclick="deleteComplaint(${c.id})">🗑️</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function saveUpiConfig() {
-      const cfg = {
-        upiId: document.getElementById("upiId").value.trim(),
-        amt: document.getElementById("upiAmt").value.trim(),
-        wa: document.getElementById("upiWa").value.trim()
-      };
-      save(KEYS.upi, cfg);
-      alert("✅ RWA Payment Info Saved!");
-      renderUpi();
-    }
-
-    function renderUpi() {
-      const cfg = load(KEYS.upi, { upiId: "", amt: "", wa: "" });
-      document.getElementById("upiId").value = cfg.upiId || "";
-      document.getElementById("upiAmt").value = cfg.amt || "";
-      document.getElementById("upiWa").value = cfg.wa || "";
-
-      const box = document.getElementById("upiActionBox");
-      if (!cfg.upiId) {
-        box.innerHTML = `<div class="sub-meta">Enter RWA UPI ID above to enable 1-tap UPI payment links.</div>`;
-        return;
-      }
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent("Garden City RWA")}${cfg.amt ? `&am=${encodeURIComponent(cfg.amt)}` : ""}&cu=INR&tn=${encodeURIComponent("Monthly Maintenance")}`;
-      const cleanWa = (cfg.wa || "").replace(/\D/g, "");
-      const waReceipt = encodeURIComponent(`Hello Garden City RWA, I have paid the monthly maintenance${cfg.amt ? ` of ₹${cfg.amt}` : ""}. Sharing screenshot here.`);
-      box.innerHTML = `
-        <div style="font-weight:800;margin-bottom:6px;">UPI: ${esc(cfg.upiId)} ${cfg.amt ? `• ₹${esc(cfg.amt)}/month` : ""}</div>
-        <div class="actions">
-          <a class="btn-sm btn-primary" style="color:#fff;" href="${upiUrl}">💸 Pay via UPI App</a>
-          <button class="btn-sm btn-edit" onclick="navigator.clipboard.writeText('${esc(cfg.upiId)}');alert('UPI ID Copied!')">📋 Copy UPI</button>
-          ${cleanWa.length >= 10 ? `<a class="btn-sm btn-wa" target="_blank" href="https://wa.me/91${cleanWa.slice(-10)}?text=${waReceipt}">💬 Send Receipt</a>` : ""}
-        </div>
-      `;
-    }
-
-    // ==================== EMERGENCY CONTACTS ====================
-    function addContact() {
-      const name = document.getElementById("cName").value.trim();
-      const phone = document.getElementById("cPhone").value.trim();
-      if (!name || !phone) { alert("Enter Name and Phone."); return; }
-      const list = load(KEYS.contacts, DEFAULT_CONTACTS);
-      list.push({ id: Date.now(), name, phone });
-      save(KEYS.contacts, list);
-      document.getElementById("cName").value = "";
-      document.getElementById("cPhone").value = "";
-      renderContacts();
-    }
-
-    function editContactPhone(id) {
-      const list = load(KEYS.contacts, DEFAULT_CONTACTS);
-      const item = list.find(c => c.id === id);
-      if (!item) return;
-      const num = prompt(`Enter phone number for ${item.name}:`, item.phone || "");
-      if (num === null) return;
-      save(KEYS.contacts, list.map(c => c.id === id ? { ...c, phone: num.trim() } : c));
-      renderContacts();
-    }
-
-    function deleteContact(id) {
-      save(KEYS.contacts, load(KEYS.contacts, DEFAULT_CONTACTS).filter(c => c.id !== id));
-      renderContacts();
-    }
-
-    function renderContacts() {
-      const list = load(KEYS.contacts, DEFAULT_CONTACTS);
-      document.getElementById("contactList").innerHTML = list.map(c => {
-        const clean = (c.phone || "").replace(/\D/g, "");
-        return `
-          <div class="item-card" style="padding:10px 12px;">
-            <div class="item-top">
-              <div>
-                <b>${esc(c.name)}</b>
-                <div class="sub-meta">${c.phone ? `📞 ${esc(c.phone)}` : "Number not set"}</div>
-              </div>
-              <div style="display:flex;gap:5px;">
-                ${clean ? `<a class="btn-sm btn-call" href="tel:${clean}">📞 Call</a>` : ""}
-                <button class="btn-sm btn-edit" onclick="editContactPhone(${c.id})">✏️</button>
-                <button class="btn-sm btn-del" onclick="deleteContact(${c.id})">🗑️</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    // ==================== EXPORT & BACKUP ====================
-    function downloadFile(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
+    function exportCSV() {
+      const list = getInventory();
+      if (!list.length) { alert("No vehicles in inventory."); return; }
+      const headers = ["Vehicle Number","Type","Tower/Flat","Resident Name","Mobile","Brand/Model & Colour","Sticker/Slot"];
+      const rows = list.map(x => [x.number, x.type, x.flat, x.owner, x.phone || "", x.model || "", x.sticker || ""]);
+      const csv = [headers.join(","), ...rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = filename;
+      a.download = `GardenCity_Vehicles_${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
     }
 
-    function exportCSV() {
-      const list = load(KEYS.vehicles, []);
-      if (!list.length) { alert("No vehicles in inventory."); return; }
-      const headers = ["Vehicle Number","Type","Tower/Flat","Resident Name","Mobile","Brand/Model & Colour","Sticker/Slot"];
-      const rows = list.map(x => [x.number, x.type, x.flat, x.owner, x.phone||"", x.model||"", x.sticker||""]);
-      const csv = [headers.join(","), ...rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(","))].join("\n");
-      downloadFile(csv, `GardenCity_Vehicles_${new Date().toISOString().slice(0,10)}.csv`, "text/csv;charset=utf-8;");
-    }
-
-    function exportVisitorsCSV() {
-      const list = load(KEYS.visitors, []);
-      if (!list.length) { alert("No visitor entries to export."); return; }
-      const headers = ["Name","Category","Flat","Vehicle/Phone","In Time","Out Time"];
-      const rows = list.map(v => [v.name, v.type, v.flat, v.note||"", fmtTime(v.inAt), v.outAt ? fmtTime(v.outAt) : "Inside"]);
-      const csv = [headers.join(","), ...rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(","))].join("\n");
-      downloadFile(csv, `GardenCity_GateLog_${new Date().toISOString().slice(0,10)}.csv`, "text/csv;charset=utf-8;");
-    }
-
     function backupJSON() {
-      const payload = {
-        society: "Garden City, Bisrakh-Aimnabad Road, Greater Noida West",
-        version: "superapp_v2",
-        exportedAt: new Date().toISOString(),
-        vehicles: load(KEYS.vehicles, []),
-        visitors: load(KEYS.visitors, []),
-        help: load(KEYS.help, []),
-        notices: load(KEYS.notices, []),
-        complaints: load(KEYS.complaints, []),
-        contacts: load(KEYS.contacts, DEFAULT_CONTACTS),
-        utilities: load(KEYS.utilities, DEFAULT_UTILITIES),
-        upi: load(KEYS.upi, { upiId: "", amt: "", wa: "" })
-      };
-      downloadFile(JSON.stringify(payload, null, 2), `GardenCity_SuperApp_Backup_${new Date().toISOString().slice(0,10)}.json`, "application/json");
+      const payload = { society: "Garden City, Gr. Noida West", vehicles: getInventory(), exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `GardenCity_Vehicles_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
     }
 
     function restoreJSON(e) {
@@ -1123,37 +411,16 @@
       reader.onload = function(ev) {
         try {
           const data = JSON.parse(ev.target.result);
-          if (Array.isArray(data)) {
-            save(KEYS.vehicles, data);
-            alert(`✅ ${data.length} Vehicles Imported!`);
-          } else {
-            if (Array.isArray(data.vehicles)) save(KEYS.vehicles, data.vehicles);
-            if (Array.isArray(data.visitors)) save(KEYS.visitors, data.visitors);
-            if (Array.isArray(data.help)) save(KEYS.help, data.help);
-            if (Array.isArray(data.notices)) save(KEYS.notices, data.notices);
-            if (Array.isArray(data.complaints)) save(KEYS.complaints, data.complaints);
-            if (Array.isArray(data.contacts)) save(KEYS.contacts, data.contacts);
-            if (Array.isArray(data.utilities)) save(KEYS.utilities, data.utilities);
-            if (data.upi) save(KEYS.upi, data.upi);
-            alert("✅ Garden City Super App Backup Restored!");
-          }
-          renderAll();
+          const arr = Array.isArray(data) ? data : data.vehicles;
+          if (!Array.isArray(arr)) throw new Error("Invalid");
+          setInventory(arr);
+          renderList();
+          alert(`✅ ${arr.length} Vehicles Imported Successfully!`);
         } catch (err) {
           alert("Invalid JSON backup file.");
         }
       };
       reader.readAsText(file);
-    }
-
-    function renderAll() {
-      renderHome();
-      renderVehicles();
-      renderVisitors();
-      renderHelp();
-      renderNotices();
-      renderComplaints();
-      renderUpi();
-      renderContacts();
     }
 
     window.addEventListener("online", () => document.getElementById("netStatus").textContent = "● Online + Offline Ready");
@@ -1163,7 +430,7 @@
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
 
-    renderAll();
+    renderList();
   </script>
 </body>
 </html>
