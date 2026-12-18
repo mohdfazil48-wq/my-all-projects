@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -116,33 +116,33 @@
   <header>
     <div class="hdr-top">
       <div>
-        <h1>🚗 Garden City Vehicles</h1>
-        <div class="sub">2-Wheeler & 4-Wheeler Directory • Gr. Noida West</div>
+        <h1>?? Garden City Vehicles</h1>
+        <div class="sub">2-Wheeler & 4-Wheeler Directory � Gr. Noida West</div>
       </div>
-      <span class="badge-offline" id="netStatus">● Offline Ready</span>
+      <span class="badge-offline" id="netStatus">? Offline Ready</span>
     </div>
   </header>
 
   <div class="container">
     <div class="stats">
       <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">Total Vehicles</div></div>
-      <div class="stat-box"><div class="stat-num" id="stat2W">0</div><div class="stat-lbl">🏍️ 2-Wheelers</div></div>
-      <div class="stat-box"><div class="stat-num" id="stat4W">0</div><div class="stat-lbl">🚗 4-Wheelers</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat2W">0</div><div class="stat-lbl">??? 2-Wheelers</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat4W">0</div><div class="stat-lbl">?? 4-Wheelers</div></div>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" id="btnTabSearch" onclick="switchTab('search', this)">🔍 Find Vehicle</button>
-      <button class="tab-btn" id="btnTabAdd" onclick="switchTab('add', this)">➕ Add / Edit</button>
-      <button class="tab-btn" id="btnTabBackup" onclick="switchTab('backup', this)">📊 Export / Backup</button>
+      <button class="tab-btn active" id="btnTabSearch" onclick="switchTab('search', this)">?? Find Vehicle</button>
+      <button class="tab-btn" id="btnTabAdd" onclick="switchTab('add', this)">? Add / Edit</button>
+      <button class="tab-btn" id="btnTabBackup" onclick="switchTab('backup', this)">?? Export / Backup</button>
     </div>
 
     <!-- TAB 1: SEARCH -->
     <div id="tab-search" class="card">
-      <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search Vehicle No. (e.g. 6008 / UP16...), Flat, Brand, or Name..." oninput="renderList()" />
+      <input type="text" id="searchInput" class="search-box" placeholder="?? Search Vehicle No., Flat, Brand, or Name..." oninput="renderList()" />
       <div class="filter-row">
         <button class="chip active" onclick="setFilter('ALL', this)">All Vehicles</button>
-        <button class="chip" onclick="setFilter('4-Wheeler', this)">🚗 4-Wheeler Only</button>
-        <button class="chip" onclick="setFilter('2-Wheeler', this)">🏍️ 2-Wheeler Only</button>
+        <button class="chip" onclick="setFilter('4-Wheeler', this)">?? 4-Wheeler Only</button>
+        <button class="chip" onclick="setFilter('2-Wheeler', this)">??? 2-Wheeler Only</button>
       </div>
       <div id="vehicleList"></div>
     </div>
@@ -154,8 +154,8 @@
 
       <label>Vehicle Type *</label>
       <div class="type-pills">
-        <div class="pill selected" id="pill2W" onclick="selectType('2-Wheeler')">🏍️ 2-Wheeler (Bike/Scooty)</div>
-        <div class="pill" id="pill4W" onclick="selectType('4-Wheeler')">🚗 4-Wheeler (Car/SUV)</div>
+        <div class="pill selected" id="pill2W" onclick="selectType('2-Wheeler')">??? 2-Wheeler (Bike/Scooty)</div>
+        <div class="pill" id="pill4W" onclick="selectType('4-Wheeler')">?? 4-Wheeler (Car/SUV)</div>
       </div>
 
       <div class="grid-2">
@@ -191,7 +191,7 @@
         </div>
       </div>
 
-      <button class="btn btn-primary" onclick="saveVehicle()">💾 Save Vehicle</button>
+      <button class="btn btn-primary" onclick="saveVehicle()">?? Save Vehicle</button>
       <button class="btn" id="cancelEditBtn" style="background:#e2e8f0;color:#0f172a;display:none;" onclick="resetForm()">Cancel Edit</button>
     </div>
 
@@ -199,10 +199,10 @@
     <div id="tab-backup" class="card hidden">
       <h3 style="margin-top:0;font-size:1rem;">Vehicle Backup & Excel Export</h3>
       <p class="sub-meta">All 2W & 4W data is saved offline on this device. Export Excel (CSV) or share JSON backup with Guard/RWA phones.</p>
-      <button class="btn btn-primary" onclick="exportCSV()">📥 Download Excel Sheet (CSV)</button>
-      <button class="btn btn-accent" onclick="backupJSON()">💾 Download Backup File (JSON)</button>
+      <button class="btn btn-primary" onclick="exportCSV()">?? Download Excel Sheet (CSV)</button>
+      <button class="btn btn-accent" onclick="backupJSON()">?? Download Backup File (JSON)</button>
       <label class="btn" style="background:#334155;color:#fff;text-align:center;cursor:pointer;display:block;">
-        📂 Import / Restore Backup (JSON)
+        ?? Import / Restore Backup (JSON)
         <input type="file" accept=".json" onchange="restoreJSON(event)" style="display:none;" />
       </label>
     </div>
@@ -285,7 +285,7 @@
 
       setInventory(list);
       resetForm();
-      alert("✅ Vehicle Saved!");
+      alert("? Vehicle Saved!");
       switchTab("search", document.getElementById("btnTabSearch"));
     }
 
@@ -345,7 +345,7 @@
       const container = document.getElementById("vehicleList");
       if (!filtered.length) {
         container.innerHTML = `<p style="text-align:center;color:#64748b;padding:20px 0;">
-          ${list.length ? "No matching vehicle found." : "Inventory is empty. Tap '➕ Add / Edit' to register 2W & 4W vehicles."}
+          ${list.length ? "No matching vehicle found." : "Inventory is empty. Tap '? Add / Edit' to register 2W & 4W vehicles."}
         </p>`;
         return;
       }
@@ -359,23 +359,23 @@
             <div class="veh-top">
               <div>
                 <span class="plate-tag">${esc(x.number)}</span>
-                <span class="tag ${x.type === '2-Wheeler' ? 'tag-2w' : 'tag-4w'}">${x.type === '2-Wheeler' ? '🏍️ 2W' : '🚗 4W'}</span>
+                <span class="tag ${x.type === '2-Wheeler' ? 'tag-2w' : 'tag-4w'}">${x.type === '2-Wheeler' ? '??? 2W' : '?? 4W'}</span>
               </div>
-              <span class="tag tag-flat">🏢 ${esc(x.flat)}</span>
+              <span class="tag tag-flat">?? ${esc(x.flat)}</span>
             </div>
             <div class="meta">
-              <b>👤 ${esc(x.owner)}</b> ${x.phone ? `• 📱 ${esc(x.phone)}` : ""}<br/>
+              <b>?? ${esc(x.owner)}</b> ${x.phone ? `� ?? ${esc(x.phone)}` : ""}<br/>
               <span class="sub-meta">
-                ${x.model ? `🚘 Brand/Model: <b>${esc(x.model)}</b>` : ""}
-                ${x.sticker ? `${x.model ? " • " : ""}🏷️ Sticker/Slot: <b>${esc(x.sticker)}</b>` : ""}
+                ${x.model ? `?? Brand/Model: <b>${esc(x.model)}</b>` : ""}
+                ${x.sticker ? `${x.model ? " � " : ""}??? Sticker/Slot: <b>${esc(x.sticker)}</b>` : ""}
               </span>
             </div>
             <div class="actions">
-              ${cleanPhone ? `<a class="btn-sm btn-call" href="tel:${cleanPhone}">📞 Call</a>` : ""}
-              ${cleanPhone.length >= 10 ? `<a class="btn-sm btn-wa" target="_blank" href="https://wa.me/91${cleanPhone.slice(-10)}?text=${waMsg}">💬 WhatsApp</a>` : ""}
-              ${cleanPhone.length >= 10 ? `<a class="btn-sm btn-warn" target="_blank" href="https://wa.me/91${cleanPhone.slice(-10)}?text=${waPark}">🚨 Wrong Parking</a>` : ""}
-              <button class="btn-sm btn-edit" onclick="editVehicle(${x.id})">✏️ Edit</button>
-              <button class="btn-sm btn-del" onclick="deleteVehicle(${x.id})">🗑️</button>
+              ${cleanPhone ? `<a class="btn-sm btn-call" href="tel:${cleanPhone}">?? Call</a>` : ""}
+              ${cleanPhone.length >= 10 ? `<a class="btn-sm btn-wa" target="_blank" href="https://wa.me/91${cleanPhone.slice(-10)}?text=${waMsg}">?? WhatsApp</a>` : ""}
+              ${cleanPhone.length >= 10 ? `<a class="btn-sm btn-warn" target="_blank" href="https://wa.me/91${cleanPhone.slice(-10)}?text=${waPark}">?? Wrong Parking</a>` : ""}
+              <button class="btn-sm btn-edit" onclick="editVehicle(${x.id})">?? Edit</button>
+              <button class="btn-sm btn-del" onclick="deleteVehicle(${x.id})">???</button>
             </div>
           </div>
         `;
@@ -415,7 +415,7 @@
           if (!Array.isArray(arr)) throw new Error("Invalid");
           setInventory(arr);
           renderList();
-          alert(`✅ ${arr.length} Vehicles Imported Successfully!`);
+          alert(`? ${arr.length} Vehicles Imported Successfully!`);
         } catch (err) {
           alert("Invalid JSON backup file.");
         }
@@ -423,8 +423,8 @@
       reader.readAsText(file);
     }
 
-    window.addEventListener("online", () => document.getElementById("netStatus").textContent = "● Online + Offline Ready");
-    window.addEventListener("offline", () => document.getElementById("netStatus").textContent = "● Offline Mode Active");
+    window.addEventListener("online", () => document.getElementById("netStatus").textContent = "? Online + Offline Ready");
+    window.addEventListener("offline", () => document.getElementById("netStatus").textContent = "? Offline Mode Active");
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
