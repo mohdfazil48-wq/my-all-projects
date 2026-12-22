@@ -5001,26 +5001,34 @@
 })();
 </script>
 <!-- GOWALI_POLICE_SIREN_V21_END -->
-<script id="gowali-v23-clean-fix">
+<script id="gowali-v24-complete-fix">
 (function() {
-  if (window.__gowaliV23CleanFix) return;
-  window.__gowaliV23CleanFix = true;
+  if (window.__gowaliV24Complete) return;
+  window.__gowaliV24Complete = true;
 
   var ICON_MIC   = "\uD83C\uDFA4";
   var ICON_CAM   = "\uD83D\uDCF7";
   var ICON_GREEN = "\uD83D\uDFE2";
   var ICON_WARN  = "\u26A0\uFE0F";
   var ICON_PLAY  = "\u25B6";
+  var ICON_PAUSE = "\u23F8";
   var ICON_WAIT  = "\u23F3";
   var ICON_TICKS = "\u2713\u2713";
+  var ICON_LOCK  = "\uD83D\uDD12";
+  var ICON_DEL   = "\uD83D\uDDD1\uFE0F";
+  var ICON_PHOTO = "\uD83D\uDCF7";
 
-  // 1. Switch audio session properly so WebRTC calls capture microphone clearly on mobile
+  function esc(s) {
+    return String(s || "")
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """)
+      .replace(/'/g, "'");
+  }
+
   function setCallAudioSession() {
-    try {
-      if (navigator.audioSession) {
-        navigator.audioSession.type = "play-and-record";
-      }
-    } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch (e) {}
     try {
       var ca = document.getElementById("gwCallRingAudioEl");
       if (ca) { ca.pause(); ca.currentTime = 0; }
@@ -5035,6 +5043,332 @@
     } catch (e) {}
   }
 
+  // -------------------------------------------------------------------------
+  // 1. GUARANTEED CHAT LIST (General Group NEVER disappears)
+  // -------------------------------------------------------------------------
+  var origRenderList = window.renderChatList;
+  window.renderChatList = function() {
+    if (!Array.isArray(window.groups) || !window.groups.some(function(g) { return g && g.id === "grp_general"; })) {
+      window.groups = [{ id: "grp_general", name: "General Group", members: [] }].concat(window.groups || []);
+    }
+    if (typeof origRenderList === "function") return origRenderList.apply(this, arguments);
+  };
+
+  // -------------------------------------------------------------------------
+  // 2. FAST, RELIABLE MESSAGE RENDERER (limitToLast(40) + Voice Notes + Auto-Retry)
+  // -------------------------------------------------------------------------
+  var activeAudio = null, activeBtn = null, activeSub = null;
+
+  window.playVoiceBubble = function(btn) {
+    if (!btn) return;
+    var src = btn.getAttribute("data-audio");
+    if (!src) return;
+    setMediaPlaybackSession();
+
+    var subEl = btn.parentNode ? btn.parentNode.querySelector(".gw-vn-sub") : null;
+    if (activeAudio && activeBtn === btn && !activeAudio.paused) {
+      activeAudio.pause();
+      btn.textContent = ICON_PLAY;
+      if (subEl) subEl.textContent = "Paused";
+      return;
+    }
+    if (activeAudio) {
+      try { activeAudio.pause(); } catch (e) {}
+      if (activeBtn) activeBtn.textContent = ICON_PLAY;
+      if (activeSub) activeSub.textContent = "Tap to play";
+    }
+
+    var aud = new Audio(src);
+    aud.playsInline = true;
+    activeAudio = aud;
+    activeBtn = btn;
+    activeSub = subEl;
+    btn.textContent = ICON_PAUSE;
+    if (subEl) subEl.textContent = "Playing...";
+
+    aud.ontimeupdate = function() {
+      if (!subEl) return;
+      var cur = Math.floor(aud.currentTime || 0);
+      var m = Math.floor(cur / 60), s = cur % 60;
+      subEl.textContent = "Playing " + m + ":" + (s < 10 ? "0" : "") + s;
+    };
+    aud.onended = function() {
+      btn.textContent = ICON_PLAY;
+      if (subEl) subEl.textContent = "Tap to replay";
+    };
+    aud.onerror = function() {
+      btn.textContent = ICON_PLAY;
+      if (subEl) subEl.textContent = "Audio format not supported";
+    };
+    aud.play().catch(function() {
+      btn.textContent = ICON_PLAY;
+      if (subEl) subEl.textContent = "Tap again to play";
+    });
+  };
+
+  window.subscribeMessages = function(chatId) {
+    if (!chatId) chatId = window.activeChatId || "grp_general";
+    if (window.unsubMessages) { try { window.unsubMessages(); } catch (e) {} window.unsubMessages = null; }
+    var box = document.getElementById("messagesBox");
+    var curDb = window.db || window.__gw_db;
+    if (!box || !curDb) return;
+
+    box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:40px;font-size:13px;">Loading messages...</div>';
+
+    window.unsubMessages = curDb.collection("chats").doc(chatId).collection("messages")
+      .orderBy("createdAt", "asc")
+      .limitToLast(40)
+      .onSnapshot(function(snap) {
+        if (snap.empty) {
+          box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.88);padding:9px 14px;border-radius:12px;align-self:center;">' + ICON_LOCK + ' Messages & calls are private to Gowali Messenger.</div>';
+          return;
+        }
+        var html = "";
+        var curMe = window.me || window.__gw_me;
+        var myP10 = (curMe && curMe.phone10 && window.norm10) ? window.norm10(curMe.phone10) : "";
+
+        snap.forEach(function(doc) {
+          var m = doc.data() || {};
+          var hasText = !!(m.text && String(m.text).trim().length > 0);
+          var hasImg  = !!(m.image && String(m.image).length > 30);
+          var hasAud  = !!(m.audio && String(m.audio).length > 30);
+          if (!hasText && !hasImg && !hasAud) return;
+
+          var msgP10 = window.norm10 ? window.norm10(m.phone10 || m.phone) : "";
+          var mine = !!(myP10 && msgP10 === myP10);
+          var msgTs = (m.createdAt && typeof m.createdAt.toMillis === "function") ? m.createdAt.toMillis() : Number(m.createdAt || 0);
+          if (!mine && msgTs > (window.bootTs || 0) && typeof window.notifyIncoming === "function") {
+            window.notifyIncoming(m.sender || "New Message", hasText ? m.text : (hasAud ? (ICON_MIC + " Voice message") : (ICON_PHOTO + " Photo")), doc.id);
+          }
+
+          var rawSender = String(m.sender || "Member");
+          var jsSender = rawSender.replace(/[\\'"]/g, "");
+          var rawSnippet = hasText ? String(m.text) : (hasAud ? "Voice message" : "Photo");
+          var jsSnippet = rawSnippet.replace(/[\\'"]/g, "").replace(/\r?\n/g, " ").slice(0, 45);
+          var canDel = mine || window.isAdmin;
+
+          html += '<div class="msg ' + (mine ? 'mine' : '') + '">' +
+            '<div class="m-head"><span>' + (mine ? 'You' : esc(rawSender)) + '</span>' +
+              '<div style="display:flex;gap:8px;">' +
+                '<button type="button" class="mini-act" onclick="setReply(\'' + esc(jsSender) + '\', \'' + esc(jsSnippet) + '\')">Reply</button>' +
+                (canDel ? '<button type="button" class="mini-act" style="color:#dc2626;" onclick="deleteMessage(\'' + doc.id + '\')">' + ICON_DEL + ' Del</button>' : '') +
+              '</div></div>' +
+            (m.reply ? '<div class="m-quote"><strong>' + esc(m.reply.sender) + ':</strong> ' + esc(m.reply.text) + '</div>' : '') +
+            (hasImg ? '<img src="' + esc(m.image) + '" class="m-img" onclick="window.__gwOpenPhoto ? window.__gwOpenPhoto(this.src) : window.open(this.src)" />' : '') +
+            (hasAud ? (
+              '<div class="gw-vn-wrap">' +
+                '<button type="button" class="gw-vn-btn" data-audio="' + esc(m.audio) + '" onclick="playVoiceBubble(this)">' + ICON_PLAY + '</button>' +
+                '<div class="gw-vn-meta"><span>' + ICON_MIC + ' Voice Message</span><span class="gw-vn-sub">Tap to play</span></div>' +
+              '</div>'
+            ) : '') +
+            (hasText ? '<div class="m-text">' + esc(m.text) + '</div>' : '') +
+            '<div class="m-foot"><span>' + esc(m.time || '') + '</span>' + (mine ? '<span class="ticks">' + ICON_TICKS + '</span>' : '') + '</div>' +
+          '</div>';
+        });
+
+        box.innerHTML = html;
+        box.scrollTop = box.scrollHeight;
+      }, function(err) {
+        console.error("Messages listener error:", err);
+        if (window.auth && typeof window.auth.signInAnonymously === "function") {
+          window.auth.signInAnonymously().then(function() {
+            setTimeout(function() { window.subscribeMessages(chatId); }, 800);
+          }).catch(function(){});
+        }
+      });
+  };
+
+  // -------------------------------------------------------------------------
+  // 3. FAST, LIGHTWEIGHT VOICE RECORDER (Native MediaRecorder -> Small Base64)
+  // -------------------------------------------------------------------------
+  var mr = null, mrStream = null, mrChunks = [], mrTimer = null, mrSecs = 0, mrShouldSend = false, mrStartedAt = 0;
+
+  function resetRecUI() {
+    if (mrTimer) { clearInterval(mrTimer); mrTimer = null; }
+    var bar = document.getElementById("recBar");
+    var btn = document.getElementById("micBtn");
+    var tEl = document.getElementById("recTimer");
+    if (bar) bar.classList.remove("open");
+    if (btn) btn.classList.remove("recording");
+    if (tEl) tEl.textContent = "0:00";
+  }
+
+  function stopMicTracks() {
+    try { if (mrStream) mrStream.getTracks().forEach(function(t) { t.stop(); }); } catch (e) {}
+    mrStream = null;
+  }
+
+  function appendOptimisticVoice(dataUrl, stamp) {
+    var box = document.getElementById("messagesBox");
+    if (!box) return null;
+    var el = document.createElement("div");
+    el.className = "msg mine";
+    el.innerHTML =
+      '<div class="m-head"><span>You</span></div>' +
+      '<div class="gw-vn-wrap">' +
+        '<button type="button" class="gw-vn-btn" data-audio="' + dataUrl + '" onclick="playVoiceBubble(this)">' + ICON_PLAY + '</button>' +
+        '<div class="gw-vn-meta"><span>' + ICON_MIC + ' Voice Message</span><span class="gw-vn-sub">Sending...</span></div>' +
+      '</div>' +
+      '<div class="m-foot"><span>' + stamp + '</span><span class="ticks">' + ICON_WAIT + '</span></div>';
+    box.appendChild(el);
+    box.scrollTop = box.scrollHeight;
+    return el;
+  }
+
+  window.startVoiceRecording = function() {
+    var curMe = window.me || window.__gw_me;
+    if (!curMe) { if (window.openModal) window.openModal("loginModal"); return; }
+
+    if (mr && mr.state === "recording") {
+      if (Date.now() - mrStartedAt < 450) return;
+      window.stopVoiceRecording(true);
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      alert("Voice recording requires HTTPS in Chrome or Safari.");
+      return;
+    }
+
+    setCallAudioSession();
+    mrChunks = [];
+    mrShouldSend = false;
+
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      .then(function(stream) {
+        mrStream = stream;
+        var mime = "";
+        if (MediaRecorder.isTypeSupported) {
+          if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) mime = "audio/webm;codecs=opus";
+          else if (MediaRecorder.isTypeSupported("audio/mp4")) mime = "audio/mp4";
+          else if (MediaRecorder.isTypeSupported("audio/webm")) mime = "audio/webm";
+        }
+        try {
+          mr = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 24000 }) : new MediaRecorder(stream);
+        } catch (e) {
+          mr = new MediaRecorder(stream);
+        }
+
+        mr.ondataavailable = function(ev) {
+          if (ev.data && ev.data.size > 0) mrChunks.push(ev.data);
+        };
+
+        mr.onstop = function() {
+          var chunks = mrChunks.slice();
+          var doSend = mrShouldSend;
+          var usedMime = (mr && mr.mimeType) || mime || "audio/webm";
+          mrChunks = [];
+          mr = null;
+          resetRecUI();
+          stopMicTracks();
+          setMediaPlaybackSession();
+
+          if (!doSend || !chunks.length) return;
+          var blob = new Blob(chunks, { type: usedMime });
+          if (blob.size < 200) {
+            alert("Voice note was too short. Please speak for at least 1 second.");
+            return;
+          }
+          if (blob.size > 700000) {
+            alert("Voice note is too long. Please keep it under 45 seconds.");
+            return;
+          }
+
+          var reader = new FileReader();
+          reader.onloadend = function() {
+            var dataUrl = reader.result;
+            if (!dataUrl || String(dataUrl).length < 50) return;
+
+            var curDb = window.db || window.__gw_db;
+            var meNow = window.me || window.__gw_me;
+            var room  = window.activeChatId || window.__gw_activeChatId || "grp_general";
+            if (!curDb || !meNow) return;
+
+            var rep = window.replyObj || null;
+            if (window.clearReply) window.clearReply();
+
+            var stamp = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " +
+                        new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+            var tempEl = appendOptimisticVoice(dataUrl, stamp);
+
+            var payload = {
+              sender: meNow.name,
+              phone: meNow.phone,
+              phone10: window.norm10 ? window.norm10(meNow.phone10 || meNow.phone) : meNow.phone10,
+              text: "",
+              audio: dataUrl,
+              reply: rep,
+              time: stamp,
+              createdAt: Date.now()
+            };
+
+            function writeDoc() {
+              return curDb.collection("chats").doc(room).collection("messages").add(payload);
+            }
+
+            writeDoc().then(function() {
+              if (tempEl && tempEl.parentNode) {
+                var sub = tempEl.querySelector(".gw-vn-sub");
+                if (sub) sub.textContent = "Tap to play";
+                var tks = tempEl.querySelector(".ticks");
+                if (tks) tks.textContent = ICON_TICKS;
+              }
+            }).catch(function(err) {
+              if (window.auth && typeof window.auth.signInAnonymously === "function") {
+                window.auth.signInAnonymously().then(writeDoc).catch(function(e2) {
+                  if (tempEl && tempEl.parentNode) tempEl.parentNode.removeChild(tempEl);
+                  alert("Voice note send failed: " + e2.message);
+                });
+              } else {
+                if (tempEl && tempEl.parentNode) tempEl.parentNode.removeChild(tempEl);
+                alert("Voice note send failed: " + err.message);
+              }
+            });
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        mr.start(250);
+        mrStartedAt = Date.now();
+        mrSecs = 0;
+
+        var tEl = document.getElementById("recTimer");
+        var bar = document.getElementById("recBar");
+        var btn = document.getElementById("micBtn");
+        if (tEl) tEl.textContent = "0:00";
+        if (bar) bar.classList.add("open");
+        if (btn) btn.classList.add("recording");
+
+        if (mrTimer) clearInterval(mrTimer);
+        mrTimer = setInterval(function() {
+          mrSecs++;
+          var m = Math.floor(mrSecs / 60), s = mrSecs % 60;
+          if (tEl) tEl.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+          if (mrSecs >= 45) window.stopVoiceRecording(true);
+        }, 1000);
+      })
+      .catch(function(err) {
+        resetRecUI();
+        stopMicTracks();
+        alert("Please allow Microphone permission: " + err.message);
+      });
+  };
+
+  window.stopVoiceRecording = function(sendNow) {
+    if (sendNow && mr && mr.state === "recording" && (Date.now() - mrStartedAt < 400)) return;
+    mrShouldSend = !!sendNow;
+    if (mr && mr.state === "recording") {
+      try { mr.stop(); } catch (e) { mr = null; resetRecUI(); stopMicTracks(); }
+    } else {
+      resetRecUI();
+      stopMicTracks();
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // 4. WEBRTC TWO-WAY CALL AUDIO STABILITY
+  // -------------------------------------------------------------------------
   try {
     if (window.rtcConfig && Array.isArray(window.rtcConfig.iceServers)) {
       window.rtcConfig.iceServers.unshift(
@@ -5044,7 +5378,6 @@
     }
   } catch (e) {}
 
-  // 2. Reliable Two-Way WebRTC Voice & Video Call Audio Wiring
   window.unlockMediaElements = function() {
     setCallAudioSession();
     try {
@@ -5058,10 +5391,7 @@
         if (p && p.catch) p.catch(function(){});
       }
       var rv = document.getElementById("remoteVideo");
-      if (rv) {
-        rv.muted = true;
-        rv.setAttribute("playsinline", "");
-      }
+      if (rv) { rv.muted = true; rv.setAttribute("playsinline", ""); }
     } catch (e) {}
   };
 
@@ -5090,7 +5420,6 @@
       setCallAudioSession();
       var track = ev.track;
       if (!track) return;
-
       var ra = document.getElementById("remoteAudio");
       var rv = document.getElementById("remoteVideo");
 
@@ -5102,9 +5431,7 @@
         if (ra) {
           ra.muted = false;
           ra.volume = 1.0;
-          if (ra.srcObject !== inboundAudioStream) {
-            ra.srcObject = inboundAudioStream;
-          }
+          if (ra.srcObject !== inboundAudioStream) ra.srcObject = inboundAudioStream;
           var tryPlay = function() {
             ra.play().catch(function() {
               document.addEventListener("click", function oncePlay() {
@@ -5165,246 +5492,6 @@
       });
     });
   };
-
-  var origStartCall = window.startWebRTCCall;
-  if (typeof origStartCall === "function") {
-    window.startWebRTCCall = function(calleePhone10, calleeName, isVideo) {
-      setCallAudioSession();
-      return origStartCall.call(this, calleePhone10, calleeName, isVideo);
-    };
-  }
-
-  var origAcceptCall = window.acceptIncomingCall;
-  if (typeof origAcceptCall === "function") {
-    window.acceptIncomingCall = function() {
-      if (window.stopRingAndVib) window.stopRingAndVib();
-      setCallAudioSession();
-      return origAcceptCall.apply(this, arguments);
-    };
-  }
-
-  // 3. Clean Cross-Platform WAV Voice Note Recorder + Instant Sender Display
-  var recCtx = null, recStream = null, recProc = null, recSrc = null, recGain = null;
-  var recChunks = [], recTimer = null, recSecs = 0, recActive = false, recStartedAt = 0;
-
-  function encodeWav8kSafe(chunks, inRate) {
-    var total = 0;
-    for (var i = 0; i < chunks.length; i++) total += chunks[i].length;
-    if (total < 400) return "";
-    var merged = new Float32Array(total);
-    var off = 0;
-    for (var j = 0; j < chunks.length; j++) {
-      merged.set(chunks[j], off);
-      off += chunks[j].length;
-    }
-    var outRate = 8000;
-    var ratio = inRate / outRate;
-    var numSamples = Math.max(1, Math.floor(merged.length / ratio));
-    var buffer = new ArrayBuffer(44 + numSamples * 2);
-    var view = new DataView(buffer);
-    function wStr(pos, s) { for (var c = 0; c < s.length; c++) view.setUint8(pos + c, s.charCodeAt(c)); }
-    wStr(0, "RIFF");
-    view.setUint32(4, 36 + numSamples * 2, true);
-    wStr(8, "WAVE");
-    wStr(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, outRate, true);
-    view.setUint32(28, outRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    wStr(36, "data");
-    view.setUint32(40, numSamples * 2, true);
-
-    for (var n = 0; n < numSamples; n++) {
-      var idx = Math.min(merged.length - 1, Math.floor(n * ratio));
-      var s = Math.max(-1, Math.min(1, merged[idx] * 1.25));
-      view.setInt16(44 + n * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-    }
-
-    var bytes = new Uint8Array(buffer);
-    var bin = "";
-    for (var b = 0; b < bytes.length; b += 8192) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(b, b + 8192));
-    }
-    return "data:audio/wav;base64," + btoa(bin);
-  }
-
-  function cleanupRec() {
-    recActive = false;
-    if (recTimer) { clearInterval(recTimer); recTimer = null; }
-    var bar = document.getElementById("recBar");
-    var btn = document.getElementById("micBtn");
-    var tEl = document.getElementById("recTimer");
-    if (bar) bar.classList.remove("open");
-    if (btn) btn.classList.remove("recording");
-    if (tEl) tEl.textContent = "0:00";
-    try { if (recProc) recProc.disconnect(); } catch (e) {}
-    try { if (recGain) recGain.disconnect(); } catch (e) {}
-    try { if (recSrc) recSrc.disconnect(); } catch (e) {}
-    try { if (recStream) recStream.getTracks().forEach(function(t) { t.stop(); }); } catch (e) {}
-    try { if (recCtx && recCtx.state !== "closed") recCtx.close(); } catch (e) {}
-    recProc = null; recGain = null; recSrc = null; recStream = null; recCtx = null;
-  }
-
-  function appendSenderPreview(wavUri, stamp) {
-    var box = document.getElementById("messagesBox");
-    if (!box) return null;
-    var temp = document.createElement("div");
-    temp.className = "msg mine";
-    temp.innerHTML =
-      '<div class="m-head"><span>You</span></div>' +
-      '<div class="gw-vn-wrap">' +
-        '<button type="button" class="gw-vn-btn" data-audio="' + wavUri + '" onclick="playVoiceBubble(this)">' + ICON_PLAY + '</button>' +
-        '<div class="gw-vn-meta"><span>' + ICON_MIC + ' Voice Message</span><span class="gw-vn-sub">Sending...</span></div>' +
-      '</div>' +
-      '<div class="m-foot"><span>' + stamp + '</span><span class="ticks">' + ICON_WAIT + '</span></div>';
-    box.appendChild(temp);
-    box.scrollTop = box.scrollHeight;
-    return temp;
-  }
-
-  window.startVoiceRecording = function() {
-    var curMe = window.me || window.__gw_me;
-    if (!curMe) { if (window.openModal) window.openModal("loginModal"); return; }
-
-    if (recActive) {
-      if (Date.now() - recStartedAt < 450) return;
-      window.stopVoiceRecording(true);
-      return;
-    }
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      alert("Microphone requires an HTTPS browser (Chrome or Safari).");
-      return;
-    }
-
-    setCallAudioSession();
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
-      .then(function(stream) {
-        recStream = stream;
-        var AC = window.AudioContext || window.webkitAudioContext;
-        recCtx = new AC();
-        var resumeP = (recCtx.state === "suspended") ? recCtx.resume() : Promise.resolve();
-
-        return resumeP.then(function() {
-          recChunks = [];
-          recSrc = recCtx.createMediaStreamSource(stream);
-          recProc = recCtx.createScriptProcessor(4096, 1, 1);
-          recGain = recCtx.createGain();
-          recGain.gain.value = 0;
-
-          recProc.onaudioprocess = function(ev) {
-            if (!recActive) return;
-            recChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
-          };
-
-          recSrc.connect(recProc);
-          recProc.connect(recGain);
-          recGain.connect(recCtx.destination);
-
-          recActive = true;
-          recStartedAt = Date.now();
-          recSecs = 0;
-
-          var tEl = document.getElementById("recTimer");
-          var bar = document.getElementById("recBar");
-          var btn = document.getElementById("micBtn");
-          if (tEl) tEl.textContent = "0:00";
-          if (bar) bar.classList.add("open");
-          if (btn) btn.classList.add("recording");
-
-          if (recTimer) clearInterval(recTimer);
-          recTimer = setInterval(function() {
-            recSecs++;
-            var m = Math.floor(recSecs / 60), s = recSecs % 60;
-            if (tEl) tEl.textContent = m + ":" + (s < 10 ? "0" + s : s);
-            if (recSecs >= 35) window.stopVoiceRecording(true);
-          }, 1000);
-        });
-      })
-      .catch(function(err) {
-        cleanupRec();
-        alert("Please allow Microphone permission: " + err.message);
-      });
-  };
-
-  window.stopVoiceRecording = function(sendNow) {
-    if (!recActive) { cleanupRec(); return; }
-    if (sendNow && (Date.now() - recStartedAt < 400)) return;
-
-    var sr = recCtx ? recCtx.sampleRate : 44100;
-    var recorded = recChunks.slice();
-    recChunks = [];
-    cleanupRec();
-    setMediaPlaybackSession();
-
-    if (!sendNow) return;
-    if (!recorded.length) {
-      alert("Voice note was too short. Please speak for at least 1 second.");
-      return;
-    }
-
-    var wavUri = encodeWav8kSafe(recorded, sr);
-    if (!wavUri || wavUri.length < 100) {
-      alert("Could not capture audio. Please check your microphone and try again.");
-      return;
-    }
-
-    var curDb = window.db || window.__gw_db;
-    var curMe = window.me || window.__gw_me;
-    var curRoom = window.activeChatId || window.__gw_activeChatId || "grp_general";
-    if (!curDb || !curMe) {
-      alert("Reconnecting session, please try sending again.");
-      return;
-    }
-
-    var rep = window.replyObj || null;
-    if (window.clearReply) window.clearReply();
-
-    var stamp = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " +
-                new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-
-    var tempEl = appendSenderPreview(wavUri, stamp);
-
-    var payload = {
-      sender: curMe.name,
-      phone: curMe.phone,
-      phone10: window.norm10 ? window.norm10(curMe.phone10 || curMe.phone) : curMe.phone10,
-      text: "",
-      audio: wavUri,
-      reply: rep,
-      time: stamp,
-      createdAt: Date.now()
-    };
-
-    function saveVoiceMessage() {
-      return curDb.collection("chats").doc(curRoom).collection("messages").add(payload);
-    }
-
-    saveVoiceMessage().then(function() {
-      if (tempEl && tempEl.parentNode) {
-        var sub = tempEl.querySelector(".gw-vn-sub");
-        if (sub) sub.textContent = "Tap to play";
-        var tks = tempEl.querySelector(".ticks");
-        if (tks) tks.textContent = ICON_TICKS;
-      }
-    }).catch(function(err) {
-      if (window.auth && typeof window.auth.signInAnonymously === "function") {
-        window.auth.signInAnonymously().then(saveVoiceMessage).catch(function(err2) {
-          if (tempEl && tempEl.parentNode) tempEl.parentNode.removeChild(tempEl);
-          alert("Voice note upload error: " + err2.message);
-        });
-      } else {
-        if (tempEl && tempEl.parentNode) tempEl.parentNode.removeChild(tempEl);
-        alert("Voice note upload error: " + err.message);
-      }
-    });
-  };
-
-    // Debounced safe check (only if no listener is attached yet)
-  setTimeout(function() { if (!window.unsubMessages && window.me && window.db && window.activeChatId && typeof window.subscribeMessages === 'function') { window.subscribeMessages(window.activeChatId); } }, 1200);
 })();
 </script>
 </body>
