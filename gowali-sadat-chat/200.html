@@ -5403,17 +5403,8 @@
     });
   };
 
-  // Ensure the audio-capable subscribeMessages renderer is active on startup
-  function ensureAudioRenderer() {
-    if (window.me && window.db && window.activeChatId && typeof window.subscribeMessages === "function") {
-      window.subscribeMessages(window.activeChatId);
-    }
-  }
-  if (document.readyState === "complete") {
-    setTimeout(ensureAudioRenderer, 400);
-  } else {
-    window.addEventListener("load", function() { setTimeout(ensureAudioRenderer, 400); });
-  }
+    // Debounced safe check (only if no listener is attached yet)
+  setTimeout(function() { if (!window.unsubMessages && window.me && window.db && window.activeChatId && typeof window.subscribeMessages === 'function') { window.subscribeMessages(window.activeChatId); } }, 1200);
 })();
 </script>
 </body>
