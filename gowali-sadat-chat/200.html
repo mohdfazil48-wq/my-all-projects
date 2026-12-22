@@ -706,7 +706,7 @@
       db = firebase.firestore();
       window.__gwRawDb = db;
       window.__gwRawCollection = db.collection.bind(db);
-      db.settings({ experimentalForceLongPolling: true, merge: true });
+      try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { window.__gwDbSettingsErr = (e && e.message) || String(e); }
 
       try {
         var saved = JSON.parse(localStorage.getItem("gs_fb_me") || "null");
@@ -2481,8 +2481,10 @@
           }
 
           btn.addEventListener("click", async function() {
-            btn.textContent = "⏳ Connecting...";
-            await subscribeNow(true);
+            btn.textContent = "\u23F3 Connecting...";
+            try {
+              await Promise.race([subscribeNow(true), new Promise(function(resolve) { setTimeout(resolve, 6000); })]);
+            } catch (e) {}
             updateLabel();
           });
 
@@ -6486,7 +6488,7 @@
       pill.id = "gwV26Pill";
       pill.type = "button";
       pill.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,0px) + 2px);left:50%;transform:translateX(-50%);z-index:270000;background:rgba(15,23,42,0.78);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:99px;padding:2px 9px;font-size:10px;font-weight:700;letter-spacing:0.2px;cursor:pointer;backdrop-filter:blur(4px);touch-action:manipulation;";
-      pill.textContent = "V26";
+      pill.textContent = "V27";
       pill.addEventListener("click", openDiagPanel);
       document.body.appendChild(pill);
     }
@@ -6499,7 +6501,7 @@
     var d = window.__gwDiag;
     var bad = (d.snapStatus === "error" || !!d.lastErr);
     pill.style.background = bad ? "rgba(220,38,38,0.9)" : (d.snapStatus === "live" ? "rgba(15,118,110,0.85)" : "rgba(15,23,42,0.78)");
-    pill.textContent = "V26 \u2022 " + (d.snapStatus || "init") + " \u2022 " + (d.msgCount || 0);
+    pill.textContent = "V27 \u2022 " + (d.snapStatus || "init") + " \u2022 " + (d.msgCount || 0);
   }
 
   function openDiagPanel() {
@@ -6513,10 +6515,10 @@
     var meTxt = curMe ? (esc(curMe.name) + " (.." + esc(curMe.phone10.slice(-4)) + ")") : "Not logged in";
     var errTxt = d.lastErr ? esc(d.lastErr) : "None";
     p.innerHTML =
-      '<div style="font-weight:700;font-size:13px;margin-bottom:6px;">Gowali V26 iPhone Status</div>' +
+      '<div style="font-weight:700;font-size:13px;margin-bottom:6px;">Gowali V27 iPhone Status</div>' +
       '<div>User: <b>' + meTxt + '</b></div>' +
       '<div>Active Room: <b>' + esc(window.activeChatId || "none") + '</b></div>' +
-      '<div>DB Mode: <b>' + esc(d.snapStatus) + '</b> (Force Long-Polling)</div>' +
+      '<div>DB Mode: <b>' + esc(d.snapStatus) + '</b> (Auto Long-Polling + Safe Boot)</div>' +
       '<div>Members: <b>' + d.memCount + '</b> | Messages shown: <b>' + d.msgCount + '</b></div>' +
       '<div>Online: <b>' + (navigator.onLine ? "Yes" : "NO") + '</b> | Last Error: <span style="color:#fca5a5;">' + errTxt + '</span></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">' +
@@ -6546,6 +6548,89 @@
   } else {
     setTimeout(mountV26Controls, 150);
   }
+})();
+</script>
+<script id="gowali-v27-boot-fix">
+(function() {
+  if (window.__gowaliV27BootFix) return;
+  window.__gowaliV27BootFix = true;
+
+  function norm10(raw) {
+    var d = String(raw || "").replace(/\D/g, "");
+    return d.length > 10 ? d.slice(-10) : d;
+  }
+
+  function getSavedMe() {
+    try {
+      if (window.me && norm10(window.me.phone10 || window.me.phone).length === 10) return window.me;
+      var s = JSON.parse(localStorage.getItem("gs_fb_me") || "null");
+      var p10 = s ? norm10(s.phone10 || s.phone) : "";
+      if (s && p10.length === 10) {
+        window.me = { name: s.name || "Member", phone: "+91" + p10, phone10: p10 };
+        return window.me;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function rescueStartup() {
+    var meEl = document.getElementById("meInfo");
+    if (!meEl) return;
+    var txt = (meEl.innerText || "").trim();
+
+    if (typeof firebase === "undefined") {
+      meEl.innerText = "Network blocked Firebase (tap V27)";
+      if (window.__gwErrors) window.__gwErrors.push("firebase undefined");
+      return;
+    }
+
+    if (!window.__gwRawDb && typeof window.db !== "undefined" && window.db) {
+      window.__gwRawDb = window.db;
+      try { window.__gwRawCollection = window.db.collection.bind(window.db); } catch (e) {}
+    }
+
+    if (txt === "Connecting..." || !txt) {
+      var curMe = getSavedMe();
+      if (curMe) {
+        meEl.innerText = curMe.name + " (" + curMe.phone + ")";
+        if (typeof window.closeModal === "function") window.closeModal("loginModal");
+        if (typeof window.bootSession === "function") window.bootSession();
+      } else {
+        meEl.innerText = "Tap to Login";
+        meEl.style.cursor = "pointer";
+        meEl.style.textDecoration = "underline";
+        meEl.onclick = function() {
+          if (typeof window.openModal === "function") window.openModal("loginModal");
+        };
+        if (typeof window.openModal === "function") window.openModal("loginModal");
+      }
+    }
+
+    if (window.__gwDbSettingsErr && window.__gwErrors) {
+      window.__gwErrors.push("db.settings: " + window.__gwDbSettingsErr);
+    }
+  }
+
+  // Prevent login modal from ever stalling if auth.signInAnonymously hangs on iOS Safari
+  document.addEventListener("click", function(ev) {
+    var t = ev.target;
+    if (!t || t.id !== "joinBtn") return;
+    setTimeout(function() {
+      var meEl = document.getElementById("meInfo");
+      var stillConn = meEl && (meEl.innerText || "").trim() === "Connecting...";
+      var curMe = getSavedMe();
+      if (stillConn && curMe) {
+        if (typeof window.closeModal === "function") window.closeModal("loginModal");
+        t.disabled = false;
+        t.innerText = "Join Chat";
+        if (typeof window.bootSession === "function") window.bootSession();
+      }
+    }, 2500);
+  }, true);
+
+  setTimeout(rescueStartup, 1200);
+  window.addEventListener("load", function() { setTimeout(rescueStartup, 1000); });
+  setTimeout(rescueStartup, 3500);
 })();
 </script>
 </body>

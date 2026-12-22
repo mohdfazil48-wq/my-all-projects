@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gowali-v26-20261222094558';
+const CACHE_NAME = 'gowali-v27-20261222095153';
 
 self.addEventListener("install", function(event) {
   self.skipWaiting();
