@@ -427,7 +427,7 @@
     <aside class="sidebar">
       <div class="side-head">
         <div class="sh-top">
-          <div class="brand-title">🌙 gowali call app</div>
+          <div class="brand-title">ðŸŒ™ gowali call app</div>
           <div class="head-actions">
             <button type="button" class="pill-btn" onclick="openAddMemberModal()">+ Contact</button>
             <button type="button" class="pill-btn" onclick="openGroupModal()">+ Group</button>
@@ -441,7 +441,7 @@
       </div>
 
       <div class="search-box">
-        <input type="text" class="search-inp" id="searchChats" placeholder="🔍 Search member or group..." oninput="renderChatList()" />
+        <input type="text" class="search-inp" id="searchChats" placeholder="ðŸ” Search member or group..." oninput="renderChatList()" />
       </div>
 
       <div class="chat-list" id="chatList"></div>
@@ -451,8 +451,8 @@
     <main class="chat-pane">
       <div class="chat-head">
         <div class="ch-left">
-          <button type="button" class="back-btn" onclick="closeMobileChat()">←</button>
-          <div class="avatar" id="activeAvatar" style="width:40px;height:40px;font-size:15px;">👥</div>
+          <button type="button" class="back-btn" onclick="closeMobileChat()">â†</button>
+          <div class="avatar" id="activeAvatar" style="width:40px;height:40px;font-size:15px;">ðŸ‘¥</div>
           <div style="min-width:0;">
             <div class="ch-title" id="activeTitle">General Group</div>
             <div class="ch-sub" id="activeSub">gowali call app</div>
@@ -465,16 +465,16 @@
 
       <div class="reply-bar" id="replyBar">
         <span id="replyText"></span>
-        <button type="button" style="border:none;background:none;font-weight:800;cursor:pointer;" onclick="clearReply()">✕</button>
+        <button type="button" style="border:none;background:none;font-weight:800;cursor:pointer;" onclick="clearReply()">âœ•</button>
       </div>
 
       <div class="emoji-bar">
-        <button type="button" class="em-btn" onclick="addEmoji('Assalam-o-Alaikum 🌙')">🌙 Salam</button>
-        <button type="button" class="em-btn" onclick="addEmoji('👋')">👋</button>
-        <button type="button" class="em-btn" onclick="addEmoji('🤲')">🤲</button>
-        <button type="button" class="em-btn" onclick="addEmoji('❤️')">❤️</button>
-        <button type="button" class="em-btn" onclick="addEmoji('👍')">👍</button>
-        <button type="button" class="em-btn" onclick="addEmoji('😊')">😊</button>
+        <button type="button" class="em-btn" onclick="addEmoji('Assalam-o-Alaikum ðŸŒ™')">ðŸŒ™ Salam</button>
+        <button type="button" class="em-btn" onclick="addEmoji('ðŸ‘‹')">ðŸ‘‹</button>
+        <button type="button" class="em-btn" onclick="addEmoji('ðŸ¤²')">ðŸ¤²</button>
+        <button type="button" class="em-btn" onclick="addEmoji('â¤ï¸')">â¤ï¸</button>
+        <button type="button" class="em-btn" onclick="addEmoji('ðŸ‘')">ðŸ‘</button>
+        <button type="button" class="em-btn" onclick="addEmoji('ðŸ˜Š')">ðŸ˜Š</button>
       </div>
 
       <div class="rec-bar" id="recBar">
@@ -483,17 +483,17 @@
           <span>Recording... <span id="recTimer">0:00</span></span>
         </div>
         <div style="display:flex;gap:8px;">
-          <button type="button" onclick="stopVoiceRecording(false)" style="background:#fee2e2;color:#b91c1c;border:none;padding:6px 12px;border-radius:99px;font-weight:700;cursor:pointer;">🗑️ Cancel</button>
-          <button type="button" onclick="stopVoiceRecording(true)" style="background:#00a884;color:#fff;border:none;padding:6px 14px;border-radius:99px;font-weight:700;cursor:pointer;">➤ Send Voice</button>
+          <button type="button" onclick="stopVoiceRecording(false)" style="background:#fee2e2;color:#b91c1c;border:none;padding:6px 12px;border-radius:99px;font-weight:700;cursor:pointer;">ðŸ—‘ï¸ Cancel</button>
+          <button type="button" onclick="stopVoiceRecording(true)" style="background:#00a884;color:#fff;border:none;padding:6px 14px;border-radius:99px;font-weight:700;cursor:pointer;">âž¤ Send Voice</button>
         </div>
       </div>
 
       <form class="composer" onsubmit="sendMessage(event)">
         <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="sendPhotoMessage(event)" />
-        <button type="button" class="attach-btn" title="Send Photo" onclick="document.getElementById('photoInput').click()">📷</button>
-        <button type="button" class="mic-btn" id="micBtn" title="Record Voice Message" onclick="startVoiceRecording()">🎤</button>
+        <button type="button" class="attach-btn" title="Send Photo" onclick="document.getElementById('photoInput').click()">ðŸ“·</button>
+        <button type="button" class="mic-btn" id="micBtn" title="Record Voice Message" onclick="startVoiceRecording()">ðŸŽ¤</button>
         <input type="text" class="msg-inp" id="msgInput" placeholder="Type a message..." autocomplete="off" />
-        <button type="submit" class="send-btn" title="Send">➤</button>
+        <button type="submit" class="send-btn" title="Send">âž¤</button>
       </form>
     </main>
   </div>
@@ -501,7 +501,7 @@
   <!-- LOGIN MODAL -->
   <div class="modal-bg" id="loginModal">
     <div class="modal-card">
-      <h3>🌙 gowali call app Messenger</h3>
+      <h3>ðŸŒ™ gowali call app Messenger</h3>
       <p>Enter your name & 10-digit mobile number to join live chat & calling.</p>
       <div class="fg">
         <label>Your Full Name</label>
@@ -565,7 +565,7 @@
       <div id="callStatusBadge" style="font-size:13px;color:#00a884;font-weight:700;margin-bottom:4px;">Calling...</div>
       <h3 id="callPeerName" style="color:#fff;margin:0 0 14px 0;font-size:21px;">Member</h3>
 
-      <div id="audioAvatarStage" style="width:92px;height:92px;border-radius:50%;background:#075e54;color:#fff;font-size:34px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:14px auto 22px;box-shadow:0 0 0 10px rgba(0,168,132,0.15);">📞</div>
+      <div id="audioAvatarStage" style="width:92px;height:92px;border-radius:50%;background:#075e54;color:#fff;font-size:34px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:14px auto 22px;box-shadow:0 0 0 10px rgba(0,168,132,0.15);">ðŸ“ž</div>
 
       <div id="videoStage" style="position:relative;width:100%;height:280px;background:#1f2c34;border-radius:14px;overflow:hidden;margin-bottom:16px;display:none;">
         <video id="remoteVideo" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>
@@ -575,13 +575,13 @@
       <audio id="remoteAudio" autoplay playsinline></audio>
 
       <div id="incomingCallBtns" style="display:none;gap:16px;justify-content:center;margin-top:8px;">
-        <button type="button" onclick="acceptIncomingCall()" style="background:#00a884;color:#fff;border:none;padding:12px 26px;border-radius:99px;font-size:15px;font-weight:700;cursor:pointer;">📞 Accept</button>
-        <button type="button" onclick="endWebRTCCall(true)" style="background:#ef4444;color:#fff;border:none;padding:12px 26px;border-radius:99px;font-size:15px;font-weight:700;cursor:pointer;">✕ Decline</button>
+        <button type="button" onclick="acceptIncomingCall()" style="background:#00a884;color:#fff;border:none;padding:12px 26px;border-radius:99px;font-size:15px;font-weight:700;cursor:pointer;">ðŸ“ž Accept</button>
+        <button type="button" onclick="endWebRTCCall(true)" style="background:#ef4444;color:#fff;border:none;padding:12px 26px;border-radius:99px;font-size:15px;font-weight:700;cursor:pointer;">âœ• Decline</button>
       </div>
 
       <div id="activeCallBtns" style="display:flex;gap:10px;justify-content:center;margin-top:8px;">
-        <button type="button" id="muteMicBtn" onclick="toggleCallMic()" style="background:#1f2c34;color:#fff;border:none;padding:11px 16px;border-radius:99px;font-weight:600;cursor:pointer;">🎤 Mute</button>
-        <button type="button" id="toggleCamBtn" onclick="toggleCallCam()" style="background:#1f2c34;color:#fff;border:none;padding:11px 16px;border-radius:99px;font-weight:600;cursor:pointer;">📷 Cam Off</button>
+        <button type="button" id="muteMicBtn" onclick="toggleCallMic()" style="background:#1f2c34;color:#fff;border:none;padding:11px 16px;border-radius:99px;font-weight:600;cursor:pointer;">ðŸŽ¤ Mute</button>
+        <button type="button" id="toggleCamBtn" onclick="toggleCallCam()" style="background:#1f2c34;color:#fff;border:none;padding:11px 16px;border-radius:99px;font-weight:600;cursor:pointer;">ðŸ“· Cam Off</button>
         <button type="button" onclick="endWebRTCCall(true)" style="background:#ef4444;color:#fff;border:none;padding:11px 22px;border-radius:99px;font-weight:700;cursor:pointer;">End Call</button>
       </div>
     </div>
@@ -803,7 +803,7 @@
           var mFound = members.find(function(x) { return x.phone10 === activeChatMeta.phone10; });
           if (mFound) {
             var liveNow = isMemberLiveOnline(mFound);
-            activeChatMeta.sub = liveNow ? ("🟢 Online now • " + mFound.phone) : (mFound.joined ? ("⚪ Offline • " + mFound.phone) : mFound.phone);
+            activeChatMeta.sub = liveNow ? ("ðŸŸ¢ Online now â€¢ " + mFound.phone) : (mFound.joined ? ("âšª Offline â€¢ " + mFound.phone) : mFound.phone);
             document.getElementById("activeSub").innerText = activeChatMeta.sub;
           }
         }
@@ -852,7 +852,7 @@
           if (found) {
             activeChatMeta.joined = found.joined;
             var isOn = isMemberLiveOnline(found);
-            activeChatMeta.sub = isOn ? ("🟢 Online now • " + found.phone) : (found.joined ? "⚪ Offline • " + found.phone : found.phone);
+            activeChatMeta.sub = isOn ? ("ðŸŸ¢ Online now â€¢ " + found.phone) : (found.joined ? "âšª Offline â€¢ " + found.phone : found.phone);
             document.getElementById("activeSub").innerText = activeChatMeta.sub;
             updateChatHeadActions();
           }
@@ -909,7 +909,7 @@
     function inviteMemberWA(e, name, phone) {
       if (e) e.stopPropagation();
       var digits = "91" + norm10(phone);
-      var msg = "Assalam-o-Alaikum " + name + "! 🌙\nJoin our private *gowali call app Messenger* (Chat + Free Voice & Video Call):\nhttps://gowalicallapp.surge.sh";
+      var msg = "Assalam-o-Alaikum " + name + "! ðŸŒ™\nJoin our private *gowali call app Messenger* (Chat + Free Voice & Video Call):\nhttps://gowalicallapp.surge.sh";
       window.open("https://wa.me/" + digits + "?text=" + encodeURIComponent(msg), "_blank");
     }
 
@@ -920,7 +920,7 @@
       groups.forEach(function(g) {
         if (q && g.name.toLowerCase().indexOf(q) === -1) return;
         html += '<div class="chat-item ' + (activeChatId === g.id ? 'active' : '') + '" onclick="selectGroupChat(\'' + g.id + '\', \'' + g.name.replace(/'/g, "") + '\')">' +
-          '<div class="avatar grp">👥</div>' +
+          '<div class="avatar grp">ðŸ‘¥</div>' +
           '<div class="ci-mid"><div class="ci-name">' + g.name + '</div><div class="ci-sub">Tap to open group chat</div></div>' +
         '</div>';
       });
@@ -947,7 +947,7 @@
     function selectGroupChat(id, name) {
       activeChatId = id;
       activeChatMeta = { id: id, name: name, sub: "gowali call app Group Chat", type: "group" };
-      document.getElementById("activeAvatar").innerText = "👥";
+      document.getElementById("activeAvatar").innerText = "ðŸ‘¥";
       openChatView();
     }
 
@@ -963,7 +963,7 @@
         phone: "+91" + p10,
         phone10: p10,
         joined: isJoined,
-        sub: (mObj && isMemberLiveOnline(mObj)) ? ("🟢 Online now • +91" + p10) : (isJoined ? ("⚪ Offline • +91" + p10) : ("+91" + p10)),
+        sub: (mObj && isMemberLiveOnline(mObj)) ? ("ðŸŸ¢ Online now â€¢ +91" + p10) : (isJoined ? ("âšª Offline â€¢ +91" + p10) : ("+91" + p10)),
         type: "dm"
       };
       document.getElementById("activeAvatar").innerText = (name || "U").slice(0, 2).toUpperCase();
@@ -992,8 +992,8 @@
       }
       var sName = (activeChatMeta.name || "Member").replace(/'/g, "");
       var html = '';
-      html += '<button type="button" class="icon-call-btn" onclick="startWebRTCCall(\'' + activeChatMeta.phone10 + '\', \'' + sName + '\', false)" title="Voice Call">📞</button>';
-      html += '<button type="button" class="icon-call-btn" onclick="startWebRTCCall(\'' + activeChatMeta.phone10 + '\', \'' + sName + '\', true)" title="Video Call">📹</button>';
+      html += '<button type="button" class="icon-call-btn" onclick="startWebRTCCall(\'' + activeChatMeta.phone10 + '\', \'' + sName + '\', false)" title="Voice Call">ðŸ“ž</button>';
+      html += '<button type="button" class="icon-call-btn" onclick="startWebRTCCall(\'' + activeChatMeta.phone10 + '\', \'' + sName + '\', true)" title="Video Call">ðŸ“¹</button>';
       if (!activeChatMeta.joined) {
         html += '<button type="button" class="wa-mini" style="background:#25d366;" onclick="inviteMemberWA(null, \'' + sName + '\', \'' + activeChatMeta.phone + '\')">Invite</button>';
       }
@@ -1010,7 +1010,7 @@
         .limitToLast(100)
         .onSnapshot(function(snap) {
           if (snap.empty) {
-            box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.8);padding:8px 14px;border-radius:12px;align-self:center;">🔒 Messages & calls are private to gowali call app. Say Assalam-o-Alaikum!</div>';
+            box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.8);padding:8px 14px;border-radius:12px;align-self:center;">ðŸ”’ Messages & calls are private to gowali call app. Say Assalam-o-Alaikum!</div>';
             return;
           }
           var html = "";
@@ -1026,7 +1026,7 @@
             if (!hasText && !hasImg && !hasAud) return;
             var mine = norm10(m.phone10 || m.phone) === me.phone10;
             if (!mine && m.createdAt && m.createdAt > bootTs) {
-              notifyIncoming(m.sender || "New Message", m.text || (m.audio ? "🎤 Sent a voice message" : "📷 Sent a photo"), doc.id);
+              notifyIncoming(m.sender || "New Message", m.text || (m.audio ? "ðŸŽ¤ Sent a voice message" : "ðŸ“· Sent a photo"), doc.id);
             }
             var safeSender = (m.sender || "Member").replace(/'/g, "");
             var safeSnippet = (m.text || "Photo").replace(/'/g, "").slice(0, 45);
@@ -1038,7 +1038,7 @@
               (m.reply ? '<div class="m-quote"><strong>' + m.reply.sender + ':</strong> ' + m.reply.text + '</div>' : '') +
               (m.image ? '<img src="' + m.image + '" class="m-img" onclick="window.open(this.src)" />' : '') +
               (m.text ? '<div class="m-text">' + m.text.replace(/</g, "&lt;") + '</div>' : '') +
-              '<div class="m-foot"><span>' + (m.time || '') + '</span>' + (mine ? '<span class="ticks">✓✓</span>' : '') + '</div>' +
+              '<div class="m-foot"><span>' + (m.time || '') + '</span>' + (mine ? '<span class="ticks">âœ“âœ“</span>' : '') + '</div>' +
             '</div>';
           });
           box.innerHTML = html;
@@ -1190,28 +1190,28 @@
       // Toggle pause if tapping same playing button
       if (currentVoiceAudio && currentVoiceBtn === btn && !currentVoiceAudio.paused) {
         currentVoiceAudio.pause();
-        btn.innerText = "▶";
+        btn.innerText = "â–¶";
         return;
       }
 
       if (currentVoiceAudio) {
         currentVoiceAudio.pause();
-        if (currentVoiceBtn) currentVoiceBtn.innerText = "▶";
+        if (currentVoiceBtn) currentVoiceBtn.innerText = "â–¶";
       }
 
       var audio = new Audio(src);
       audio.playsInline = true;
       currentVoiceAudio = audio;
       currentVoiceBtn = btn;
-      btn.innerText = "⏸";
+      btn.innerText = "â¸";
 
-      audio.onended = function() { btn.innerText = "▶"; };
+      audio.onended = function() { btn.innerText = "â–¶"; };
       audio.onerror = function() {
-        btn.innerText = "▶";
+        btn.innerText = "â–¶";
         alert("Unable to play this older audio format on this device. Please send a new voice note!");
       };
       audio.play().catch(function(err) {
-        btn.innerText = "▶";
+        btn.innerText = "â–¶";
         alert("Tap again to play audio: " + err.message);
       });
     };
@@ -1434,7 +1434,7 @@
               seenRingIds[callId] = true;
               incomingCallData = Object.assign({ id: callId }, d);
               document.getElementById("callPeerName").innerText = d.callerName || "Incoming Call";
-              document.getElementById("callStatusBadge").innerText = d.isVideo ? "📹 Incoming Video Call..." : "📞 Incoming Voice Call...";
+              document.getElementById("callStatusBadge").innerText = d.isVideo ? "ðŸ“¹ Incoming Video Call..." : "ðŸ“ž Incoming Voice Call...";
               document.getElementById("videoStage").style.display = d.isVideo ? "block" : "none";
               document.getElementById("audioAvatarStage").style.display = d.isVideo ? "none" : "flex";
               document.getElementById("incomingCallBtns").style.display = "flex";
@@ -1493,9 +1493,9 @@
 
       function updateConnBadge(state) {
         if (state === "connected" || state === "completed") {
-          document.getElementById("callStatusBadge").innerText = "🟢 Connected";
+          document.getElementById("callStatusBadge").innerText = "ðŸŸ¢ Connected";
         } else if (state === "failed") {
-          document.getElementById("callStatusBadge").innerText = "⚠️ Network blocked (Switching relay...)";
+          document.getElementById("callStatusBadge").innerText = "âš ï¸ Network blocked (Switching relay...)";
           try { if (localRole === "caller" && pc.restartIce) pc.restartIce(); } catch (e) {}
         } else if (state === "disconnected") {
           document.getElementById("callStatusBadge").innerText = "Reconnecting...";
@@ -1550,7 +1550,7 @@
             lv.play().catch(function(){});
           }
           document.getElementById("callPeerName").innerText = calleeName;
-          document.getElementById("callStatusBadge").innerText = isVideo ? "📹 Calling (Video)..." : "📞 Calling (Voice)...";
+          document.getElementById("callStatusBadge").innerText = isVideo ? "ðŸ“¹ Calling (Video)..." : "ðŸ“ž Calling (Voice)...";
           document.getElementById("videoStage").style.display = isVideo ? "block" : "none";
           document.getElementById("audioAvatarStage").style.display = isVideo ? "none" : "flex";
           document.getElementById("toggleCamBtn").style.display = isVideo ? "inline-block" : "none";
@@ -1580,7 +1580,7 @@
               var d = snap.data();
               if (!d) return;
               if (d.answer && pc && (!pc.currentRemoteDescription || !pc.currentRemoteDescription.type)) {
-                document.getElementById("callStatusBadge").innerText = "🟢 Connecting Audio/Video...";
+                document.getElementById("callStatusBadge").innerText = "ðŸŸ¢ Connecting Audio/Video...";
                 pc.setRemoteDescription(new RTCSessionDescription(d.answer)).then(flushPendingCandidates).catch(function(){});
               }
               if (d.status === "ended") endWebRTCCall(false);
@@ -1612,7 +1612,7 @@
             lv.srcObject = stream;
             lv.play().catch(function(){});
           }
-          document.getElementById("callStatusBadge").innerText = "🟢 Connecting...";
+          document.getElementById("callStatusBadge").innerText = "ðŸŸ¢ Connecting...";
           document.getElementById("toggleCamBtn").style.display = isVideo ? "inline-block" : "none";
           document.getElementById("incomingCallBtns").style.display = "none";
           document.getElementById("activeCallBtns").style.display = "flex";
@@ -1646,7 +1646,7 @@
       var t = localStream.getAudioTracks()[0];
       if (t) {
         t.enabled = !t.enabled;
-        document.getElementById("muteMicBtn").innerText = t.enabled ? "🎤 Mute" : "🔇 Unmute";
+        document.getElementById("muteMicBtn").innerText = t.enabled ? "ðŸŽ¤ Mute" : "ðŸ”‡ Unmute";
       }
     }
 
@@ -1655,7 +1655,7 @@
       var t = localStream.getVideoTracks()[0];
       if (t) {
         t.enabled = !t.enabled;
-        document.getElementById("toggleCamBtn").innerText = t.enabled ? "📷 Cam Off" : "📷 Cam On";
+        document.getElementById("toggleCamBtn").innerText = t.enabled ? "ðŸ“· Cam Off" : "ðŸ“· Cam On";
       }
     }
 
@@ -1702,7 +1702,7 @@
           .limitToLast(100)
           .onSnapshot(function(snap) {
             if (snap.empty) {
-              box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.85);padding:8px 14px;border-radius:12px;align-self:center;">🔒 Messages & calls are private to gowali call app.</div>';
+              box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.85);padding:8px 14px;border-radius:12px;align-self:center;">ðŸ”’ Messages & calls are private to gowali call app.</div>';
               return;
             }
             var html = "";
@@ -1715,24 +1715,24 @@
 
               var mine = norm10(m.phone10 || m.phone) === me.phone10;
               if (!mine && m.createdAt && m.createdAt > bootTs) {
-                notifyIncoming(m.sender || "New Message", m.text || (hasAud ? "🎤 Voice message" : "📷 Photo"), doc.id);
+                notifyIncoming(m.sender || "New Message", m.text || (hasAud ? "ðŸŽ¤ Voice message" : "ðŸ“· Photo"), doc.id);
               }
 
               var safeSender = (m.sender || "Member").replace(/'/g, "");
-              var safeSnippet = (hasText ? m.text : (hasAud ? "🎤 Voice message" : "📷 Photo")).replace(/'/g, "").slice(0, 45);
+              var safeSnippet = (hasText ? m.text : (hasAud ? "ðŸŽ¤ Voice message" : "ðŸ“· Photo")).replace(/'/g, "").slice(0, 45);
               var canDel = mine || window.isAdmin;
 
               html += '<div class="msg ' + (mine ? 'mine' : '') + '">' +
                 '<div class="m-head"><span>' + (mine ? 'You' : (m.sender || 'Member')) + '</span>' +
                   '<div style="display:flex;gap:8px;">' +
                     '<button type="button" class="mini-act" onclick="setReply(\'' + safeSender + '\', \'' + safeSnippet + '\')">Reply</button>' +
-                    (canDel ? '<button type="button" class="mini-act" style="color:#dc2626;" onclick="deleteMessage(\'' + doc.id + '\')">🗑️ Del</button>' : '') +
+                    (canDel ? '<button type="button" class="mini-act" style="color:#dc2626;" onclick="deleteMessage(\'' + doc.id + '\')">ðŸ—‘ï¸ Del</button>' : '') +
                   '</div></div>' +
                 (m.reply ? '<div class="m-quote"><strong>' + m.reply.sender + ':</strong> ' + m.reply.text + '</div>' : '') +
                 (hasImg ? '<img src="' + m.image + '" class="m-img" onclick="window.open(this.src)" />' : '') +
                 (hasAud ? '<div style="margin-top:4px;"><audio controls playsinline preload="metadata" style="width:225px;max-width:100%;height:38px;" src="' + m.audio + '"></audio></div>' : '') +
                 (hasText ? '<div class="m-text">' + String(m.text).replace(/</g, "<") + '</div>' : '') +
-                '<div class="m-foot"><span>' + (m.time || '') + '</span>' + (mine ? '<span class="ticks">✓✓</span>' : '') + '</div>' +
+                '<div class="m-foot"><span>' + (m.time || '') + '</span>' + (mine ? '<span class="ticks">âœ“âœ“</span>' : '') + '</div>' +
               '</div>';
             });
             box.innerHTML = html;
@@ -1920,25 +1920,25 @@
 <div id="gsNewsModal" class="gs-news-overlay">
   <div class="gs-news-box">
     <div class="gs-news-head">
-      <span>📰 Taaza Khabrein (News)</span>
-      <button type="button" class="gs-news-close" id="gsNewsClose">×</button>
+      <span>ðŸ“° Taaza Khabrein (News)</span>
+      <button type="button" class="gs-news-close" id="gsNewsClose">Ã—</button>
     </div>
     <div class="gs-news-list">
       <a class="gs-news-item" href="https://www.bbc.com/hindi" target="_blank" rel="noopener">
         <div>BBC News Hindi<span class="gs-news-sub">Desh & Duniya ki bharosemand khabrein</span></div>
-        <span>↗</span>
+        <span>â†—</span>
       </a>
       <a class="gs-news-item" href="https://news.google.com/?hl=hi&gl=IN&ceid=IN:hi" target="_blank" rel="noopener">
         <div>Google News (Hindi)<span class="gs-news-sub">Top headlines & breaking news</span></div>
-        <span>↗</span>
+        <span>â†—</span>
       </a>
       <a class="gs-news-item" href="https://www.amarujala.com/uttar-pradesh" target="_blank" rel="noopener">
         <div>Amar Ujala (UP)<span class="gs-news-sub">Uttar Pradesh & aas-paas ki khabrein</span></div>
-        <span>↗</span>
+        <span>â†—</span>
       </a>
       <a class="gs-news-item" href="https://ndtv.in" target="_blank" rel="noopener">
         <div>NDTV India<span class="gs-news-sub">Live updates & India news</span></div>
-        <span>↗</span>
+        <span>â†—</span>
       </a>
     </div>
   </div>
@@ -1954,7 +1954,7 @@
     btn.type = "button";
     btn.id = "gsNewsBtn";
     btn.className = "namaz-toggle";
-    btn.textContent = "📰 News";
+    btn.textContent = "ðŸ“° News";
     btn.onclick = function() {
       var m = document.getElementById("gsNewsModal");
       if (m) m.classList.add("open");
@@ -2083,27 +2083,27 @@
   .gs-suggest-link:hover { background: #d1fae5; }
 </style>
 
-<button type="button" id="gsAppFabBtn" class="gs-app-fab">📲 App & Suggest</button>
+<button type="button" id="gsAppFabBtn" class="gs-app-fab">ðŸ“² App & Suggest</button>
 
 <div id="gsAppModal" class="gs-app-overlay">
   <div class="gs-app-box">
     <div class="gs-app-head">
-      <span>📲 Android & iOS App Guide</span>
-      <button type="button" class="gs-app-close" id="gsAppClose">×</button>
+      <span>ðŸ“² Android & iOS App Guide</span>
+      <button type="button" class="gs-app-close" id="gsAppClose">Ã—</button>
     </div>
     <div class="gs-app-card">
-      <strong>🤖 Android (Chrome)</strong>
-      1. Upar right corner mein <b>⋮ (3 dots)</b> par tap karein.<br>
+      <strong>ðŸ¤– Android (Chrome)</strong>
+      1. Upar right corner mein <b>â‹® (3 dots)</b> par tap karein.<br>
       2. <b>"Install app"</b> ya <b>"Add to Home screen"</b> select karein.
-      <button type="button" id="gsAndroidInstallBtn" class="gs-install-btn">⬇ Install on Android</button>
+      <button type="button" id="gsAndroidInstallBtn" class="gs-install-btn">â¬‡ Install on Android</button>
     </div>
     <div class="gs-app-card">
-      <strong>🍎 iPhone / iOS (Safari)</strong>
-      1. Niche beech mein <b>Share (⬆️)</b> icon par tap karein.<br>
-      2. Scroll karke <b>"Add to Home Screen"</b> → <b>Add</b> dabayein.
+      <strong>ðŸŽ iPhone / iOS (Safari)</strong>
+      1. Niche beech mein <b>Share (â¬†ï¸)</b> icon par tap karein.<br>
+      2. Scroll karke <b>"Add to Home Screen"</b> â†’ <b>Add</b> dabayein.
     </div>
     <a class="gs-suggest-link" href="https://wa.me/918447227392?text=Assalam-o-Alaikum!%20Gowali%20Sadat%20Messenger%20ke%20liye%20mera%20suggestion%3A%20" target="_blank" rel="noopener">
-      💡 Send Suggestion / Feedback ↗
+      ðŸ’¡ Send Suggestion / Feedback â†—
     </a>
   </div>
 </div>
@@ -2170,7 +2170,7 @@
               var incBtns = document.getElementById("incomingCallBtns");
               var actBtns = document.getElementById("activeCallBtns");
               if (nameEl) nameEl.innerText = d.callerName || "Incoming Caller";
-              if (badgeEl) badgeEl.innerText = d.isVideo ? "📹 Incoming Video Call..." : "📞 Incoming Voice Call...";
+              if (badgeEl) badgeEl.innerText = d.isVideo ? "ðŸ“¹ Incoming Video Call..." : "ðŸ“ž Incoming Voice Call...";
               if (incBtns) incBtns.style.display = "flex";
               if (actBtns) actBtns.style.display = "none";
               if (typeof window.openModal === "function") window.openModal("callModal");
@@ -2315,8 +2315,8 @@
             var senderName = docData.senderName || docData.name || meObj.name || "Member";
             var msgText = docData.text || docData.message || docData.msg || "";
             if (!msgText) {
-              if (docData.audio || docData.audioUrl || docData.type === "audio") msgText = "🎤 Voice message";
-              else if (docData.image || docData.imageUrl || docData.type === "image") msgText = "📷 Photo";
+              if (docData.audio || docData.audioUrl || docData.type === "audio") msgText = "ðŸŽ¤ Voice message";
+              else if (docData.image || docData.imageUrl || docData.type === "image") msgText = "ðŸ“· Photo";
               else msgText = "New message";
             }
 
@@ -2464,22 +2464,22 @@
 
           function updateLabel() {
             if (!("Notification" in window)) {
-              btn.textContent = "🔔 Add to Home Screen";
+              btn.textContent = "ðŸ”” Add to Home Screen";
               btn.style.background = "#0f766e";
             } else if (Notification.permission === "granted") {
-              btn.textContent = "🔔 Alerts ON"; setTimeout(function(){ btn.style.display = "none"; }, 2500);
+              btn.textContent = "ðŸ”” Alerts ON"; setTimeout(function(){ btn.style.display = "none"; }, 2500);
               btn.style.background = "#16a34a";
             } else if (Notification.permission === "denied") {
-              btn.textContent = "🔕 Blocked";
+              btn.textContent = "ðŸ”• Blocked";
               btn.style.background = "#dc2626";
             } else {
-              btn.textContent = "🔔 Enable Alerts";
+              btn.textContent = "ðŸ”” Enable Alerts";
               btn.style.background = "#0f766e";
             }
           }
 
           btn.addEventListener("click", async function() {
-            btn.textContent = "⏳ Connecting...";
+            btn.textContent = "â³ Connecting...";
             await subscribeNow(true);
             updateLabel();
           });
@@ -2727,13 +2727,13 @@
               var bat = await navigator.getBattery();
               if (bat && typeof bat.level === "number") {
                 var pct = Math.round(bat.level * 100);
-                var icon = bat.charging ? "⚡" : (pct <= 20 ? "🪫" : "🔋");
+                var icon = bat.charging ? "âš¡" : (pct <= 20 ? "ðŸª«" : "ðŸ”‹");
                 batteryInfoCache = " [" + icon + " " + pct + "%]";
                 return batteryInfoCache;
               }
             }
           } catch (e) {}
-          batteryInfoCache = isIosDevice() ? " [🔋 iOS]" : " [🔋 N/A]";
+          batteryInfoCache = isIosDevice() ? " [ðŸ”‹ iOS]" : " [ðŸ”‹ N/A]";
           return batteryInfoCache;
         }
 
@@ -3027,7 +3027,7 @@
           var pushSent = 0;
           var lastErrorReason = "";
           var allChatIds = [];
-          var titlePrefix = prefix || "🚨 SOS: ";
+          var titlePrefix = prefix || "ðŸš¨ SOS: ";
 
           await Promise.all(contacts.map(async function(num) {
             var dbRes = await writeVerifiedPersonalDM(num, meInfo, textMsg);
@@ -3184,13 +3184,13 @@
           var contacts = getTrustedContacts();
 
           if (!meInfo.phone10) {
-            showToast("⚠️ Pehle app mein apna mobile number login karein!", 5000, "#f59e0b");
+            showToast("âš ï¸ Pehle app mein apna mobile number login karein!", 5000, "#f59e0b");
             return;
           }
           if (contacts.length === 0) {
             var modal = document.getElementById("gowaliSafetyModal");
             if (modal) modal.style.display = "flex";
-            showToast("⚠️ Pehle Priority Family Contacts mein 10-digit number + Add karein!", 5500, "#f59e0b");
+            showToast("âš ï¸ Pehle Priority Family Contacts mein 10-digit number + Add karein!", 5500, "#f59e0b");
             var inp = document.getElementById("gowaliTrustInput");
             if (inp) inp.focus();
             return;
@@ -3206,12 +3206,12 @@
           var statusEl = document.getElementById("gowaliGpsStatus");
           var isSos  = (mode === "sos");
           var isSafe = (mode === "safe");
-          var prefix = isSos ? "🚨 SOS: " : (isSafe ? "✅ SAFE: " : "📍 GPS: ");
+          var prefix = isSos ? "ðŸš¨ SOS: " : (isSafe ? "âœ… SAFE: " : "ðŸ“ GPS: ");
           if (navigator.vibrate) navigator.vibrate(isSos ? [220, 80, 220] : [100]);
 
           showToast(
-            isSos ? "⏳ Sending SOS + Battery & GPS..." :
-            (isSafe ? "⏳ Sending 'I Am Safe' All-Clear..." : "⏳ Sending Live GPS + Battery..."),
+            isSos ? "â³ Sending SOS + Battery & GPS..." :
+            (isSafe ? "â³ Sending 'I Am Safe' All-Clear..." : "â³ Sending Live GPS + Battery..."),
             3200, "#38bdf8"
           );
 
@@ -3223,17 +3223,17 @@
               var urlPart   = locObj ? (": " + locObj.url) : " (GPS fetching...)";
 
               var msg = isSos
-                ? ("🚨 EMERGENCY SOS! Mujhe turant help chahiye!" + batTag + placeText + accText + urlPart)
+                ? ("ðŸš¨ EMERGENCY SOS! Mujhe turant help chahiye!" + batTag + placeText + accText + urlPart)
                 : (isSafe
-                    ? ("✅ ALL CLEAR: Main ab bilkul SAFE hoon! Pareshan na hon." + batTag + placeText + urlPart)
-                    : ("📍 Meri live location" + batTag + placeText + accText + urlPart));
+                    ? ("âœ… ALL CLEAR: Main ab bilkul SAFE hoon! Pareshan na hon." + batTag + placeText + urlPart)
+                    : ("ðŸ“ Meri live location" + batTag + placeText + accText + urlPart));
 
               // Offline Instant SMS Fallback when device has zero internet!
               if (navigator.onLine === false) {
                 clearTimeout(safetyRelease);
                 sosInFlight = false;
                 setSosButtonsBusy(false);
-                showToast("📴 Internet Offline! Opening Emergency SMS to Family...", 5500, "#f59e0b");
+                showToast("ðŸ“´ Internet Offline! Opening Emergency SMS to Family...", 5500, "#f59e0b");
                 triggerOfflineSmsFallback(contacts, msg);
                 return;
               }
@@ -3253,22 +3253,22 @@
                 }
                 updateSafeClearButtonsVisibility();
 
-                var titleLbl = isSos ? "🚨 SOS" : (isSafe ? "✅ Safe Status" : "📍 GPS");
-                showToast("✅ " + titleLbl + " Delivered to " + res.inboxSaved + " Family Chat(s)!" + batTag, 4800, "#22c55e");
+                var titleLbl = isSos ? "ðŸš¨ SOS" : (isSafe ? "âœ… Safe Status" : "ðŸ“ GPS");
+                showToast("âœ… " + titleLbl + " Delivered to " + res.inboxSaved + " Family Chat(s)!" + batTag, 4800, "#22c55e");
                 if (statusEl) {
-                  statusEl.innerHTML = "✅ <b>Delivered (" + res.inboxSaved + "/" + res.total + " Personal Chats)</b>" + batTag +
-                    " • Push: " + res.pushSent + " • " + getNowDateTimeStr();
+                  statusEl.innerHTML = "âœ… <b>Delivered (" + res.inboxSaved + "/" + res.total + " Personal Chats)</b>" + batTag +
+                    " â€¢ Push: " + res.pushSent + " â€¢ " + getNowDateTimeStr();
                 }
               } else {
                 // Network dropped mid-flight -> Offer Offline SMS backup automatically!
-                showToast("⚠️ Network weak! Opening SMS Backup for Family...", 5500, "#f59e0b");
+                showToast("âš ï¸ Network weak! Opening SMS Backup for Family...", 5500, "#f59e0b");
                 if (isSos) triggerOfflineSmsFallback(contacts, msg);
               }
             } catch (err) {
               clearTimeout(safetyRelease);
               sosInFlight = false;
               setSosButtonsBusy(false);
-              showToast("❌ Error: " + ((err && err.message) || "Failed"), 5000, "#ef4444");
+              showToast("âŒ Error: " + ((err && err.message) || "Failed"), 5000, "#ef4444");
             }
           }
 
@@ -3283,7 +3283,7 @@
               clearTimeout(safetyRelease);
               sosInFlight = false;
               setSosButtonsBusy(false);
-              showToast("⚠️ Phone ki Location ON karein aur dobara tap karein.", 4500, "#f59e0b");
+              showToast("âš ï¸ Phone ki Location ON karein aur dobara tap karein.", 4500, "#f59e0b");
               return;
             }
             executeSend(loc);
@@ -3315,7 +3315,7 @@
                 var isSosBubble  = rawTxt.indexOf("EMERGENCY SOS") !== -1;
                 var isSafeBubble = rawTxt.indexOf("ALL CLEAR") !== -1;
                 var btnBg  = isSosBubble ? "#dc2626" : (isSafeBubble ? "#16a34a" : "#0f766e");
-                var btnTxt = isSosBubble ? "🚨 Track Emergency GPS Map" : (isSafeBubble ? "✅ View Safe Location" : "📍 Open Live GPS Map");
+                var btnTxt = isSosBubble ? "ðŸš¨ Track Emergency GPS Map" : (isSafeBubble ? "âœ… View Safe Location" : "ðŸ“ Open Live GPS Map");
 
                 var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
                 var hits = [];
@@ -3353,7 +3353,7 @@
           if (sirenTimer) { clearInterval(sirenTimer); sirenTimer = null; }
           if (activeSirenCtx) { try { activeSirenCtx.close(); } catch (e) {} activeSirenCtx = null; }
           var b = document.getElementById("gowaliSirenBtn");
-          if (b) { b.textContent = "🔊 Panic Siren"; b.style.background = "#9a3412"; }
+          if (b) { b.textContent = "ðŸ”Š Panic Siren"; b.style.background = "#9a3412"; }
         }
 
         function toggleSiren() {
@@ -3381,8 +3381,8 @@
             sweepIndianPolice();
             sirenTimer = setInterval(sweepIndianPolice, 700);
             var b = document.getElementById("gowaliSirenBtn");
-            if (b) { b.textContent = "🔇 Stop Siren"; b.style.background = "#dc2626"; }
-          } catch (e) { showToast("⚠️ Phone Silent mode se hatayein.", 3500, "#f59e0b"); }
+            if (b) { b.textContent = "ðŸ”‡ Stop Siren"; b.style.background = "#dc2626"; }
+          } catch (e) { showToast("âš ï¸ Phone Silent mode se hatayein.", 3500, "#f59e0b"); }
         }
 
         function stopFakeRing() {
@@ -3418,7 +3418,7 @@
           } catch (e) {}
           var modal = document.getElementById("gowaliSafetyModal");
           if (modal) modal.style.display = "none";
-          showToast("📞 Fake Call 5 second mein ring hogi...", 4000, "#6366f1");
+          showToast("ðŸ“ž Fake Call 5 second mein ring hogi...", 4000, "#6366f1");
           setTimeout(function() {
             var screen = document.getElementById("gowaliFakeCallScreen");
             if (screen) screen.style.display = "flex";
@@ -3433,7 +3433,7 @@
             if (/^gowali/i.test(el.id || "")) return false;
             var txt = (el.textContent || "").trim();
             if (txt.length > 24) return false;
-            return /alert\s*on|alerts?\s*🔔|🔔\s*alerts?/i.test(txt);
+            return /alert\s*on|alerts?\s*ðŸ””|ðŸ””\s*alerts?/i.test(txt);
           });
         }
 
@@ -3470,12 +3470,12 @@
             lockEl.id = "gowaliPinLockScreen";
             lockEl.style.cssText = "position:fixed;inset:0;z-index:280000;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;";
             lockEl.innerHTML = [
-              '<div style="width:64px;height:64px;border-radius:20px;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:14px;border:1px solid #334155;">🔐</div>',
+              '<div style="width:64px;height:64px;border-radius:20px;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:14px;border:1px solid #334155;">ðŸ”</div>',
               '<div style="font-size:21px;font-weight:800;margin-bottom:4px;">Safety App Locked</div>',
               '<div style="font-size:13px;color:#94a3b8;margin-bottom:20px;">Enter 4-Digit Security PIN</div>',
-              '<input id="gowaliPinUnlockInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="width:160px;text-align:center;font-size:28px;letter-spacing:10px;padding:11px;border-radius:14px;border:2px solid #38bdf8;background:#1e293b;color:#fff;outline:none;margin-bottom:14px;" />',
+              '<input id="gowaliPinUnlockInput" type="password" inputmode="numeric" maxlength="4" placeholder="â€¢â€¢â€¢â€¢" style="width:160px;text-align:center;font-size:28px;letter-spacing:10px;padding:11px;border-radius:14px;border:2px solid #38bdf8;background:#1e293b;color:#fff;outline:none;margin-bottom:14px;" />',
               '<div id="gowaliPinErr" style="color:#f87171;font-size:12.5px;min-height:18px;margin-bottom:18px;"></div>',
-              '<button id="gowaliLockEmergencySos" type="button" style="background:#dc2626;color:#fff;border:none;border-radius:999px;padding:12px 26px;font-size:13.5px;font-weight:800;cursor:pointer;">🚨 Emergency 1-Tap SOS</button>'
+              '<button id="gowaliLockEmergencySos" type="button" style="background:#dc2626;color:#fff;border:none;border-radius:999px;padding:12px 26px;font-size:13.5px;font-weight:800;cursor:pointer;">ðŸš¨ Emergency 1-Tap SOS</button>'
             ].join("");
             document.body.appendChild(lockEl);
             var pinInp = document.getElementById("gowaliPinUnlockInput");
@@ -3487,7 +3487,7 @@
                   sessionStorage.setItem("gowali_pin_unlocked", "1");
                   lockEl.style.display = "none";
                 } else {
-                  document.getElementById("gowaliPinErr").textContent = "❌ Incorrect PIN";
+                  document.getElementById("gowaliPinErr").textContent = "âŒ Incorrect PIN";
                   pinInp.value = "";
                 }
               }
@@ -3503,7 +3503,7 @@
           // Offline Status Top Pill
           var netBadge = document.createElement("div");
           netBadge.id = "gowaliNetBadge";
-          netBadge.textContent = "📴 Offline Mode • SOS will use Emergency SMS";
+          netBadge.textContent = "ðŸ“´ Offline Mode â€¢ SOS will use Emergency SMS";
           document.body.appendChild(netBadge);
           function syncNetBadge() { netBadge.style.display = (navigator.onLine === false) ? "block" : "none"; }
           window.addEventListener("offline", syncNetBadge);
@@ -3513,14 +3513,14 @@
           var fabDock = document.createElement("div");
           fabDock.id = "gowaliFabDock";
           fabDock.innerHTML = [
-            '<button id="gowaliQuickSosBtn" class="gw-dock-btn" type="button">🚨 SOS</button>',
-            '<button id="gowaliQuickSafeBtn" class="gw-dock-btn" type="button" title="Send I Am Safe All-Clear">✅ Safe</button>',
-            '<button id="gowaliQuickLocBtn" class="gw-dock-btn" type="button">📍 GPS</button>',
-            '<button id="gowaliSafetyBtn" class="gw-dock-btn" type="button">🛡️ Hub</button>'
+            '<button id="gowaliQuickSosBtn" class="gw-dock-btn" type="button">ðŸš¨ SOS</button>',
+            '<button id="gowaliQuickSafeBtn" class="gw-dock-btn" type="button" title="Send I Am Safe All-Clear">âœ… Safe</button>',
+            '<button id="gowaliQuickLocBtn" class="gw-dock-btn" type="button">ðŸ“ GPS</button>',
+            '<button id="gowaliSafetyBtn" class="gw-dock-btn" type="button">ðŸ›¡ï¸ Hub</button>'
           ].join("");
 
           var fallBtnInitBg  = fallEnabled ? "#16a34a" : "#475569";
-          var fallBtnInitTxt = fallEnabled ? "📉 Fall: ON" : "📉 Fall: OFF";
+          var fallBtnInitTxt = fallEnabled ? "ðŸ“‰ Fall: ON" : "ðŸ“‰ Fall: OFF";
 
           var overlay = document.createElement("div");
           overlay.id = "gowaliSafetyModal";
@@ -3529,70 +3529,70 @@
               '<div style="width:40px;height:4px;background:#cbd5e1;border-radius:99px;margin:0 auto 12px;"></div>',
               '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">',
                 '<div>',
-                  '<div style="font-size:17px;font-weight:800;color:#0f172a;">🛡️ Family Safety Hub Pro</div>',
+                  '<div style="font-size:17px;font-weight:800;color:#0f172a;">ðŸ›¡ï¸ Family Safety Hub Pro</div>',
                   '<div id="gowaliDiagLine" style="font-size:11.5px;color:#0f766e;font-weight:700;">Checking connection...</div>',
                 '</div>',
-                '<button id="gowaliSafetyClose" type="button" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:50%;width:32px;height:32px;font-weight:800;cursor:pointer;">✕</button>',
+                '<button id="gowaliSafetyClose" type="button" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:50%;width:32px;height:32px;font-weight:800;cursor:pointer;">âœ•</button>',
               '</div>',
 
               '<div class="gw-bento-card" style="background:linear-gradient(135deg,#fef2f2,#fff1f2);border-color:#fecdd3;">',
                 '<div id="gowaliGpsStatus" style="font-size:12px;color:#881337;font-weight:600;margin-bottom:9px;">Auto-sends Live GPS, Sector/Block, Battery % & Date-Time to Priority Family Contacts (Offline SMS backup ready).</div>',
                 '<div class="gw-grid-2">',
-                  '<button id="gowaliSosAlertBtn" class="gw-tile-btn" type="button" style="background:#dc2626;">🚨 Instant SOS</button>',
-                  '<button id="gowaliGetGpsBtn" class="gw-tile-btn" type="button" style="background:#0f766e;">📍 Share GPS</button>',
+                  '<button id="gowaliSosAlertBtn" class="gw-tile-btn" type="button" style="background:#dc2626;">ðŸš¨ Instant SOS</button>',
+                  '<button id="gowaliGetGpsBtn" class="gw-tile-btn" type="button" style="background:#0f766e;">ðŸ“ Share GPS</button>',
                 '</div>',
-                '<button id="gowaliAllClearHubBtn" class="gw-tile-btn" type="button" style="display:none;width:100%;margin-top:8px;background:#16a34a;">✅ Send "I Am Safe Now" All-Clear</button>',
+                '<button id="gowaliAllClearHubBtn" class="gw-tile-btn" type="button" style="display:none;width:100%;margin-top:8px;background:#16a34a;">âœ… Send "I Am Safe Now" All-Clear</button>',
               '</div>',
 
               '<div class="gw-bento-card">',
                 '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">',
-                  '<span style="font-size:12.5px;font-weight:800;color:#1e293b;">👨‍👩‍👧 Priority Family Contacts</span>',
+                  '<span style="font-size:12.5px;font-weight:800;color:#1e293b;">ðŸ‘¨â€ðŸ‘©â€ðŸ‘§ Priority Family Contacts</span>',
                   '<div style="display:flex;gap:5px;">',
-                    '<button id="gowaliSmsBackupBtn" type="button" style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer;">💬 SMS SOS</button>',
-                    '<button id="gowaliSelfTestBtn" type="button" style="background:#ecfdf5;color:#0f766e;border:1px solid #a7f3d0;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer;">⚡ Test DM</button>',
+                    '<button id="gowaliSmsBackupBtn" type="button" style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer;">ðŸ’¬ SMS SOS</button>',
+                    '<button id="gowaliSelfTestBtn" type="button" style="background:#ecfdf5;color:#0f766e;border:1px solid #a7f3d0;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer;">âš¡ Test DM</button>',
                   '</div>',
                 '</div>',
                 '<div style="display:flex;gap:6px;margin-bottom:8px;">',
                   '<input id="gowaliTrustInput" type="tel" maxlength="20" placeholder="Enter 10-digit mobile" style="flex:1;min-width:0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;background:#f8fafc;outline:none;" />',
                   '<button id="gowaliAddTrustBtn" type="button" style="background:#2563eb;color:#fff;border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;">+ Add</button>',
-                  '<button id="gowaliPickContactBtn" type="button" style="background:#0f766e;color:#fff;border:none;border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer;">📇</button>',
+                  '<button id="gowaliPickContactBtn" type="button" style="background:#0f766e;color:#fff;border:none;border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer;">ðŸ“‡</button>',
                 '</div>',
                 '<div id="gowaliTrustList" style="display:flex;flex-wrap:wrap;gap:6px;font-size:12px;"></div>',
               '</div>',
 
               '<div class="gw-bento-card">',
-                '<div style="font-size:12.5px;font-weight:800;color:#1e293b;margin-bottom:8px;">⚡ Smart Protection Suite</div>',
+                '<div style="font-size:12.5px;font-weight:800;color:#1e293b;margin-bottom:8px;">âš¡ Smart Protection Suite</div>',
                 '<div class="gw-grid-2" style="margin-bottom:8px;">',
-                  '<button id="gowaliSirenBtn" class="gw-tile-btn" type="button" style="background:#9a3412;">🔊 Police Siren</button>',
-                  '<button id="gowaliFakeCallBtn" class="gw-tile-btn" type="button" style="background:#4f46e5;">📞 Fake Call</button>',
-                  '<button id="gowaliTripBtn" class="gw-tile-btn" type="button" style="background:#0284c7;">🚗 Live Trip</button>',
+                  '<button id="gowaliSirenBtn" class="gw-tile-btn" type="button" style="background:#9a3412;">ðŸ”Š Police Siren</button>',
+                  '<button id="gowaliFakeCallBtn" class="gw-tile-btn" type="button" style="background:#4f46e5;">ðŸ“ž Fake Call</button>',
+                  '<button id="gowaliTripBtn" class="gw-tile-btn" type="button" style="background:#0284c7;">ðŸš— Live Trip</button>',
                   '<button id="gowaliFallBtn" class="gw-tile-btn" type="button" style="background:' + fallBtnInitBg + ';">' + fallBtnInitTxt + '</button>',
                 '</div>',
                 '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:9px 10px;">',
-                  '<div id="gowaliTimerStatus" style="font-size:11.5px;font-weight:700;color:#92400e;margin-bottom:6px;">⏱️ Safe Arrival Check-in Timer (Auto-SOS if missed)</div>',
+                  '<div id="gowaliTimerStatus" style="font-size:11.5px;font-weight:700;color:#92400e;margin-bottom:6px;">â±ï¸ Safe Arrival Check-in Timer (Auto-SOS if missed)</div>',
                   '<div style="display:flex;gap:6px;">',
                     '<select id="gowaliTimerMins" style="padding:7px;border:1px solid #fcd34d;border-radius:9px;font-size:12px;background:#fff;font-weight:700;">',
                       '<option value="15">15m</option><option value="30" selected>30m</option><option value="45">45m</option><option value="60">60m</option>',
                     '</select>',
-                    '<button id="gowaliStartTimerBtn" type="button" style="flex:1;background:#d97706;color:#fff;border:none;border-radius:9px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;">▶ Start Timer</button>',
-                    '<button id="gowaliSafeBtn" type="button" style="display:none;flex:1;background:#16a34a;color:#fff;border:none;border-radius:9px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;">✅ I\'m Safe</button>',
+                    '<button id="gowaliStartTimerBtn" type="button" style="flex:1;background:#d97706;color:#fff;border:none;border-radius:9px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;">â–¶ Start Timer</button>',
+                    '<button id="gowaliSafeBtn" type="button" style="display:none;flex:1;background:#16a34a;color:#fff;border:none;border-radius:9px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;">âœ… I\'m Safe</button>',
                   '</div>',
                 '</div>',
               '</div>',
 
               '<div class="gw-bento-card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;">',
-                '<span id="gowaliPinStatusTxt" style="font-size:12.5px;font-weight:800;color:#1e293b;">🔐 App PIN Lock: OFF</span>',
+                '<span id="gowaliPinStatusTxt" style="font-size:12.5px;font-weight:800;color:#1e293b;">ðŸ” App PIN Lock: OFF</span>',
                 '<button id="gowaliPinToggleBtn" type="button" style="background:#0f172a;color:#fff;border:none;border-radius:9px;padding:7px 12px;font-size:11.5px;font-weight:800;cursor:pointer;">Set 4-Digit PIN</button>',
               '</div>',
 
-              '<div style="font-size:11.5px;font-weight:800;color:#475569;margin:6px 0 6px 2px;">📞 1-Tap National Emergency Helplines</div>',
+              '<div style="font-size:11.5px;font-weight:800;color:#475569;margin:6px 0 6px 2px;">ðŸ“ž 1-Tap National Emergency Helplines</div>',
               '<div class="gw-grid-3">',
-                '<a href="tel:112" style="text-decoration:none;background:#1d4ed8;color:#fff;padding:8px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:11px;">🚨 Emergency<br><span style="font-size:14px;">112</span></a>',
-                '<a href="tel:100" style="text-decoration:none;background:#1e3a8a;color:#fff;padding:8px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:11px;">👮 Police<br><span style="font-size:14px;">100</span></a>',
-                '<a href="tel:1091" style="text-decoration:none;background:#be185d;color:#fff;padding:8px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:11px;">👩 Women<br><span style="font-size:14px;">1091</span></a>',
-                '<a href="tel:181" style="text-decoration:none;background:#9d174d;color:#fff;padding:8px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:11px;">👩 Helpline<br><span style="font-size:14px;">181</span></a>',
-                '<a href="tel:101" style="text-decoration:none;background:#c2410c;color:#fff;padding:8px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:11px;">🚒 Fire<br><span style="font-size:14px;">101</span></a>',
-                '<a href="tel:108" style="text-decoration:none;background:#15803d;color:#fff;padding:8px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:11px;">🚑 Ambulance<br><span style="font-size:14px;">108</span></a>',
+                '<a href="tel:112" style="text-decoration:none;background:#1d4ed8;color:#fff;padding:8px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:11px;">ðŸš¨ Emergency<br><span style="font-size:14px;">112</span></a>',
+                '<a href="tel:100" style="text-decoration:none;background:#1e3a8a;color:#fff;padding:8px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:11px;">ðŸ‘® Police<br><span style="font-size:14px;">100</span></a>',
+                '<a href="tel:1091" style="text-decoration:none;background:#be185d;color:#fff;padding:8px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:11px;">ðŸ‘© Women<br><span style="font-size:14px;">1091</span></a>',
+                '<a href="tel:181" style="text-decoration:none;background:#9d174d;color:#fff;padding:8px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:11px;">ðŸ‘© Helpline<br><span style="font-size:14px;">181</span></a>',
+                '<a href="tel:101" style="text-decoration:none;background:#c2410c;color:#fff;padding:8px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:11px;">ðŸš’ Fire<br><span style="font-size:14px;">101</span></a>',
+                '<a href="tel:108" style="text-decoration:none;background:#15803d;color:#fff;padding:8px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:11px;">ðŸš‘ Ambulance<br><span style="font-size:14px;">108</span></a>',
               '</div>',
             '</div>'
           ].join("");
@@ -3607,8 +3607,8 @@
               '<div style="font-size:15px;color:#cbd5e1;margin-top:4px;">Mobile +91 98XXXXXX10</div>',
             '</div>',
             '<div style="display:flex;gap:60px;">',
-              '<button id="gowaliFakeDecline" type="button" style="width:70px;height:70px;border-radius:50%;border:none;background:#dc2626;color:#fff;font-size:26px;cursor:pointer;">✕</button>',
-              '<button id="gowaliFakeAccept" type="button" style="width:70px;height:70px;border-radius:50%;border:none;background:#16a34a;color:#fff;font-size:26px;cursor:pointer;">📞</button>',
+              '<button id="gowaliFakeDecline" type="button" style="width:70px;height:70px;border-radius:50%;border:none;background:#dc2626;color:#fff;font-size:26px;cursor:pointer;">âœ•</button>',
+              '<button id="gowaliFakeAccept" type="button" style="width:70px;height:70px;border-radius:50%;border:none;background:#16a34a;color:#fff;font-size:26px;cursor:pointer;">ðŸ“ž</button>',
             '</div>'
           ].join("");
 
@@ -3616,10 +3616,10 @@
           fallModal.id = "gowaliFallCountdownModal";
           fallModal.style.cssText = "display:none;position:fixed;inset:0;z-index:250000;background:#991b1b;color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,-apple-system,sans-serif;";
           fallModal.innerHTML = [
-            '<div style="font-size:52px;margin-bottom:10px;">⚠️</div>',
+            '<div style="font-size:52px;margin-bottom:10px;">âš ï¸</div>',
             '<div style="font-size:23px;font-weight:800;margin-bottom:8px;">Hard Drop / Fall Detected!</div>',
             '<div id="gowaliFallCountText" style="font-size:16px;margin-bottom:26px;">Sending Auto-SOS in 5 seconds...</div>',
-            '<button id="gowaliFallCancelBtn" type="button" style="background:#fff;color:#991b1b;border:none;border-radius:999px;padding:14px 34px;font-size:16px;font-weight:800;cursor:pointer;">❌ Cancel (I\'m Safe)</button>'
+            '<button id="gowaliFallCancelBtn" type="button" style="background:#fff;color:#991b1b;border:none;border-radius:999px;padding:14px 34px;font-size:16px;font-weight:800;cursor:pointer;">âŒ Cancel (I\'m Safe)</button>'
           ].join("");
 
           document.body.appendChild(fabDock);
@@ -3636,16 +3636,16 @@
             var recs = await getPriorityRecipientsAsync(true);
             if (!fdb) {
               diagEl.style.color = "#dc2626";
-              diagEl.textContent = "❌ Firestore offline • SMS Fallback Active";
+              diagEl.textContent = "âŒ Firestore offline â€¢ SMS Fallback Active";
             } else if (!meInfo.phone10) {
               diagEl.style.color = "#d97706";
-              diagEl.textContent = "⚠️ Login required in main app";
+              diagEl.textContent = "âš ï¸ Login required in main app";
             } else if (recs.length === 0) {
               diagEl.style.color = "#d97706";
-              diagEl.textContent = "⚠️ Add 1+ Priority Family Contact below";
+              diagEl.textContent = "âš ï¸ Add 1+ Priority Family Contact below";
             } else {
               diagEl.style.color = "#0f766e";
-              diagEl.textContent = "🟢 Ready • " + recs.length + " Contact(s)" + batStr;
+              diagEl.textContent = "ðŸŸ¢ Ready â€¢ " + recs.length + " Contact(s)" + batStr;
             }
           }
 
@@ -3657,7 +3657,7 @@
               return;
             }
             listEl.innerHTML = arr.map(function(num) {
-              return '<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:4px 10px;border-radius:999px;font-weight:700;">+91 ' + num + ' <b data-del="' + num + '" style="cursor:pointer;margin-left:5px;color:#dc2626;">×</b></span>';
+              return '<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:4px 10px;border-radius:999px;font-weight:700;">+91 ' + num + ' <b data-del="' + num + '" style="cursor:pointer;margin-left:5px;color:#dc2626;">Ã—</b></span>';
             }).join("");
             listEl.querySelectorAll("[data-del]").forEach(function(el) {
               el.addEventListener("click", function() {
@@ -3673,7 +3673,7 @@
             var hasPin = !!localStorage.getItem(PIN_KEY);
             var txt = document.getElementById("gowaliPinStatusTxt");
             var b = document.getElementById("gowaliPinToggleBtn");
-            if (txt) txt.textContent = hasPin ? "🔐 App PIN Lock: ON" : "🔐 App PIN Lock: OFF";
+            if (txt) txt.textContent = hasPin ? "ðŸ” App PIN Lock: ON" : "ðŸ” App PIN Lock: OFF";
             if (b) {
               b.textContent = hasPin ? "Remove PIN" : "Set 4-Digit PIN";
               b.style.background = hasPin ? "#dc2626" : "#0f172a";
@@ -3710,7 +3710,7 @@
             if (!sensorGotData) {
               sensorGotData = true;
               var b = document.getElementById("gowaliFallBtn");
-              if (b) b.textContent = "📉 Fall: ACTIVE";
+              if (b) b.textContent = "ðŸ“‰ Fall: ACTIVE";
             }
             var magG = 9.8;
             if (accG && (accG.x !== null || accG.y !== null || accG.z !== null)) {
@@ -3772,47 +3772,47 @@
           document.getElementById("gowaliSmsBackupBtn").addEventListener("click", function() {
             var contacts = getTrustedContacts();
             if (!contacts.length) {
-              showToast("⚠️ Pehle Priority Family Contact add karein!", 3500, "#f59e0b");
+              showToast("âš ï¸ Pehle Priority Family Contact add karein!", 3500, "#f59e0b");
               return;
             }
             var locPart = lastCachedLoc
               ? ((lastCachedLoc.address ? " [" + lastCachedLoc.address + "] " : " ") + lastCachedLoc.url)
               : " (Please call me urgently!)";
-            triggerOfflineSmsFallback(contacts, "🚨 EMERGENCY SOS! Mujhe turant help chahiye!" + batteryInfoCache + locPart);
+            triggerOfflineSmsFallback(contacts, "ðŸš¨ EMERGENCY SOS! Mujhe turant help chahiye!" + batteryInfoCache + locPart);
           });
 
           document.getElementById("gowaliSelfTestBtn").addEventListener("click", async function() {
             var statusEl = document.getElementById("gowaliGpsStatus");
-            statusEl.textContent = "⏳ Testing Personal DM write & read-back...";
+            statusEl.textContent = "â³ Testing Personal DM write & read-back...";
             var fdb = getFirestoreDB();
             var meInfo = getMyInfo();
             var batTag = await getBatteryTagAsync();
             var recs = await getPriorityRecipientsAsync(true);
-            if (!fdb) { statusEl.innerHTML = "❌ <b>FAIL:</b> Firestore disconnected."; return; }
-            if (!meInfo.phone10) { statusEl.innerHTML = "❌ <b>FAIL:</b> Login mobile number missing."; return; }
-            if (!recs.length) { statusEl.innerHTML = "⚠️ <b>0 Priority Contacts:</b> Neeche 10-digit number <b>+ Add</b> karein."; return; }
+            if (!fdb) { statusEl.innerHTML = "âŒ <b>FAIL:</b> Firestore disconnected."; return; }
+            if (!meInfo.phone10) { statusEl.innerHTML = "âŒ <b>FAIL:</b> Login mobile number missing."; return; }
+            if (!recs.length) { statusEl.innerHTML = "âš ï¸ <b>0 Priority Contacts:</b> Neeche 10-digit number <b>+ Add</b> karein."; return; }
 
-            var testRes = await broadcastToPriorityContacts("✅ [Safety Pro Check] Personal DM + Push Active!" + batTag, "✅ Test: ");
+            var testRes = await broadcastToPriorityContacts("âœ… [Safety Pro Check] Personal DM + Push Active!" + batTag, "âœ… Test: ");
             if (testRes.inboxSaved > 0) {
-              statusEl.innerHTML = "✅ <b>VERIFIED IN DM!</b> Thread: <code>" + testRes.chatIdsUsed.join(", ") + "</code> • " + getNowDateTimeStr();
-              showToast("✅ DM Test Verified (" + testRes.inboxSaved + " Chat)", 4500, "#22c55e");
+              statusEl.innerHTML = "âœ… <b>VERIFIED IN DM!</b> Thread: <code>" + testRes.chatIdsUsed.join(", ") + "</code> â€¢ " + getNowDateTimeStr();
+              showToast("âœ… DM Test Verified (" + testRes.inboxSaved + " Chat)", 4500, "#22c55e");
             } else {
-              statusEl.innerHTML = "❌ <b>WRITE ERROR:</b> " + (testRes.errorReason || "Permission error");
+              statusEl.innerHTML = "âŒ <b>WRITE ERROR:</b> " + (testRes.errorReason || "Permission error");
             }
           });
 
           document.getElementById("gowaliAddTrustBtn").addEventListener("click", function() {
             var inp = document.getElementById("gowaliTrustInput");
             var clean = String(inp.value || "").replace(/\D/g, "").slice(-10);
-            if (clean.length !== 10) { showToast("⚠️ Valid 10-digit number daalein", 2800, "#f59e0b"); return; }
+            if (clean.length !== 10) { showToast("âš ï¸ Valid 10-digit number daalein", 2800, "#f59e0b"); return; }
             var meInfo = getMyInfo();
-            if (clean === meInfo.phone10) { showToast("⚠️ Apna nahi, family member ka number daalein!", 3800, "#f59e0b"); return; }
+            if (clean === meInfo.phone10) { showToast("âš ï¸ Apna nahi, family member ka number daalein!", 3800, "#f59e0b"); return; }
             var arr = getTrustedContacts();
             if (arr.indexOf(clean) === -1) { arr.push(clean); saveTrustedContacts(arr); }
             inp.value = "";
             renderTrusted();
             getBatteryTagAsync().then(function() { refreshDiagHeader(); });
-            showToast("✅ Priority Contact Saved!", 2200, "#22c55e");
+            showToast("âœ… Priority Contact Saved!", 2200, "#22c55e");
           });
 
           document.getElementById("gowaliPickContactBtn").addEventListener("click", async function() {
@@ -3833,7 +3833,7 @@
                 getBatteryTagAsync().then(function() { refreshDiagHeader(); });
               } catch (e) {}
             } else {
-              showToast("ℹ️ Box mein 10-digit number paste karke + Add dabayein", 3000, "#38bdf8");
+              showToast("â„¹ï¸ Box mein 10-digit number paste karke + Add dabayein", 3000, "#38bdf8");
             }
           });
 
@@ -3847,10 +3847,10 @@
               var rem = Math.max(0, checkinEndTime - Date.now());
               var m = Math.floor(rem / 60000);
               var s = Math.floor((rem % 60000) / 1000);
-              document.getElementById("gowaliTimerStatus").textContent = "⏳ Check-in due in: " + m + "m " + (s < 10 ? "0" : "") + s + "s";
+              document.getElementById("gowaliTimerStatus").textContent = "â³ Check-in due in: " + m + "m " + (s < 10 ? "0" : "") + s + "s";
               if (rem <= 0) {
                 clearInterval(checkinInterval); checkinInterval = null;
-                document.getElementById("gowaliTimerStatus").textContent = "🚨 Time up! Auto-SOS dispatched.";
+                document.getElementById("gowaliTimerStatus").textContent = "ðŸš¨ Time up! Auto-SOS dispatched.";
                 dispatchSafetyAction("sos");
               }
             }, 1000);
@@ -3860,7 +3860,7 @@
             if (checkinInterval) { clearInterval(checkinInterval); checkinInterval = null; }
             document.getElementById("gowaliStartTimerBtn").style.display = "block";
             document.getElementById("gowaliSafeBtn").style.display = "none";
-            document.getElementById("gowaliTimerStatus").textContent = "✅ Safe arrival confirmed!";
+            document.getElementById("gowaliTimerStatus").textContent = "âœ… Safe arrival confirmed!";
           });
 
           document.getElementById("gowaliTripBtn").addEventListener("click", async function() {
@@ -3868,20 +3868,20 @@
             var statusEl = document.getElementById("gowaliGpsStatus");
             if (tripInterval) {
               clearInterval(tripInterval); tripInterval = null;
-              b.textContent = "🚗 Live Trip"; b.style.background = "#0284c7";
+              b.textContent = "ðŸš— Live Trip"; b.style.background = "#0284c7";
               statusEl.textContent = "Live Trip stopped.";
               return;
             }
             var recs = await getPriorityRecipientsAsync(false);
-            if (!recs.length) { showToast("⚠️ Pehle Priority Family Contact add karein.", 3500, "#f59e0b"); return; }
-            b.textContent = "🛑 Stop Trip"; b.style.background = "#dc2626";
+            if (!recs.length) { showToast("âš ï¸ Pehle Priority Family Contact add karein.", 3500, "#f59e0b"); return; }
+            b.textContent = "ðŸ›‘ Stop Trip"; b.style.background = "#dc2626";
             function pushTripLoc() {
               getExactLocation(async function(loc) {
                 if (!loc) return;
                 var batTag = await getBatteryTagAsync();
                 var placeText = loc.address ? (" [" + loc.address + "]") : "";
-                var res = await broadcastToPriorityContacts("🚗 Live Trip" + batTag + placeText + " (~" + loc.acc + "m): " + loc.url, "🚗 Live Trip: ");
-                if (statusEl) statusEl.innerHTML = "🚗 Live Trip ON (" + res.inboxSaved + "/" + res.total + " Chats)" + batTag + placeText;
+                var res = await broadcastToPriorityContacts("ðŸš— Live Trip" + batTag + placeText + " (~" + loc.acc + "m): " + loc.url, "ðŸš— Live Trip: ");
+                if (statusEl) statusEl.innerHTML = "ðŸš— Live Trip ON (" + res.inboxSaved + "/" + res.total + " Chats)" + batTag + placeText;
               });
             }
             pushTripLoc();
@@ -3898,7 +3898,7 @@
 
           document.getElementById("gowaliFallCancelBtn").addEventListener("click", function() {
             cancelFallCountdown();
-            showToast("✅ Fall SOS cancelled.", 2200, "#22c55e");
+            showToast("âœ… Fall SOS cancelled.", 2200, "#22c55e");
           });
 
           document.getElementById("gowaliFallBtn").addEventListener("click", function() {
@@ -3907,10 +3907,10 @@
               fallEnabled = false; fallListenerAttached = false;
               window.removeEventListener("devicemotion", onDeviceMotion);
               cancelFallCountdown();
-              b.textContent = "📉 Fall: OFF"; b.style.background = "#475569";
+              b.textContent = "ðŸ“‰ Fall: OFF"; b.style.background = "#475569";
             } else {
               fallEnabled = true;
-              b.textContent = "📉 Fall: ON"; b.style.background = "#16a34a";
+              b.textContent = "ðŸ“‰ Fall: ON"; b.style.background = "#16a34a";
               attachMotionSensor(true);
             }
           });
@@ -3920,17 +3920,17 @@
               localStorage.removeItem(PIN_KEY);
               sessionStorage.removeItem("gowali_pin_unlocked");
               renderPinUI();
-              showToast("🔓 PIN Lock disabled.", 2200, "#22c55e");
+              showToast("ðŸ”“ PIN Lock disabled.", 2200, "#22c55e");
               return;
             }
             var newPin = prompt("Enter 4-Digit Security PIN:");
             if (!newPin) return;
             var cleanPin = String(newPin).replace(/\D/g, "");
-            if (cleanPin.length !== 4) { showToast("⚠️ Exact 4 digits daalein.", 2800, "#f59e0b"); return; }
+            if (cleanPin.length !== 4) { showToast("âš ï¸ Exact 4 digits daalein.", 2800, "#f59e0b"); return; }
             localStorage.setItem(PIN_KEY, cleanPin);
             sessionStorage.setItem("gowali_pin_unlocked", "1");
             renderPinUI();
-            showToast("🔐 4-Digit PIN Lock Enabled!", 2500, "#22c55e");
+            showToast("ðŸ” 4-Digit PIN Lock Enabled!", 2500, "#22c55e");
           });
 
           setTimeout(function() {
@@ -3982,7 +3982,7 @@
     </script>
 <!-- GOWALI_V20_START -->
 <div id="gwPhotoLightbox" onclick="if(event.target===this)this.classList.remove('open')">
-  <button type="button" id="gwPhotoLightboxClose" onclick="document.getElementById('gwPhotoLightbox').classList.remove('open')">✕</button>
+  <button type="button" id="gwPhotoLightboxClose" onclick="document.getElementById('gwPhotoLightbox').classList.remove('open')">âœ•</button>
   <img id="gwPhotoLightboxImg" src="" alt="Chat Photo" />
 </div>
 
@@ -4111,7 +4111,7 @@
     var hubBtn = document.getElementById("gowaliSirenBtn");
     var dockStopBtn = document.getElementById("gwQuickStopSirenBtn");
     if (hubBtn) {
-      hubBtn.textContent = sirenPlaying ? "🔇 Stop Siren" : "🔊 Police Siren";
+      hubBtn.textContent = sirenPlaying ? "ðŸ”‡ Stop Siren" : "ðŸ”Š Police Siren";
       hubBtn.style.background = sirenPlaying ? "#dc2626" : "#9a3412";
     }
     if (dockStopBtn) {
@@ -4237,7 +4237,7 @@
       document.body.appendChild(toast);
     }
     toast.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,18px) + 56px);left:50%;transform:translateX(-50%);z-index:350000;background:#0f172a;color:#fff;border:2px solid #6366f1;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,0.4);text-align:center;";
-    toast.textContent = "📞 Fake Call 5 second mein ring hogi...";
+    toast.textContent = "ðŸ“ž Fake Call 5 second mein ring hogi...";
     toast.style.display = "block";
     setTimeout(function() { toast.style.display = "none"; }, 4000);
 
@@ -4286,7 +4286,7 @@
       var s = fakeTalkSecs % 60;
       if (st) {
         st.style.color = "#4ade80";
-        st.textContent = "🟢 Connected • " + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+        st.textContent = "ðŸŸ¢ Connected â€¢ " + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
       }
     }
     tickCall();
@@ -4415,7 +4415,7 @@
       var isSos  = safe.indexOf("EMERGENCY SOS") !== -1;
       var isSafe = safe.indexOf("ALL CLEAR") !== -1;
       var bg  = isSos ? "#dc2626" : (isSafe ? "#16a34a" : "#0f766e");
-      var lbl = isSos ? "🚨 Track Emergency GPS Map" : (isSafe ? "✅ View Safe Location" : "📍 Open Live GPS Map");
+      var lbl = isSos ? "ðŸš¨ Track Emergency GPS Map" : (isSafe ? "âœ… View Safe Location" : "ðŸ“ Open Live GPS Map");
       safe = safe.replace(
         /(https:\/\/maps\.google\.com\/\?q=[0-9.,-]+)/g,
         '<br><a href="$1" target="_blank" rel="noopener noreferrer" class="gw-map-cta" style="background:' + bg + ';">' + lbl + '</a>'
@@ -4448,20 +4448,20 @@
 
     if (activeVnAudio && activeVnBtn === btn && !activeVnAudio.paused) {
       activeVnAudio.pause();
-      btn.textContent = "▶";
-      if (subEl) subEl.textContent = "Paused • Tap to resume";
+      btn.textContent = "â–¶";
+      if (subEl) subEl.textContent = "Paused â€¢ Tap to resume";
       return;
     }
 
     if (activeVnAudio && activeVnBtn === btn && activeVnAudio.paused && activeVnAudio.currentTime > 0) {
       activeVnAudio.play().catch(function() {});
-      btn.textContent = "⏸";
+      btn.textContent = "â¸";
       return;
     }
 
     if (activeVnAudio) {
       try { activeVnAudio.pause(); } catch (e) {}
-      if (activeVnBtn) activeVnBtn.textContent = "▶";
+      if (activeVnBtn) activeVnBtn.textContent = "â–¶";
       if (activeVnSub) activeVnSub.textContent = "Tap to play";
     }
 
@@ -4471,7 +4471,7 @@
     activeVnAudio = aud;
     activeVnBtn = btn;
     activeVnSub = subEl;
-    btn.textContent = "⏸";
+    btn.textContent = "â¸";
     if (subEl) subEl.textContent = "Playing... 0:00";
 
     aud.ontimeupdate = function() {
@@ -4479,18 +4479,18 @@
       var cur = Math.floor(aud.currentTime || 0);
       var m = Math.floor(cur / 60);
       var s = cur % 60;
-      subEl.textContent = "Playing • " + m + ":" + (s < 10 ? "0" : "") + s;
+      subEl.textContent = "Playing â€¢ " + m + ":" + (s < 10 ? "0" : "") + s;
     };
     aud.onended = function() {
-      btn.textContent = "▶";
+      btn.textContent = "â–¶";
       if (subEl) subEl.textContent = "Tap to replay";
     };
     aud.onerror = function() {
-      btn.textContent = "▶";
+      btn.textContent = "â–¶";
       if (subEl) subEl.textContent = "Unsupported older audio";
     };
     aud.play().catch(function(err) {
-      btn.textContent = "▶";
+      btn.textContent = "â–¶";
       if (subEl) subEl.textContent = "Tap again to play";
     });
   };
@@ -4506,7 +4506,7 @@
       .limitToLast(100)
       .onSnapshot(function(snap) {
         if (snap.empty) {
-          box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.88);padding:9px 14px;border-radius:12px;align-self:center;">🔒 Messages & calls are private to Gowali Messenger. Say Assalam-o-Alaikum!</div>';
+          box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.88);padding:9px 14px;border-radius:12px;align-self:center;">ðŸ”’ Messages & calls are private to Gowali Messenger. Say Assalam-o-Alaikum!</div>';
           return;
         }
         var html = "";
@@ -4522,12 +4522,12 @@
           var mine = window.norm10(m.phone10 || m.phone) === myP10;
           var msgTs = (m.createdAt && typeof m.createdAt.toMillis === "function") ? m.createdAt.toMillis() : Number(m.createdAt || 0);
           if (!mine && msgTs > (window.bootTs || 0) && typeof window.notifyIncoming === "function") {
-            window.notifyIncoming(m.sender || "New Message", hasText ? m.text : (hasAud ? "🎤 Voice message" : "📷 Photo"), doc.id);
+            window.notifyIncoming(m.sender || "New Message", hasText ? m.text : (hasAud ? "ðŸŽ¤ Voice message" : "ðŸ“· Photo"), doc.id);
           }
 
           var rawSender = String(m.sender || "Member");
           var jsSafeSender = rawSender.replace(/\\/g, "").replace(/'/g, "").replace(/"/g, "");
-          var rawSnippet = hasText ? String(m.text) : (hasAud ? "🎤 Voice message" : "📷 Photo");
+          var rawSnippet = hasText ? String(m.text) : (hasAud ? "ðŸŽ¤ Voice message" : "ðŸ“· Photo");
           var jsSafeSnippet = rawSnippet.replace(/\\/g, "").replace(/'/g, "").replace(/"/g, "").replace(/\r?\n/g, " ").slice(0, 45);
           var canDel = mine || window.isAdmin;
 
@@ -4535,18 +4535,18 @@
             '<div class="m-head"><span>' + (mine ? 'You' : escapeHtml(rawSender)) + '</span>' +
               '<div style="display:flex;gap:8px;">' +
                 '<button type="button" class="mini-act" onclick="setReply(\'' + escapeHtml(jsSafeSender) + '\', \'' + escapeHtml(jsSafeSnippet) + '\')">Reply</button>' +
-                (canDel ? '<button type="button" class="mini-act" style="color:#dc2626;" onclick="deleteMessage(\'' + doc.id + '\')">🗑️ Del</button>' : '') +
+                (canDel ? '<button type="button" class="mini-act" style="color:#dc2626;" onclick="deleteMessage(\'' + doc.id + '\')">ðŸ—‘ï¸ Del</button>' : '') +
               '</div></div>' +
             (m.reply ? '<div class="m-quote"><strong>' + escapeHtml(m.reply.sender) + ':</strong> ' + escapeHtml(m.reply.text) + '</div>' : '') +
             (hasImg ? '<img src="' + escapeHtml(m.image) + '" class="m-img" onclick="window.__gwOpenPhoto(this.src)" />' : '') +
             (hasAud ? (
               '<div class="gw-vn-wrap">' +
-                '<button type="button" class="gw-vn-btn" data-audio="' + escapeHtml(m.audio) + '" onclick="playVoiceBubble(this)">▶</button>' +
-                '<div class="gw-vn-meta"><span>🎤 Voice Message</span><span class="gw-vn-sub">Tap to play</span></div>' +
+                '<button type="button" class="gw-vn-btn" data-audio="' + escapeHtml(m.audio) + '" onclick="playVoiceBubble(this)">â–¶</button>' +
+                '<div class="gw-vn-meta"><span>ðŸŽ¤ Voice Message</span><span class="gw-vn-sub">Tap to play</span></div>' +
               '</div>'
             ) : '') +
             (hasText ? '<div class="m-text">' + formatSafeMessageText(m.text) + '</div>' : '') +
-            '<div class="m-foot"><span>' + escapeHtml(m.time || '') + '</span>' + (mine ? '<span class="ticks">✓✓</span>' : '') + '</div>' +
+            '<div class="m-foot"><span>' + escapeHtml(m.time || '') + '</span>' + (mine ? '<span class="ticks">âœ“âœ“</span>' : '') + '</div>' +
           '</div>';
         });
         box.innerHTML = html;
@@ -4685,10 +4685,10 @@
       var strip = document.createElement("div");
       strip.id = "gwQuickStrip";
       strip.innerHTML = [
-        '<button type="button" class="gw-qbtn" id="gwTopNewsBtn">📰 News</button>',
-        '<button type="button" class="gw-qbtn" id="gwTopAlertsBtn">🔔 Alerts</button>',
-        '<button type="button" class="gw-qbtn" id="gwTopAppBtn">📲 App Guide</button>',
-        '<button type="button" class="gw-qbtn" id="gwTopSafetyBtn">🛡️ Safety Hub</button>'
+        '<button type="button" class="gw-qbtn" id="gwTopNewsBtn">ðŸ“° News</button>',
+        '<button type="button" class="gw-qbtn" id="gwTopAlertsBtn">ðŸ”” Alerts</button>',
+        '<button type="button" class="gw-qbtn" id="gwTopAppBtn">ðŸ“² App Guide</button>',
+        '<button type="button" class="gw-qbtn" id="gwTopSafetyBtn">ðŸ›¡ï¸ Safety Hub</button>'
       ].join("");
       sideHead.insertAdjacentElement("afterend", strip);
 
@@ -4720,16 +4720,16 @@
       function syncTopAlertsLabel() {
         if (!topAlertsBtn) return;
         if (!("Notification" in window)) {
-          topAlertsBtn.textContent = "📲 Add to Home";
+          topAlertsBtn.textContent = "ðŸ“² Add to Home";
           topAlertsBtn.classList.remove("alerts-on");
         } else if (Notification.permission === "granted") {
-          topAlertsBtn.textContent = "🔔 Alerts ON";
+          topAlertsBtn.textContent = "ðŸ”” Alerts ON";
           topAlertsBtn.classList.add("alerts-on");
         } else if (Notification.permission === "denied") {
-          topAlertsBtn.textContent = "🔕 Alerts Blocked";
+          topAlertsBtn.textContent = "ðŸ”• Alerts Blocked";
           topAlertsBtn.classList.remove("alerts-on");
         } else {
-          topAlertsBtn.textContent = "🔔 Enable Alerts";
+          topAlertsBtn.textContent = "ðŸ”” Enable Alerts";
           topAlertsBtn.classList.remove("alerts-on");
         }
       }
@@ -4757,7 +4757,7 @@
       stopBtn.id = "gwQuickStopSirenBtn";
       stopBtn.type = "button";
       stopBtn.className = "gw-dock-btn";
-      stopBtn.textContent = "🔇 Stop Siren";
+      stopBtn.textContent = "ðŸ”‡ Stop Siren";
       fabDock.insertBefore(stopBtn, fabDock.firstChild);
     }
 
@@ -4913,7 +4913,7 @@
     var hubBtn = document.getElementById("gowaliSirenBtn");
     var dockStopBtn = document.getElementById("gwQuickStopSirenBtn");
     if (hubBtn) {
-      hubBtn.textContent = sirenActive ? "🔇 Stop Siren" : "🔊 Police Siren";
+      hubBtn.textContent = sirenActive ? "ðŸ”‡ Stop Siren" : "ðŸ”Š Police Siren";
       hubBtn.style.background = sirenActive ? "#dc2626" : "#9a3412";
     }
     if (dockStopBtn) {
@@ -5001,5 +5001,419 @@
 })();
 </script>
 <!-- GOWALI_POLICE_SIREN_V21_END -->
+<script id="gowali-v22-hotfix">
+(function() {
+  if (window.__gowaliV22Hotfix) return;
+  window.__gowaliV22Hotfix = true;
+
+  // 1. FIX AUDIO SESSION FOR CALLS vs PLAYBACK (Fixes muted mic during WebRTC Voice/Video Calls!)
+  function setCallAudioSession() {
+    try {
+      if (navigator.audioSession) {
+        navigator.audioSession.type = "play-and-record";
+      }
+    } catch (e) {}
+    try {
+      // Close or suspend any lingering WebAudio ringtone oscillators holding audio focus
+      var ca = document.getElementById("gwCallRingAudioEl");
+      if (ca) { ca.pause(); ca.removeAttribute("src"); ca.load(); }
+    } catch (e) {}
+  }
+
+  function setMediaPlaybackSession() {
+    try {
+      // Only switch to playback if NO active WebRTC call is running
+      if (!window.pc && !window.localStream && navigator.audioSession) {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {}
+  }
+
+  // Add extra reliable STUN servers while keeping existing TURN servers
+  try {
+    if (window.rtcConfig && Array.isArray(window.rtcConfig.iceServers)) {
+      window.rtcConfig.iceServers.unshift(
+        { urls: "stun:stun1.l.google.com:19302" },
+        { urls: "stun:stun2.l.google.com:19302" }
+      );
+    }
+  } catch (e) {}
+
+  // 2. RELIABLE TWO-WAY WEBRTC VOICE & VIDEO STREAM WIRING
+  window.unlockMediaElements = function() {
+    setCallAudioSession();
+    try {
+      var ra = document.getElementById("remoteAudio");
+      if (ra) {
+        ra.muted = false;
+        ra.volume = 1.0;
+        ra.setAttribute("playsinline", "");
+        ra.setAttribute("autoplay", "");
+        var p = ra.play();
+        if (p && p.catch) p.catch(function(){});
+      }
+      var rv = document.getElementById("remoteVideo");
+      if (rv) {
+        rv.muted = true; // Audio comes cleanly through #remoteAudio so browser never blocks video+audio autoplay
+        rv.setAttribute("playsinline", "");
+      }
+    } catch (e) {}
+  };
+
+  window.createPeerAndWireStreams = function(isVideo, callRef, localRole, remoteRole) {
+    setCallAudioSession();
+    window.pendingCandidates = [];
+    var inboundAudioStream = new MediaStream();
+    var inboundVideoStream = new MediaStream();
+    window.remoteMediaStream = inboundAudioStream;
+
+    var muteBtn = document.getElementById("muteMicBtn");
+    if (muteBtn) muteBtn.innerText = "🎤 Mute";
+    var camBtn = document.getElementById("toggleCamBtn");
+    if (camBtn) camBtn.innerText = "📷 Cam Off";
+
+    window.pc = new RTCPeerConnection(window.rtcConfig);
+
+    // Ensure every local audio/video track is enabled and transmitted
+    if (window.localStream) {
+      window.localStream.getTracks().forEach(function(track) {
+        track.enabled = true;
+        window.pc.addTrack(track, window.localStream);
+      });
+    }
+
+    window.pc.ontrack = function(ev) {
+      setCallAudioSession();
+      var track = ev.track;
+      if (!track) return;
+
+      var ra = document.getElementById("remoteAudio");
+      var rv = document.getElementById("remoteVideo");
+
+      if (track.kind === "audio") {
+        inboundAudioStream.getAudioTracks().forEach(function(oldT) {
+          if (oldT.id !== track.id) inboundAudioStream.removeTrack(oldT);
+        });
+        inboundAudioStream.addTrack(track);
+        if (ra) {
+          ra.muted = false;
+          ra.volume = 1.0;
+          if (ra.srcObject !== inboundAudioStream) {
+            ra.srcObject = inboundAudioStream;
+          }
+          var tryPlay = function() {
+            ra.play().catch(function() {
+              // Auto-retry on next touch/click if mobile browser blocked autoplay
+              document.addEventListener("click", function oncePlay() {
+                ra.play().catch(function(){});
+                document.removeEventListener("click", oncePlay);
+              }, { once: true });
+            });
+          };
+          tryPlay();
+          track.onunmute = tryPlay;
+        }
+      } else if (track.kind === "video") {
+        inboundVideoStream.addTrack(track);
+        if (rv) {
+          rv.muted = true;
+          rv.srcObject = (ev.streams && ev.streams[0]) ? ev.streams[0] : inboundVideoStream;
+          rv.play().catch(function(){});
+        }
+      }
+    };
+
+    window.pc.onicecandidate = function(ev) {
+      if (ev.candidate) {
+        callRef.collection(localRole + "Candidates").add(ev.candidate.toJSON()).catch(function(){});
+      }
+    };
+
+    function updateConnBadge(state) {
+      var badge = document.getElementById("callStatusBadge");
+      if (!badge) return;
+      if (state === "connected" || state === "completed") {
+        setCallAudioSession();
+        badge.innerText = "🟢 Connected";
+        var ra = document.getElementById("remoteAudio");
+        if (ra && ra.paused && ra.srcObject) ra.play().catch(function(){});
+      } else if (state === "failed") {
+        badge.innerText = "⚠️ Reconnecting audio relay...";
+        try { if (localRole === "caller" && window.pc && window.pc.restartIce) window.pc.restartIce(); } catch (e) {}
+      } else if (state === "disconnected") {
+        badge.innerText = "Reconnecting...";
+      }
+    }
+
+    window.pc.onconnectionstatechange = function() { if (window.pc) updateConnBadge(window.pc.connectionState); };
+    window.pc.oniceconnectionstatechange = function() { if (window.pc) updateConnBadge(window.pc.iceConnectionState); };
+
+    if (window.unsubCandidates) window.unsubCandidates();
+    window.unsubCandidates = callRef.collection(remoteRole + "Candidates").onSnapshot(function(snap) {
+      snap.docChanges().forEach(function(ch) {
+        if (ch.type === "added") {
+          var cand = new RTCIceCandidate(ch.doc.data());
+          if (window.pc && window.pc.remoteDescription && window.pc.remoteDescription.type) {
+            window.pc.addIceCandidate(cand).catch(function(){});
+          } else {
+            window.pendingCandidates.push(cand);
+          }
+        }
+      });
+    });
+  };
+
+  // Override startWebRTCCall & acceptIncomingCall audio constraints so mic never drops on mobile
+  var origStartCall = window.startWebRTCCall;
+  window.startWebRTCCall = function(calleePhone10, calleeName, isVideo) {
+    setCallAudioSession();
+    return origStartCall.call(this, calleePhone10, calleeName, isVideo);
+  };
+
+  var origAcceptCall = window.acceptIncomingCall;
+  window.acceptIncomingCall = function() {
+    if (window.stopRingAndVib) window.stopRingAndVib();
+    setCallAudioSession();
+    return origAcceptCall.apply(this, arguments);
+  };
+
+  // 3. BULLETPROOF VOICE NOTE RECORDER + INSTANT SENDER DISPLAY + AUTH RETRY
+  var v22Ctx = null, v22Stream = null, v22Proc = null, v22Src = null, v22Gain = null;
+  var v22Chunks = [], v22Timer = null, v22Secs = 0, v22Active = false, v22StartedAt = 0;
+
+  function encodeCleanWav8k(chunks, inRate) {
+    var total = 0;
+    for (var i = 0; i < chunks.length; i++) total += chunks[i].length;
+    if (total < 400) return "";
+    var merged = new Float32Array(total);
+    var off = 0;
+    for (var j = 0; j < chunks.length; j++) {
+      merged.set(chunks[j], off);
+      off += chunks[j].length;
+    }
+    var outRate = 8000;
+    var ratio = inRate / outRate;
+    var numSamples = Math.max(1, Math.floor(merged.length / ratio));
+    var buffer = new ArrayBuffer(44 + numSamples * 2);
+    var view = new DataView(buffer);
+    function wStr(pos, s) { for (var c = 0; c < s.length; c++) view.setUint8(pos + c, s.charCodeAt(c)); }
+    wStr(0, "RIFF");
+    view.setUint32(4, 36 + numSamples * 2, true);
+    wStr(8, "WAVE");
+    wStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, outRate, true);
+    view.setUint32(28, outRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    wStr(36, "data");
+    view.setUint32(40, numSamples * 2, true);
+
+    for (var n = 0; n < numSamples; n++) {
+      var idx = Math.min(merged.length - 1, Math.floor(n * ratio));
+      var s = Math.max(-1, Math.min(1, merged[idx] * 1.25));
+      view.setInt16(44 + n * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+
+    var bytes = new Uint8Array(buffer);
+    var bin = "";
+    for (var b = 0; b < bytes.length; b += 8192) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(b, b + 8192));
+    }
+    return "data:audio/wav;base64," + btoa(bin);
+  }
+
+  function cleanupV22Rec() {
+    v22Active = false;
+    if (v22Timer) { clearInterval(v22Timer); v22Timer = null; }
+    var bar = document.getElementById("recBar");
+    var btn = document.getElementById("micBtn");
+    var tEl = document.getElementById("recTimer");
+    if (bar) bar.classList.remove("open");
+    if (btn) btn.classList.remove("recording");
+    if (tEl) tEl.textContent = "0:00";
+    try { if (v22Proc) v22Proc.disconnect(); } catch (e) {}
+    try { if (v22Gain) v22Gain.disconnect(); } catch (e) {}
+    try { if (v22Src) v22Src.disconnect(); } catch (e) {}
+    try { if (v22Stream) v22Stream.getTracks().forEach(function(t) { t.stop(); }); } catch (e) {}
+    try { if (v22Ctx && v22Ctx.state !== "closed") v22Ctx.close(); } catch (e) {}
+    v22Proc = null; v22Gain = null; v22Src = null; v22Stream = null; v22Ctx = null;
+  }
+
+  function appendOptimisticVoiceBubble(wavUri, stamp) {
+    var box = document.getElementById("messagesBox");
+    if (!box) return null;
+    var temp = document.createElement("div");
+    temp.className = "msg mine";
+    temp.id = "gwOptimisticVn_" + Date.now();
+    temp.innerHTML =
+      '<div class="m-head"><span>You</span></div>' +
+      '<div class="gw-vn-wrap">' +
+        '<button type="button" class="gw-vn-btn" data-audio="' + wavUri + '" onclick="playVoiceBubble(this)">▶</button>' +
+        '<div class="gw-vn-meta"><span>🎤 Voice Message</span><span class="gw-vn-sub">Sending...</span></div>' +
+      '</div>' +
+      '<div class="m-foot"><span>' + stamp + '</span><span class="ticks">⏳</span></div>';
+    box.appendChild(temp);
+    box.scrollTop = box.scrollHeight;
+    return temp;
+  }
+
+  window.startVoiceRecording = function() {
+    var curMe = window.me || window.__gw_me;
+    if (!curMe) { if (window.openModal) window.openModal("loginModal"); return; }
+
+    // Prevent accidental double-click/touch stopping immediately within 450ms
+    if (v22Active) {
+      if (Date.now() - v22StartedAt < 450) return;
+      window.stopVoiceRecording(true);
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert("Microphone ke liye HTTPS browser (Chrome/Safari) use karein.");
+      return;
+    }
+
+    setCallAudioSession();
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then(function(stream) {
+        v22Stream = stream;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        v22Ctx = new AC();
+        var resumeP = (v22Ctx.state === "suspended") ? v22Ctx.resume() : Promise.resolve();
+
+        return resumeP.then(function() {
+          v22Chunks = [];
+          v22Src = v22Ctx.createMediaStreamSource(stream);
+          v22Proc = v22Ctx.createScriptProcessor(4096, 1, 1);
+          v22Gain = v22Ctx.createGain();
+          v22Gain.gain.value = 0;
+
+          v22Proc.onaudioprocess = function(ev) {
+            if (!v22Active) return;
+            v22Chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+          };
+
+          v22Src.connect(v22Proc);
+          v22Proc.connect(v22Gain);
+          v22Gain.connect(v22Ctx.destination);
+
+          v22Active = true;
+          v22StartedAt = Date.now();
+          v22Secs = 0;
+
+          var tEl = document.getElementById("recTimer");
+          var bar = document.getElementById("recBar");
+          var btn = document.getElementById("micBtn");
+          if (tEl) tEl.textContent = "0:00";
+          if (bar) bar.classList.add("open");
+          if (btn) btn.classList.add("recording");
+
+          if (v22Timer) clearInterval(v22Timer);
+          v22Timer = setInterval(function() {
+            v22Secs++;
+            var m = Math.floor(v22Secs / 60), s = v22Secs % 60;
+            if (tEl) tEl.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+            if (v22Secs >= 35) window.stopVoiceRecording(true);
+          }, 1000);
+        });
+      })
+      .catch(function(err) {
+        cleanupV22Rec();
+        alert("Microphone permission allow karein: " + err.message);
+      });
+  };
+
+  window.stopVoiceRecording = function(sendNow) {
+    if (!v22Active) { cleanupV22Rec(); return; }
+    // Guard accidental instant tap (< 400ms) when user meant to start recording
+    if (sendNow && (Date.now() - v22StartedAt < 400)) return;
+
+    var sr = v22Ctx ? v22Ctx.sampleRate : 44100;
+    var recorded = v22Chunks.slice();
+    v22Chunks = [];
+    cleanupV22Rec();
+    setMediaPlaybackSession();
+
+    if (!sendNow) return;
+    if (!recorded.length) {
+      alert("Voice note bahut chhota tha — kam se kam 1 second bolein.");
+      return;
+    }
+
+    var wavUri = encodeCleanWav8k(recorded, sr);
+    if (!wavUri || wavUri.length < 100) {
+      alert("Voice capture nahi ho saki. Mic check karke dobara try karein.");
+      return;
+    }
+
+    var curDb = window.db || window.__gw_db;
+    var curMe = window.me || window.__gw_me;
+    var curRoom = window.activeChatId || window.__gw_activeChatId || "grp_general";
+    if (!curDb || !curMe) {
+      alert("Session reload ho rahi hai, kripya dobara bhejein.");
+      return;
+    }
+
+    var rep = window.replyObj || null;
+    if (window.clearReply) window.clearReply();
+
+    var stamp = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " +
+                new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+    // Show optimistic voice bubble immediately to sender!
+    var tempEl = appendOptimisticVoiceBubble(wavUri, stamp);
+
+    var payload = {
+      sender: curMe.name,
+      phone: curMe.phone,
+      phone10: window.norm10 ? window.norm10(curMe.phone10 || curMe.phone) : curMe.phone10,
+      text: "",
+      audio: wavUri,
+      reply: rep,
+      time: stamp,
+      createdAt: Date.now()
+    };
+
+    function writeVoiceDoc() {
+      return curDb.collection("chats").doc(curRoom).collection("messages").add(payload);
+    }
+
+    writeVoiceDoc().then(function() {
+      // Force-ensure v20 audio-capable listener is active on this room
+      if (tempEl && tempEl.parentNode) {
+        var sub = tempEl.querySelector(".gw-vn-sub");
+        if (sub) sub.textContent = "Tap to play";
+        var tks = tempEl.querySelector(".ticks");
+        if (tks) tks.textContent = "✓✓";
+      }
+    }).catch(function(err) {
+      if (window.auth && typeof window.auth.signInAnonymously === "function") {
+        window.auth.signInAnonymously().then(writeVoiceDoc).catch(function(err2) {
+          if (tempEl && tempEl.parentNode) tempEl.parentNode.removeChild(tempEl);
+          alert("Voice note send failed: " + err2.message);
+        });
+      } else {
+        if (tempEl && tempEl.parentNode) tempEl.parentNode.removeChild(tempEl);
+        alert("Voice note send failed: " + err.message);
+      }
+    });
+  };
+
+  // Re-bind active chat listener once on load so v20/v22 audio bubble renderer is guaranteed active
+  function ensureAudioRendererActive() {
+    if (window.me && window.db && window.activeChatId && typeof window.subscribeMessages === "function") {
+      window.subscribeMessages(window.activeChatId);
+    }
+  }
+  if (document.readyState === "complete") {
+    setTimeout(ensureAudioRendererActive, 400);
+  } else {
+    window.addEventListener("load", function() { setTimeout(ensureAudioRendererActive, 400); });
+  }
+})();
+</script>
 </body>
 </html>
