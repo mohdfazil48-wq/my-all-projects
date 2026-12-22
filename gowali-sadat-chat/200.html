@@ -6483,7 +6483,7 @@
     }
 
     // B) Add compact V26 status pill at top-center (tap to inspect iPhone status / clear cache)
-    if (!document.getElementById("gwV26Pill")) {
+    if (false && !document.getElementById("gwV26Pill")) {
       var pill = document.createElement("button");
       pill.id = "gwV26Pill";
       pill.type = "button";
@@ -6579,7 +6579,7 @@
     var txt = (meEl.innerText || "").trim();
 
     if (typeof firebase === "undefined") {
-      meEl.innerText = "Network blocked Firebase (tap V27)";
+      meEl.innerText = "Network blocked Firebase (reload page)";
       if (window.__gwErrors) window.__gwErrors.push("firebase undefined");
       return;
     }
