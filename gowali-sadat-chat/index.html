@@ -704,6 +704,8 @@
       firebase.initializeApp(firebaseConfig);
       auth = firebase.auth();
       db = firebase.firestore();
+      window.__gwRawDb = db;
+      window.__gwRawCollection = db.collection.bind(db);
       db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
 
       try {
@@ -3997,7 +3999,7 @@
   function forcePlaybackAudioSession() {
     try {
       if (navigator.audioSession) {
-        navigator.audioSession.type = "playback";
+        navigator.audioSession.type = (window.__gwKeepCallAudio ? "play-and-record" : "playback");
       }
     } catch (e) {}
   }
@@ -4943,7 +4945,7 @@
     }
 
     try {
-      if (navigator.audioSession) navigator.audioSession.type = "playback";
+      if (navigator.audioSession) navigator.audioSession.type = (window.__gwKeepCallAudio ? "play-and-record" : "playback");
     } catch (e) {}
 
     sirenActive = true;
@@ -5001,5 +5003,1221 @@
 })();
 </script>
 <!-- GOWALI_POLICE_SIREN_V21_END -->
+<script id="gowali-v25-complete-fix">
+(function() {
+  if (window.__gowaliV25Complete) return;
+  window.__gowaliV25Complete = true;
+
+  var ICON_MIC   = "\uD83C\uDFA4";
+  var ICON_CAM   = "\uD83D\uDCF7";
+  var ICON_GREEN = "\uD83D\uDFE2";
+  var ICON_WARN  = "\u26A0\uFE0F";
+  var ICON_PLAY  = "\u25B6";
+  var ICON_PAUSE = "\u23F8";
+  var ICON_WAIT  = "\u23F3";
+  var ICON_TICKS = "\u2713\u2713";
+  var ICON_LOCK  = "\uD83D\uDD12";
+  var ICON_DEL   = "\uD83D\uDDD1\uFE0F";
+  var ICON_PHOTO = "\uD83D\uDCF7";
+  var ICON_PHONE = "\uD83D\uDCDE";
+  var ICON_VIDEO = "\uD83D\uDCF9";
+  var ICON_GROUP = "\uD83D\uDC65";
+
+  window.__gwErrors = window.__gwErrors || [];
+  window.__gwAudioMap = {};
+  window.__gwPendingVoices = {};
+  window.__gwLastChatId = null;
+  window.__gwLastDocs = [];
+  window.__gwKeepCallAudio = false;
+
+  window.addEventListener("error", function(ev) {
+    try {
+      window.__gwErrors.push(String(ev.message || "Error") + " @" + (ev.lineno || 0));
+      if (window.__gwErrors.length > 8) window.__gwErrors.shift();
+    } catch (e) {}
+  });
+  window.addEventListener("unhandledrejection", function(ev) {
+    try {
+      window.__gwErrors.push("Promise: " + String((ev.reason && ev.reason.message) || ev.reason || "Error"));
+      if (window.__gwErrors.length > 8) window.__gwErrors.shift();
+    } catch (e) {}
+  });
+
+  function esc(s) {
+    var a = String.fromCharCode(38);
+    return String(s || "")
+      .replace(/&/g, a + "amp;")
+      .replace(/</g, a + "lt;")
+      .replace(/>/g, a + "gt;")
+      .replace(/"/g, a + "quot;")
+      .replace(/'/g, a + "#39;");
+  }
+
+  function norm10Safe(raw) {
+    var d = String(raw || "").replace(/\D/g, "");
+    return d.length > 10 ? d.slice(-10) : d;
+  }
+
+  function dmRoomIdSafe(p1, p2) {
+    var a = norm10Safe(p1), b = norm10Safe(p2);
+    return a < b ? ("dm_" + a + "_" + b) : ("dm_" + b + "_" + a);
+  }
+
+  function getMe() {
+    if (window.me && norm10Safe(window.me.phone10 || window.me.phone).length === 10) {
+      return window.me;
+    }
+    try {
+      var saved = JSON.parse(localStorage.getItem("gs_fb_me") || "null");
+      var p10 = saved ? norm10Safe(saved.phone10 || saved.phone) : "";
+      if (saved && p10.length === 10) {
+        window.me = { name: saved.name || "Member", phone: "+91" + p10, phone10: p10 };
+        return window.me;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  // Always use the unwrapped Firestore collection() so push wrappers never block reads/writes
+  function rawCol(name) {
+    if (window.__gwRawCollection) return window.__gwRawCollection(name);
+    if (window.__gwRawDb && typeof window.__gwRawDb.collection === "function") return window.__gwRawDb.collection(name);
+    if (window.db && typeof window.db.collection === "function") return window.db.collection(name);
+    return null;
+  }
+
+  function nowStamp() {
+    return new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " +
+           new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function showStatusBanner(msg, isErr) {
+    var el = document.getElementById("gwV25Banner");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "gwV25Banner";
+      el.style.cssText = "position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:250000;max-width:90vw;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:600;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,0.3);display:none;text-align:center;";
+      document.body.appendChild(el);
+    }
+    el.style.background = isErr ? "#dc2626" : "#0f766e";
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(el.__t);
+    el.__t = setTimeout(function() { el.style.display = "none"; }, isErr ? 5500 : 2800);
+  }
+
+  function fireChatPush(payload) {
+    try {
+      var meta = window.activeChatMeta || {};
+      var isGroup = (meta.type !== "dm");
+      var targetP10 = isGroup ? "" : norm10Safe(meta.phone10 || meta.phone);
+      var msgText = payload.text || (payload.audio ? (ICON_MIC + " Voice message") : (payload.image ? (ICON_PHOTO + " Photo") : "New message"));
+      fetch("https://gowali-push-server.onrender.com/notify-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetPhone10: targetP10,
+          senderPhone10: norm10Safe(payload.phone10 || payload.phone),
+          senderName: payload.sender || "Member",
+          text: msgText,
+          isGroup: isGroup,
+          groupName: isGroup ? (meta.name || "General Group") : ""
+        })
+      }).catch(function() {});
+    } catch (e) {}
+  }
+
+  function formatMsgText(rawText) {
+    var safe = esc(rawText);
+    if (safe.indexOf("https://maps.google.com/?q=") !== -1) {
+      var isSos = safe.indexOf("EMERGENCY SOS") !== -1;
+      var isSafe = safe.indexOf("ALL CLEAR") !== -1;
+      var bg = isSos ? "#dc2626" : (isSafe ? "#16a34a" : "#0f766e");
+      var lbl = isSos ? (ICON_WARN + " Track Emergency GPS Map") : (isSafe ? (ICON_GREEN + " View Safe Location") : "Open Live GPS Map");
+      safe = safe.replace(
+        /(https:\/\/maps\.google\.com\/\?q=[0-9.,-]+)/g,
+        '<br><a href="$1" target="_blank" rel="noopener noreferrer" class="gw-map-cta" style="background:' + bg + ';">' + lbl + '</a>'
+      );
+    }
+    return safe;
+  }
+
+  function setCallAudioSession() {
+    window.__gwKeepCallAudio = true;
+    try { if (window.__gwStopSiren) window.__gwStopSiren(); } catch (e) {}
+    try {
+      var ca = document.getElementById("gwCallRingAudioEl");
+      if (ca) { ca.pause(); ca.currentTime = 0; }
+    } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch (e) {}
+  }
+
+  function setMediaPlaybackSession() {
+    if (window.pc || window.localStream) return;
+    window.__gwKeepCallAudio = false;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  }
+
+  function getSharedVnPlayer() {
+    var el = document.getElementById("gwVnPlayer");
+    if (!el) {
+      el = document.createElement("audio");
+      el.id = "gwVnPlayer";
+      el.playsInline = true;
+      el.setAttribute("playsinline", "");
+      el.preload = "auto";
+      el.style.display = "none";
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  // -------------------------------------------------------------------------
+  // 1. GUARANTEED CHAT LIST (General Group + All Joined Members)
+  // -------------------------------------------------------------------------
+  window.renderChatList = function() {
+    var listEl = document.getElementById("chatList");
+    if (!listEl) return;
+    var curMe = getMe();
+    var myP10 = curMe ? norm10Safe(curMe.phone10 || curMe.phone) : "";
+    var qEl = document.getElementById("searchChats");
+    var q = (qEl && qEl.value ? qEl.value : "").toLowerCase();
+
+    var grpArr = Array.isArray(window.groups) ? window.groups.slice() : [];
+    if (!grpArr.some(function(g) { return g && g.id === "grp_general"; })) {
+      grpArr.unshift({ id: "grp_general", name: "General Group", members: [] });
+    }
+    window.groups = grpArr;
+
+    var memArr = Array.isArray(window.members) ? window.members : [];
+    var html = "";
+
+    grpArr.forEach(function(g) {
+      var gName = String(g.name || "Group");
+      if (q && gName.toLowerCase().indexOf(q) === -1) return;
+      var jsGName = gName.replace(/[\\'"]/g, "");
+      html += '<div class="chat-item ' + (window.activeChatId === g.id ? 'active' : '') + '" onclick="selectGroupChat(\'' + esc(g.id) + '\', \'' + esc(jsGName) + '\')">' +
+        '<div class="avatar grp">' + ICON_GROUP + '</div>' +
+        '<div class="ci-mid"><div class="ci-name">' + esc(gName) + '</div><div class="ci-sub">Tap to open group chat</div></div>' +
+      '</div>';
+    });
+
+    memArr.forEach(function(m) {
+      var mName = String(m.name || "Member");
+      var mPhone = String(m.phone || "");
+      var mP10 = norm10Safe(m.phone10 || mPhone);
+      if (q && (mName + " " + mPhone).toLowerCase().indexOf(q) === -1) return;
+      var rid = dmRoomIdSafe(myP10, mP10);
+      var ini = (mName || "U").slice(0, 2).toUpperCase();
+      var jsName = mName.replace(/[\\'"]/g, "");
+      var isLive = (typeof window.isMemberLiveOnline === "function") ? window.isMemberLiveOnline(m) : false;
+      var rightAction = m.joined
+        ? (isLive ? '<span class="presence-bulb online" title="Online"></span>' : '<span class="presence-bulb offline" title="Offline"></span>')
+        : '<button type="button" class="wa-mini" onclick="inviteMemberWA(event, \'' + esc(jsName) + '\', \'' + esc(mPhone) + '\')">Invite</button>';
+
+      html += '<div class="chat-item ' + (window.activeChatId === rid ? 'active' : '') + '" onclick="selectMemberChat(\'' + esc(jsName) + '\', \'' + esc(mPhone) + '\', \'' + esc(mP10) + '\', ' + (m.joined ? 'true' : 'false') + ')">' +
+        '<div class="avatar">' + esc(ini) + (isLive ? '<span class="online-dot" title="Online now"></span>' : '') + '</div>' +
+        '<div class="ci-mid"><div class="ci-name">' + esc(mName) + '</div><div class="ci-sub">' + esc(mPhone) + '</div></div>' +
+        rightAction +
+      '</div>';
+    });
+
+    if (!html) {
+      html = '<div style="padding:18px;text-align:center;color:#64748b;font-size:13px;">Loading members...</div>';
+    }
+    listEl.innerHTML = html;
+  };
+
+  // -------------------------------------------------------------------------
+  // 2. FAST MESSAGE RENDERER (In-Memory Audio Map + Pending Voice Persistence)
+  // -------------------------------------------------------------------------
+  var activeVnBtn = null, activeVnSub = null, activeVnId = null;
+
+  window.playVoiceBubble = function(btn, msgId) {
+    if (!btn) return;
+    var src = (msgId && window.__gwAudioMap[msgId]) || btn.getAttribute("data-audio") || "";
+    if (!src) {
+      showStatusBanner("Audio unavailable. Please refresh once.", true);
+      return;
+    }
+
+    var player = getSharedVnPlayer();
+    var subEl = btn.parentNode ? btn.parentNode.querySelector(".gw-vn-sub") : null;
+
+    if (activeVnBtn === btn && !player.paused) {
+      player.pause();
+      btn.textContent = ICON_PLAY;
+      if (subEl) subEl.textContent = "Paused";
+      return;
+    }
+
+    if (activeVnBtn === btn && activeVnId === msgId && player.paused && player.currentTime > 0 && player.src) {
+      player.play().catch(function() {});
+      btn.textContent = ICON_PAUSE;
+      return;
+    }
+
+    if (activeVnBtn && activeVnBtn !== btn) {
+      activeVnBtn.textContent = ICON_PLAY;
+      if (activeVnSub) activeVnSub.textContent = "Tap to play";
+    }
+
+    setMediaPlaybackSession();
+    activeVnBtn = btn;
+    activeVnSub = subEl;
+    activeVnId = msgId || null;
+    btn.textContent = ICON_PAUSE;
+    if (subEl) subEl.textContent = "Loading...";
+
+    player.onloadedmetadata = null;
+    player.ontimeupdate = function() {
+      if (!subEl) return;
+      var cur = Math.floor(player.currentTime || 0);
+      var m = Math.floor(cur / 60), s = cur % 60;
+      subEl.textContent = "Playing " + m + ":" + (s < 10 ? "0" : "") + s;
+    };
+    player.onended = function() {
+      btn.textContent = ICON_PLAY;
+      if (subEl) subEl.textContent = "Tap to replay";
+    };
+    player.onerror = function() {
+      btn.textContent = ICON_PLAY;
+      var isWebm = src.indexOf("audio/webm") !== -1;
+      if (subEl) subEl.textContent = isWebm ? "Older format (open in Chrome)" : "Unable to play audio";
+    };
+
+    try {
+      player.pause();
+      player.src = src;
+      player.load();
+      var p = player.play();
+      if (p && p.catch) {
+        p.catch(function() {
+          btn.textContent = ICON_PLAY;
+          if (subEl) subEl.textContent = "Tap again to play";
+        });
+      }
+    } catch (e) {
+      btn.textContent = ICON_PLAY;
+      if (subEl) subEl.textContent = "Tap again to play";
+    }
+  };
+
+  function renderCachedMessages(chatId) {
+    var box = document.getElementById("messagesBox");
+    if (!box) return;
+    var docs = window.__gwLastDocs || [];
+    var curMe = getMe();
+    var myP10 = curMe ? norm10Safe(curMe.phone10 || curMe.phone) : "";
+    var seenTempIds = {};
+    var html = "";
+
+    docs.forEach(function(item) {
+      var docId = item.id;
+      var m = item.data || {};
+      if (m.clientTempId) seenTempIds[m.clientTempId] = true;
+
+      var hasText = !!(m.text && String(m.text).trim().length > 0);
+      var hasImg  = !!(m.image && String(m.image).length > 30);
+      var hasAud  = !!(m.audio && String(m.audio).length > 30);
+      if (!hasText && !hasImg && !hasAud) return;
+
+      if (hasAud) window.__gwAudioMap[docId] = m.audio;
+
+      var mine = !!(myP10 && norm10Safe(m.phone10 || m.phone) === myP10);
+      var rawSender = String(m.sender || "Member");
+      var jsSender = rawSender.replace(/[\\'"]/g, "");
+      var rawSnippet = hasText ? String(m.text) : (hasAud ? "Voice message" : "Photo");
+      var jsSnippet = rawSnippet.replace(/[\\'"]/g, "").replace(/\r?\n/g, " ").slice(0, 45);
+      var canDel = mine || window.isAdmin;
+      var durTxt = m.durationSec ? (" (" + m.durationSec + "s)") : "";
+
+      html += '<div class="msg ' + (mine ? 'mine' : '') + '">' +
+        '<div class="m-head"><span>' + (mine ? 'You' : esc(rawSender)) + '</span>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button type="button" class="mini-act" onclick="setReply(\'' + esc(jsSender) + '\', \'' + esc(jsSnippet) + '\')">Reply</button>' +
+            (canDel ? '<button type="button" class="mini-act" style="color:#dc2626;" onclick="deleteMessage(\'' + esc(docId) + '\')">' + ICON_DEL + ' Del</button>' : '') +
+          '</div></div>' +
+        (m.reply ? '<div class="m-quote"><strong>' + esc(m.reply.sender) + ':</strong> ' + esc(m.reply.text) + '</div>' : '') +
+        (hasImg ? '<img src="' + esc(m.image) + '" class="m-img" onclick="window.__gwOpenPhoto ? window.__gwOpenPhoto(this.src) : window.open(this.src)" />' : '') +
+        (hasAud ? (
+          '<div class="gw-vn-wrap">' +
+            '<button type="button" class="gw-vn-btn" onclick="playVoiceBubble(this, \'' + esc(docId) + '\')">' + ICON_PLAY + '</button>' +
+            '<div class="gw-vn-meta"><span>' + ICON_MIC + ' Voice Message' + esc(durTxt) + '</span><span class="gw-vn-sub">Tap to play</span></div>' +
+          '</div>'
+        ) : '') +
+        (hasText ? '<div class="m-text">' + formatMsgText(m.text) + '</div>' : '') +
+        '<div class="m-foot"><span>' + esc(m.time || '') + '</span>' + (mine ? '<span class="ticks">' + ICON_TICKS + '</span>' : '') + '</div>' +
+      '</div>';
+    });
+
+    // Keep any still-uploading voice notes visible until Firestore echoes them back
+    Object.keys(window.__gwPendingVoices).forEach(function(tid) {
+      var pv = window.__gwPendingVoices[tid];
+      if (!pv || pv.chatId !== chatId) return;
+      if (seenTempIds[tid]) {
+        delete window.__gwPendingVoices[tid];
+        return;
+      }
+      window.__gwAudioMap[tid] = pv.audio;
+      var dTxt = pv.durationSec ? (" (" + pv.durationSec + "s)") : "";
+      html += '<div class="msg mine">' +
+        '<div class="m-head"><span>You</span></div>' +
+        '<div class="gw-vn-wrap">' +
+          '<button type="button" class="gw-vn-btn" onclick="playVoiceBubble(this, \'' + esc(tid) + '\')">' + ICON_PLAY + '</button>' +
+          '<div class="gw-vn-meta"><span>' + ICON_MIC + ' Voice Message' + esc(dTxt) + '</span><span class="gw-vn-sub">' + esc(pv.status) + '</span></div>' +
+        '</div>' +
+        '<div class="m-foot"><span>' + esc(pv.time) + '</span><span class="ticks">' + (pv.failed ? ICON_WARN : ICON_WAIT) + '</span></div>' +
+      '</div>';
+    });
+
+    if (!html) {
+      box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.88);padding:9px 14px;border-radius:12px;align-self:center;">' + ICON_LOCK + ' Messages & calls are private to gowali call app.</div>';
+      return;
+    }
+
+    box.innerHTML = html;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  window.subscribeMessages = function(chatId, forceReload) {
+    if (!chatId) chatId = window.activeChatId || "grp_general";
+    window.activeChatId = chatId;
+
+    if (!forceReload && window.__gwLastChatId === chatId && window.unsubMessages) {
+      renderCachedMessages(chatId);
+      return;
+    }
+
+    if (window.unsubMessages) {
+      try { window.unsubMessages(); } catch (e) {}
+      window.unsubMessages = null;
+    }
+
+    window.__gwLastChatId = chatId;
+    window.__gwLastDocs = [];
+
+    var col = rawCol("chats");
+    var box = document.getElementById("messagesBox");
+    if (!col || !box) return;
+
+    box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:40px;font-size:13px;">Loading messages...</div>';
+
+    window.unsubMessages = col.doc(chatId).collection("messages")
+      .orderBy("createdAt", "asc")
+      .limitToLast(40)
+      .onSnapshot(function(snap) {
+        var list = [];
+        var curMe = getMe();
+        var myP10 = curMe ? norm10Safe(curMe.phone10 || curMe.phone) : "";
+        snap.forEach(function(doc) {
+          var d = doc.data() || {};
+          list.push({ id: doc.id, data: d });
+          var msgTs = Number(d.createdAt || 0);
+          var mine = !!(myP10 && norm10Safe(d.phone10 || d.phone) === myP10);
+          if (!mine && msgTs > (window.bootTs || 0) && typeof window.notifyIncoming === "function") {
+            var nText = d.text || (d.audio ? (ICON_MIC + " Voice message") : (d.image ? (ICON_PHOTO + " Photo") : "New message"));
+            window.notifyIncoming(d.sender || "New Message", nText, doc.id);
+          }
+        });
+        window.__gwLastDocs = list;
+        if (window.__gwLastChatId === chatId) renderCachedMessages(chatId);
+      }, function(err) {
+        showStatusBanner("Chat load error: " + (err.message || err), true);
+        if (window.auth && typeof window.auth.signInAnonymously === "function") {
+          window.auth.signInAnonymously().then(function() {
+            setTimeout(function() { window.subscribeMessages(chatId, true); }, 1000);
+          }).catch(function() {});
+        }
+      });
+  };
+
+  // -------------------------------------------------------------------------
+  // 3. CLEAN SEND / PHOTO / DELETE / GROUP / MEMBER USING RAW FIRESTORE
+  // -------------------------------------------------------------------------
+  window.sendMessage = function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var curMe = getMe();
+    if (!curMe) { if (window.openModal) window.openModal("loginModal"); return; }
+    var inp = document.getElementById("msgInput");
+    var text = inp ? inp.value.trim() : "";
+    if (!text) return;
+    inp.value = "";
+    var r = window.replyObj || null;
+    if (window.clearReply) window.clearReply();
+    var room = window.activeChatId || "grp_general";
+    var payload = {
+      sender: curMe.name,
+      phone: curMe.phone,
+      phone10: norm10Safe(curMe.phone10 || curMe.phone),
+      text: text,
+      reply: r,
+      time: nowStamp(),
+      createdAt: Date.now()
+    };
+    rawCol("chats").doc(room).collection("messages").add(payload).then(function() {
+      fireChatPush(payload);
+    }).catch(function(err) {
+      showStatusBanner("Message failed: " + err.message, true);
+    });
+  };
+
+  window.sendPhotoMessage = function(ev) {
+    var file = ev && ev.target && ev.target.files && ev.target.files[0];
+    var curMe = getMe();
+    if (!file || !curMe) return;
+    var room = window.activeChatId || "grp_general";
+    var reader = new FileReader();
+    reader.onload = function(loadEv) {
+      var img = new Image();
+      img.onload = function() {
+        var canvas = document.createElement("canvas");
+        var maxDim = 720, w = img.width, h = img.height;
+        if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        var dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+        var payload = {
+          sender: curMe.name,
+          phone: curMe.phone,
+          phone10: norm10Safe(curMe.phone10 || curMe.phone),
+          text: "",
+          image: dataUrl,
+          time: nowStamp(),
+          createdAt: Date.now()
+        };
+        rawCol("chats").doc(room).collection("messages").add(payload).then(function() {
+          fireChatPush(payload);
+        }).catch(function(err) {
+          showStatusBanner("Photo upload failed: " + err.message, true);
+        });
+      };
+      img.src = loadEv.target.result;
+    };
+    reader.readAsDataURL(file);
+    ev.target.value = "";
+  };
+
+  window.deleteMessage = function(docId) {
+    if (!docId || !confirm("Delete this message for everyone?")) return;
+    var room = window.activeChatId || "grp_general";
+    rawCol("chats").doc(room).collection("messages").doc(docId).delete().catch(function(err) {
+      showStatusBanner("Delete failed: " + err.message, true);
+    });
+  };
+
+  window.createGroup = function() {
+    var curMe = getMe();
+    if (!curMe) return;
+    var name = document.getElementById("grpName").value.trim();
+    if (!name) { document.getElementById("grpErr").innerText = "Group name required."; return; }
+    var sel = [curMe.name];
+    document.querySelectorAll(".grp-chk:checked").forEach(function(c) { sel.push(c.value); });
+    var id = "grp_" + Date.now();
+    rawCol("groups").doc(id).set({ name: name, members: sel, createdAt: Date.now() }).then(function() {
+      if (window.closeModal) window.closeModal("groupModal");
+      if (window.selectGroupChat) window.selectGroupChat(id, name);
+    }).catch(function(err) {
+      showStatusBanner("Group create failed: " + err.message, true);
+    });
+  };
+
+  window.saveMember = function() {
+    var name = document.getElementById("memName").value.trim();
+    var p10 = norm10Safe(document.getElementById("memPhone").value);
+    if (!name) { document.getElementById("memErr").innerText = "Member name required."; return; }
+    if (p10.length !== 10) { document.getElementById("memErr").innerText = "Enter valid 10-digit mobile number."; return; }
+    var existing = (window.members || []).find(function(x) { return x.phone10 === p10; });
+    var payload = { name: name, phone: "+91" + p10, phone10: p10 };
+    if (!existing || !existing.joined) payload.addedByContact = true;
+    rawCol("users").doc(p10).set(payload, { merge: true }).then(function() {
+      if (window.closeModal) window.closeModal("memberModal");
+      if (window.selectMemberChat) window.selectMemberChat(name, "+91" + p10, p10, existing ? existing.joined : false);
+    }).catch(function(err) {
+      showStatusBanner("Save member failed: " + err.message, true);
+    });
+  };
+
+  // -------------------------------------------------------------------------
+  // 4. UNIVERSAL 8kHz MONO WAV VOICE RECORDER (iPhone + Android + Desktop)
+  // -------------------------------------------------------------------------
+  var recCtx = null, recStream = null, recProc = null, recSrc = null, recGain = null;
+  var recChunks = [], recTimer = null, recSecs = 0, recActive = false, recStartedAt = 0;
+
+  function cleanupRec() {
+    recActive = false;
+    if (recTimer) { clearInterval(recTimer); recTimer = null; }
+    var bar = document.getElementById("recBar");
+    var btn = document.getElementById("micBtn");
+    var tEl = document.getElementById("recTimer");
+    if (bar) bar.classList.remove("open");
+    if (btn) btn.classList.remove("recording");
+    if (tEl) tEl.textContent = "0:00";
+    try { if (recProc) recProc.disconnect(); } catch (e) {}
+    try { if (recGain) recGain.disconnect(); } catch (e) {}
+    try { if (recSrc) recSrc.disconnect(); } catch (e) {}
+    try { if (recStream) recStream.getTracks().forEach(function(t) { t.stop(); }); } catch (e) {}
+    try { if (recCtx && recCtx.state !== "closed") recCtx.close(); } catch (e) {}
+    recProc = null; recGain = null; recSrc = null; recStream = null; recCtx = null;
+    if (!window.pc && !window.localStream) window.__gwKeepCallAudio = false;
+  }
+
+  function encodeWav8kBox(chunks, inRate) {
+    var total = 0;
+    for (var i = 0; i < chunks.length; i++) total += chunks[i].length;
+    if (total < 400) return null;
+    var merged = new Float32Array(total);
+    var off = 0;
+    for (var j = 0; j < chunks.length; j++) {
+      merged.set(chunks[j], off);
+      off += chunks[j].length;
+    }
+    var outRate = 8000;
+    var ratio = inRate / outRate;
+    var numSamples = Math.max(1, Math.floor(merged.length / ratio));
+    var buffer = new ArrayBuffer(44 + numSamples * 2);
+    var view = new DataView(buffer);
+    function wStr(pos, s) { for (var c = 0; c < s.length; c++) view.setUint8(pos + c, s.charCodeAt(c)); }
+    wStr(0, "RIFF");
+    view.setUint32(4, 36 + numSamples * 2, true);
+    wStr(8, "WAVE");
+    wStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, outRate, true);
+    view.setUint32(28, outRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    wStr(36, "data");
+    view.setUint32(40, numSamples * 2, true);
+
+    for (var n = 0; n < numSamples; n++) {
+      var sIdx = Math.floor(n * ratio);
+      var eIdx = Math.min(merged.length, Math.max(sIdx + 1, Math.floor((n + 1) * ratio)));
+      var sum = 0;
+      for (var p = sIdx; p < eIdx; p++) sum += merged[p];
+      var avg = Math.max(-1, Math.min(1, (sum / (eIdx - sIdx)) * 1.3));
+      view.setInt16(44 + n * 2, avg < 0 ? avg * 0x8000 : avg * 0x7FFF, true);
+    }
+
+    var bytes = new Uint8Array(buffer);
+    var bin = "";
+    for (var b = 0; b < bytes.length; b += 8192) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(b, b + 8192));
+    }
+    return {
+      uri: "data:audio/wav;base64," + btoa(bin),
+      durationSec: Math.max(1, Math.round(numSamples / outRate))
+    };
+  }
+
+  window.startVoiceRecording = function() {
+    var curMe = getMe();
+    if (!curMe) { if (window.openModal) window.openModal("loginModal"); return; }
+
+    if (recActive) {
+      if (Date.now() - recStartedAt < 450) return;
+      window.stopVoiceRecording(true);
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert("Microphone requires an HTTPS browser (Chrome or Safari).");
+      return;
+    }
+
+    // Create & unlock AudioContext synchronously inside user tap (required for iPhone Safari!)
+    setCallAudioSession();
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error("AudioContext unavailable");
+      recCtx = new AC();
+      if (recCtx.state === "suspended") recCtx.resume().catch(function() {});
+    } catch (e) {
+      cleanupRec();
+      alert("Audio recording is not supported in this browser.");
+      return;
+    }
+
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then(function(stream) {
+        if (!recCtx) {
+          stream.getTracks().forEach(function(t) { t.stop(); });
+          return;
+        }
+        recStream = stream;
+        recChunks = [];
+        recSrc = recCtx.createMediaStreamSource(stream);
+        recProc = recCtx.createScriptProcessor(2048, 1, 1);
+        recGain = recCtx.createGain();
+        recGain.gain.value = 0;
+
+        recProc.onaudioprocess = function(ev) {
+          if (!recActive) return;
+          recChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+        };
+
+        recSrc.connect(recProc);
+        recProc.connect(recGain);
+        recGain.connect(recCtx.destination);
+
+        recActive = true;
+        recStartedAt = Date.now();
+        recSecs = 0;
+
+        var tEl = document.getElementById("recTimer");
+        var bar = document.getElementById("recBar");
+        var btn = document.getElementById("micBtn");
+        if (tEl) tEl.textContent = "0:00";
+        if (bar) bar.classList.add("open");
+        if (btn) btn.classList.add("recording");
+
+        if (recTimer) clearInterval(recTimer);
+        recTimer = setInterval(function() {
+          recSecs++;
+          var m = Math.floor(recSecs / 60), s = recSecs % 60;
+          if (tEl) tEl.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+          if (recSecs >= 35) window.stopVoiceRecording(true);
+        }, 1000);
+      })
+      .catch(function(err) {
+        cleanupRec();
+        alert("Please allow Microphone permission: " + err.message);
+      });
+  };
+
+  window.stopVoiceRecording = function(sendNow) {
+    if (!recActive) { cleanupRec(); return; }
+    if (sendNow && (Date.now() - recStartedAt < 400)) return;
+
+    var sr = recCtx ? recCtx.sampleRate : 44100;
+    var chunks = recChunks.slice();
+    recChunks = [];
+    cleanupRec();
+    setMediaPlaybackSession();
+
+    if (!sendNow) return;
+    if (!chunks.length) {
+      showStatusBanner("Voice note too short. Speak for at least 1 second.", true);
+      return;
+    }
+
+    var encoded = encodeWav8kBox(chunks, sr);
+    if (!encoded || !encoded.uri || encoded.uri.length < 120) {
+      showStatusBanner("Could not capture audio. Check microphone.", true);
+      return;
+    }
+    if (encoded.uri.length > 900000) {
+      showStatusBanner("Voice note too large. Keep it under 30 seconds.", true);
+      return;
+    }
+
+    var curMe = getMe();
+    var room = window.activeChatId || "grp_general";
+    if (!curMe) return;
+
+    var rep = window.replyObj || null;
+    if (window.clearReply) window.clearReply();
+
+    var tempId = "gw_vn_" + Date.now() + "_" + Math.floor(Math.random() * 999);
+    var stamp = nowStamp();
+
+    // Persist in memory so it stays visible even if Firestore re-renders mid-upload
+    window.__gwPendingVoices[tempId] = {
+      chatId: room,
+      audio: encoded.uri,
+      durationSec: encoded.durationSec,
+      time: stamp,
+      status: "Sending...",
+      failed: false
+    };
+    renderCachedMessages(room);
+
+    var payload = {
+      sender: curMe.name,
+      phone: curMe.phone,
+      phone10: norm10Safe(curMe.phone10 || curMe.phone),
+      text: "",
+      audio: encoded.uri,
+      durationSec: encoded.durationSec,
+      clientTempId: tempId,
+      reply: rep,
+      time: stamp,
+      createdAt: Date.now()
+    };
+
+    function writeVoice() {
+      return rawCol("chats").doc(room).collection("messages").add(payload);
+    }
+
+    writeVoice().then(function() {
+      if (window.__gwPendingVoices[tempId]) {
+        window.__gwPendingVoices[tempId].status = "Tap to play";
+        renderCachedMessages(room);
+      }
+      fireChatPush(payload);
+    }).catch(function(err) {
+      if (window.auth && typeof window.auth.signInAnonymously === "function") {
+        window.auth.signInAnonymously().then(writeVoice).then(function() {
+          if (window.__gwPendingVoices[tempId]) {
+            window.__gwPendingVoices[tempId].status = "Tap to play";
+            renderCachedMessages(room);
+          }
+          fireChatPush(payload);
+        }).catch(function(err2) {
+          if (window.__gwPendingVoices[tempId]) {
+            window.__gwPendingVoices[tempId].status = "Upload failed";
+            window.__gwPendingVoices[tempId].failed = true;
+            renderCachedMessages(room);
+          }
+          showStatusBanner("Voice upload failed: " + err2.message, true);
+        });
+      } else {
+        if (window.__gwPendingVoices[tempId]) {
+          window.__gwPendingVoices[tempId].status = "Upload failed";
+          window.__gwPendingVoices[tempId].failed = true;
+          renderCachedMessages(room);
+        }
+        showStatusBanner("Voice upload failed: " + err.message, true);
+      }
+    });
+  };
+
+  // -------------------------------------------------------------------------
+  // 5. WEBRTC VOICE & VIDEO CALLING (Unwrapped Firestore + Audio Session Lock)
+  // -------------------------------------------------------------------------
+  try {
+    if (window.rtcConfig && Array.isArray(window.rtcConfig.iceServers)) {
+      window.rtcConfig.iceServers.unshift(
+        { urls: "stun:stun1.l.google.com:19302" },
+        { urls: "stun:stun2.l.google.com:19302" }
+      );
+    }
+  } catch (e) {}
+
+  window.unlockMediaElements = function() {
+    setCallAudioSession();
+    try {
+      var ra = document.getElementById("remoteAudio");
+      if (ra) {
+        ra.muted = false;
+        ra.volume = 1.0;
+        ra.setAttribute("playsinline", "");
+        ra.setAttribute("autoplay", "");
+        ra.play().catch(function() {});
+      }
+      var rv = document.getElementById("remoteVideo");
+      if (rv) { rv.muted = true; rv.setAttribute("playsinline", ""); }
+    } catch (e) {}
+  };
+
+  window.flushPendingCandidates = function() {
+    if (!window.pc || !window.pc.remoteDescription) return;
+    while (window.pendingCandidates && window.pendingCandidates.length > 0) {
+      var c = window.pendingCandidates.shift();
+      window.pc.addIceCandidate(c).catch(function() {});
+    }
+  };
+
+  window.startIncomingCallListener = function() {
+    var curMe = getMe();
+    var callsCol = rawCol("calls");
+    if (!curMe || !callsCol) return;
+    if (window.unsubCalls) { try { window.unsubCalls(); } catch (e) {} }
+    window.seenRingIds = window.seenRingIds || {};
+
+    window.unsubCalls = callsCol.where("calleePhone10", "==", curMe.phone10)
+      .onSnapshot(function(snap) {
+        snap.docChanges().forEach(function(ch) {
+          var d = ch.doc.data() || {};
+          var callId = ch.doc.id;
+          var ageMs = Math.abs(Date.now() - (d.createdAt || Date.now()));
+          if ((ch.type === "added" || ch.type === "modified") && d.status === "ringing" && d.offer && ageMs < 90000 && !window.pc && !window.incomingCallData && !window.seenRingIds[callId]) {
+            window.seenRingIds[callId] = true;
+            window.incomingCallData = Object.assign({ id: callId }, d);
+            document.getElementById("callPeerName").innerText = d.callerName || "Incoming Call";
+            document.getElementById("callStatusBadge").innerText = d.isVideo ? (ICON_VIDEO + " Incoming Video Call...") : (ICON_PHONE + " Incoming Voice Call...");
+            document.getElementById("videoStage").style.display = d.isVideo ? "block" : "none";
+            document.getElementById("audioAvatarStage").style.display = d.isVideo ? "none" : "flex";
+            document.getElementById("incomingCallBtns").style.display = "flex";
+            document.getElementById("activeCallBtns").style.display = "none";
+            if (window.openModal) window.openModal("callModal");
+
+            if (window.playTone) window.playTone(true);
+            if (window.ringTimer) clearInterval(window.ringTimer);
+            window.ringTimer = setInterval(function() { if (window.playTone) window.playTone(true); }, 1800);
+
+            if (window.unsubCallDoc) { try { window.unsubCallDoc(); } catch (e) {} }
+            window.unsubCallDoc = callsCol.doc(callId).onSnapshot(function(s) {
+              var cur = s.data();
+              if (cur && cur.status === "ended") window.endWebRTCCall(false);
+            });
+          }
+        });
+      });
+  };
+
+  window.createPeerAndWireStreams = function(isVideo, callRef, localRole, remoteRole) {
+    setCallAudioSession();
+    window.pendingCandidates = [];
+    var inboundAudio = new MediaStream();
+    var inboundVideo = new MediaStream();
+    window.remoteMediaStream = inboundAudio;
+
+    var muteBtn = document.getElementById("muteMicBtn");
+    if (muteBtn) muteBtn.innerText = ICON_MIC + " Mute";
+    var camBtn = document.getElementById("toggleCamBtn");
+    if (camBtn) camBtn.innerText = ICON_CAM + " Cam Off";
+
+    window.pc = new RTCPeerConnection(window.rtcConfig);
+
+    if (window.localStream) {
+      window.localStream.getTracks().forEach(function(track) {
+        track.enabled = true;
+        window.pc.addTrack(track, window.localStream);
+      });
+    }
+
+    window.pc.ontrack = function(ev) {
+      setCallAudioSession();
+      var track = ev.track;
+      if (!track) return;
+      var ra = document.getElementById("remoteAudio");
+      var rv = document.getElementById("remoteVideo");
+
+      if (track.kind === "audio") {
+        inboundAudio.getAudioTracks().forEach(function(oldT) {
+          if (oldT.id !== track.id) inboundAudio.removeTrack(oldT);
+        });
+        inboundAudio.addTrack(track);
+        if (ra) {
+          ra.muted = false;
+          ra.volume = 1.0;
+          if (ra.srcObject !== inboundAudio) ra.srcObject = inboundAudio;
+          var tryPlay = function() {
+            ra.play().catch(function() {
+              document.addEventListener("click", function oncePlay() {
+                ra.play().catch(function() {});
+                document.removeEventListener("click", oncePlay);
+              }, { once: true });
+            });
+          };
+          tryPlay();
+          track.onunmute = tryPlay;
+        }
+      } else if (track.kind === "video") {
+        inboundVideo.addTrack(track);
+        if (rv) {
+          rv.muted = true;
+          rv.srcObject = (ev.streams && ev.streams[0]) ? ev.streams[0] : inboundVideo;
+          rv.play().catch(function() {});
+        }
+      }
+    };
+
+    window.pc.onicecandidate = function(ev) {
+      if (ev.candidate) {
+        callRef.collection(localRole + "Candidates").add(ev.candidate.toJSON()).catch(function() {});
+      }
+    };
+
+    function updateBadge(state) {
+      var badge = document.getElementById("callStatusBadge");
+      if (!badge) return;
+      if (state === "connected" || state === "completed") {
+        setCallAudioSession();
+        badge.innerText = ICON_GREEN + " Connected";
+        var ra = document.getElementById("remoteAudio");
+        if (ra && ra.paused && ra.srcObject) ra.play().catch(function() {});
+      } else if (state === "failed") {
+        badge.innerText = ICON_WARN + " Reconnecting relay...";
+        try { if (localRole === "caller" && window.pc && window.pc.restartIce) window.pc.restartIce(); } catch (e) {}
+      } else if (state === "disconnected") {
+        badge.innerText = "Reconnecting...";
+      }
+    }
+
+    window.pc.onconnectionstatechange = function() { if (window.pc) updateBadge(window.pc.connectionState); };
+    window.pc.oniceconnectionstatechange = function() { if (window.pc) updateBadge(window.pc.iceConnectionState); };
+
+    if (window.unsubCandidates) { try { window.unsubCandidates(); } catch (e) {} }
+    window.unsubCandidates = callRef.collection(remoteRole + "Candidates").onSnapshot(function(snap) {
+      snap.docChanges().forEach(function(ch) {
+        if (ch.type === "added") {
+          var cand = new RTCIceCandidate(ch.doc.data());
+          if (window.pc && window.pc.remoteDescription && window.pc.remoteDescription.type) {
+            window.pc.addIceCandidate(cand).catch(function() {});
+          } else {
+            window.pendingCandidates.push(cand);
+          }
+        }
+      });
+    });
+  };
+
+  window.startWebRTCCall = function(calleePhone10, calleeName, isVideo) {
+    var curMe = getMe();
+    if (!curMe) return;
+    window.unlockMediaElements();
+    var target10 = norm10Safe(calleePhone10);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert("Calling requires an HTTPS browser (Safari or Chrome).");
+      return;
+    }
+
+    navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: isVideo ? { facingMode: "user" } : false
+    }).then(function(stream) {
+      window.localStream = stream;
+      if (isVideo) {
+        var lv = document.getElementById("localVideo");
+        if (lv) { lv.srcObject = stream; lv.play().catch(function() {}); }
+      }
+      document.getElementById("callPeerName").innerText = calleeName || "Member";
+      document.getElementById("callStatusBadge").innerText = isVideo ? (ICON_VIDEO + " Calling (Video)...") : (ICON_PHONE + " Calling (Voice)...");
+      document.getElementById("videoStage").style.display = isVideo ? "block" : "none";
+      document.getElementById("audioAvatarStage").style.display = isVideo ? "none" : "flex";
+      document.getElementById("toggleCamBtn").style.display = isVideo ? "inline-block" : "none";
+      document.getElementById("incomingCallBtns").style.display = "none";
+      document.getElementById("activeCallBtns").style.display = "flex";
+      if (window.openModal) window.openModal("callModal");
+
+      var callRef = rawCol("calls").doc();
+      window.activeCallDocId = callRef.id;
+      window.createPeerAndWireStreams(isVideo, callRef, "caller", "callee");
+
+      return window.pc.createOffer().then(function(offer) {
+        return window.pc.setLocalDescription(offer).then(function() {
+          return callRef.set({
+            callerName: curMe.name,
+            callerPhone10: curMe.phone10,
+            calleePhone10: target10,
+            isVideo: !!isVideo,
+            status: "ringing",
+            offer: { type: offer.type, sdp: offer.sdp },
+            createdAt: Date.now()
+          });
+        });
+      }).then(function() {
+        try {
+          if (typeof window.notifyIncomingCallPush === "function") {
+            window.notifyIncomingCallPush(target10, !!isVideo, callRef.id);
+          }
+        } catch (e) {}
+        if (window.unsubCallDoc) { try { window.unsubCallDoc(); } catch (e) {} }
+        window.unsubCallDoc = callRef.onSnapshot(function(snap) {
+          var d = snap.data();
+          if (!d) return;
+          if (d.answer && window.pc && (!window.pc.currentRemoteDescription || !window.pc.currentRemoteDescription.type)) {
+            document.getElementById("callStatusBadge").innerText = ICON_GREEN + " Connecting audio...";
+            window.pc.setRemoteDescription(new RTCSessionDescription(d.answer)).then(window.flushPendingCandidates).catch(function() {});
+          }
+          if (d.status === "ended") window.endWebRTCCall(false);
+        });
+      });
+    }).catch(function(err) {
+      window.__gwKeepCallAudio = false;
+      alert("Please allow Microphone" + (isVideo ? " & Camera" : "") + " permission: " + err.message);
+    });
+  };
+
+  window.acceptIncomingCall = function() {
+    if (!window.incomingCallData) return;
+    if (window.stopRingAndVib) window.stopRingAndVib();
+    window.unlockMediaElements();
+    var d = window.incomingCallData;
+    var isVideo = !!d.isVideo;
+
+    navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: isVideo ? { facingMode: "user" } : false
+    }).then(function(stream) {
+      window.localStream = stream;
+      if (isVideo) {
+        var lv = document.getElementById("localVideo");
+        if (lv) { lv.srcObject = stream; lv.play().catch(function() {}); }
+      }
+      document.getElementById("callStatusBadge").innerText = ICON_GREEN + " Connecting...";
+      document.getElementById("toggleCamBtn").style.display = isVideo ? "inline-block" : "none";
+      document.getElementById("incomingCallBtns").style.display = "none";
+      document.getElementById("activeCallBtns").style.display = "flex";
+
+      var callRef = rawCol("calls").doc(d.id);
+      window.activeCallDocId = d.id;
+      window.createPeerAndWireStreams(isVideo, callRef, "callee", "caller");
+
+      return window.pc.setRemoteDescription(new RTCSessionDescription(d.offer))
+        .then(function() {
+          window.flushPendingCandidates();
+          return window.pc.createAnswer();
+        })
+        .then(function(ans) {
+          return window.pc.setLocalDescription(ans).then(function() {
+            return callRef.update({
+              status: "connected",
+              answer: { type: ans.type, sdp: ans.sdp }
+            });
+          });
+        });
+    }).catch(function(err) {
+      alert("Allow Microphone/Camera permission to answer: " + err.message);
+      window.endWebRTCCall(true);
+    });
+  };
+
+  window.endWebRTCCall = function(notifyRemote) {
+    if (window.stopRingAndVib) window.stopRingAndVib();
+    var docId = window.activeCallDocId || (window.incomingCallData && window.incomingCallData.id);
+    if (notifyRemote && docId) {
+      try { rawCol("calls").doc(docId).update({ status: "ended" }).catch(function() {}); } catch (e) {}
+    }
+    if (window.unsubCallDoc) { try { window.unsubCallDoc(); } catch (e) {} window.unsubCallDoc = null; }
+    if (window.unsubCandidates) { try { window.unsubCandidates(); } catch (e) {} window.unsubCandidates = null; }
+    if (window.pc) { try { window.pc.close(); } catch (e) {} window.pc = null; }
+    if (window.localStream) {
+      try { window.localStream.getTracks().forEach(function(t) { t.stop(); }); } catch (e) {}
+      window.localStream = null;
+    }
+    try {
+      var ra0 = document.getElementById("remoteAudio"); if (ra0) ra0.srcObject = null;
+      var rv0 = document.getElementById("remoteVideo"); if (rv0) rv0.srcObject = null;
+      var lv0 = document.getElementById("localVideo"); if (lv0) lv0.srcObject = null;
+    } catch (e) {}
+    var muteBtn = document.getElementById("muteMicBtn");
+    if (muteBtn) muteBtn.innerText = ICON_MIC + " Mute";
+    var camBtn = document.getElementById("toggleCamBtn");
+    if (camBtn) camBtn.innerText = ICON_CAM + " Cam Off";
+    window.remoteMediaStream = null;
+    window.activeCallDocId = null;
+    window.incomingCallData = null;
+    window.pendingCandidates = [];
+    setMediaPlaybackSession();
+    if (window.closeModal) window.closeModal("callModal");
+  };
+
+  // -------------------------------------------------------------------------
+  // 6. CLEAN BOOT SESSION (Uses Unwrapped Firestore + Guaranteed General Group)
+  // -------------------------------------------------------------------------
+  window.bootSession = function() {
+    var curMe = getMe();
+    if (!curMe) return;
+
+    var meEl = document.getElementById("meInfo");
+    if (meEl) meEl.innerText = curMe.name + " (" + curMe.phone + ")";
+
+    var usersCol = rawCol("users");
+    var groupsCol = rawCol("groups");
+    if (!usersCol || !groupsCol) {
+      showStatusBanner("Database initializing, retrying...", true);
+      setTimeout(window.bootSession, 800);
+      return;
+    }
+
+    usersCol.doc(curMe.phone10).set({
+      name: curMe.name,
+      phone: curMe.phone,
+      phone10: curMe.phone10,
+      joined: true,
+      isOnline: true,
+      lastSeen: Date.now(),
+      onlineAt: Date.now(),
+      updatedAt: Date.now()
+    }, { merge: true }).catch(function() {});
+
+    if (window.presenceHbTimer) clearInterval(window.presenceHbTimer);
+    window.presenceHbTimer = setInterval(function() {
+      if (!document.hidden && typeof window.setMyPresence === "function") window.setMyPresence(true);
+    }, 15000);
+
+    if (window.presenceUiTimer) clearInterval(window.presenceUiTimer);
+    window.presenceUiTimer = setInterval(function() {
+      window.renderChatList();
+      if (window.activeChatMeta && window.activeChatMeta.type === "dm") {
+        var mFound = (window.members || []).find(function(x) { return x.phone10 === window.activeChatMeta.phone10; });
+        if (mFound) {
+          var liveNow = (typeof window.isMemberLiveOnline === "function") ? window.isMemberLiveOnline(mFound) : false;
+          window.activeChatMeta.sub = liveNow ? (ICON_GREEN + " Online now \u2022 " + mFound.phone) : (mFound.joined ? ("Offline \u2022 " + mFound.phone) : mFound.phone);
+          var subEl = document.getElementById("activeSub");
+          if (subEl) subEl.innerText = window.activeChatMeta.sub;
+        }
+      }
+    }, 10000);
+
+    if (!window.__gsPresenceBound) {
+      window.__gsPresenceBound = true;
+      document.addEventListener("visibilitychange", function() {
+        if (typeof window.setMyPresence === "function") window.setMyPresence(!document.hidden);
+      });
+      window.addEventListener("pagehide", function() { if (typeof window.setMyPresence === "function") window.setMyPresence(false); });
+      window.addEventListener("beforeunload", function() { if (typeof window.setMyPresence === "function") window.setMyPresence(false); });
+    }
+
+    // Show General Group immediately before Firestore responds
+    window.renderChatList();
+
+    if (window.unsubUsers) { try { window.unsubUsers(); } catch (e) {} }
+    window.unsubUsers = usersCol.onSnapshot(function(snap) {
+      var map = {};
+      snap.forEach(function(doc) {
+        var d = doc.data() || {};
+        var p10 = norm10Safe(d.phone10 || d.phone || doc.id);
+        if (p10.length !== 10 || p10 === curMe.phone10) return;
+        var isJoined = (d.joined === true) || (d.addedByContact !== true && !!d.updatedAt);
+        if (!map[p10] || isJoined) {
+          map[p10] = {
+            name: d.name || ("Member " + p10.slice(-4)),
+            phone: "+91" + p10,
+            phone10: p10,
+            joined: isJoined,
+            isOnline: d.isOnline === true,
+            lastSeen: Number(d.lastSeen || 0)
+          };
+        }
+      });
+      window.members = Object.keys(map).map(function(k) { return map[k]; }).sort(function(a, b) {
+        var aOn = (typeof window.isMemberLiveOnline === "function") ? window.isMemberLiveOnline(a) : false;
+        var bOn = (typeof window.isMemberLiveOnline === "function") ? window.isMemberLiveOnline(b) : false;
+        if (aOn !== bOn) return aOn ? -1 : 1;
+        if (a.joined !== b.joined) return a.joined ? -1 : 1;
+        return String(a.name).localeCompare(String(b.name));
+      });
+      if (window.activeChatMeta && window.activeChatMeta.type === "dm") {
+        var found = map[window.activeChatMeta.phone10];
+        if (found) {
+          window.activeChatMeta.joined = found.joined;
+          var isOn = (typeof window.isMemberLiveOnline === "function") ? window.isMemberLiveOnline(found) : false;
+          window.activeChatMeta.sub = isOn ? (ICON_GREEN + " Online now \u2022 " + found.phone) : (found.joined ? ("Offline \u2022 " + found.phone) : found.phone);
+          var as = document.getElementById("activeSub");
+          if (as) as.innerText = window.activeChatMeta.sub;
+          if (typeof window.updateChatHeadActions === "function") window.updateChatHeadActions();
+        }
+      }
+      window.renderChatList();
+    }, function(err) {
+      showStatusBanner("Members load error: " + (err.message || err), true);
+    });
+
+    if (window.unsubGroups) { try { window.unsubGroups(); } catch (e) {} }
+    window.unsubGroups = groupsCol.onSnapshot(function(snap) {
+      var list = [{ id: "grp_general", name: "General Group", members: [] }];
+      snap.forEach(function(doc) {
+        if (doc.id === "grp_general") return;
+        var d = doc.data() || {};
+        list.push({ id: doc.id, name: d.name || "Group", members: d.members || [] });
+      });
+      window.groups = list;
+      window.renderChatList();
+    }, function() {
+      window.renderChatList();
+    });
+
+    window.startIncomingCallListener();
+    window.subscribeMessages(window.activeChatId || "grp_general", true);
+  };
+})();
+</script>
 </body>
 </html>
