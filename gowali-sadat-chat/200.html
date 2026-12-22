@@ -6633,5 +6633,388 @@
   setTimeout(rescueStartup, 3500);
 })();
 </script>
+<script id="gowali-v28-fast-load">
+(function() {
+  if (window.__gowaliV28Fast) return;
+  window.__gowaliV28Fast = true;
+
+  var ICON_MIC   = "\uD83C\uDFA4";
+  var ICON_PIN   = "\uD83D\uDCCD";
+  var ICON_GREEN = "\uD83D\uDFE2";
+  var ICON_WARN  = "\u26A0\uFE0F";
+  var ICON_PLAY  = "\u25B6";
+  var ICON_WAIT  = "\u23F3";
+  var ICON_TICKS = "\u2713\u2713";
+  var ICON_LOCK  = "\uD83D\uDD12";
+  var ICON_DEL   = "\uD83D\uDDD1\uFE0F";
+  var ICON_PHOTO = "\uD83D\uDCF7";
+
+  window.__gwRoomCache = window.__gwRoomCache || {};
+  window.__gwRoomLimit = window.__gwRoomLimit || {};
+  window.__gwAudioMap = window.__gwAudioMap || {};
+  window.__gwPendingItems = window.__gwPendingItems || {};
+
+  function esc(s) {
+    var a = String.fromCharCode(38);
+    return String(s || "")
+      .replace(/&/g, a + "amp;")
+      .replace(/</g, a + "lt;")
+      .replace(/>/g, a + "gt;")
+      .replace(/"/g, a + "quot;")
+      .replace(/'/g, a + "#39;");
+  }
+
+  function norm10(raw) {
+    var d = String(raw || "").replace(/\D/g, "");
+    return d.length > 10 ? d.slice(-10) : d;
+  }
+
+  function tsMs(v) {
+    if (!v) return 0;
+    if (typeof v === "number") return isFinite(v) ? v : 0;
+    if (typeof v === "object") {
+      if (typeof v.toMillis === "function") return v.toMillis();
+      if (typeof v.seconds === "number") return Math.round(v.seconds * 1000 + (v.nanoseconds || 0) / 1e6);
+      if (v instanceof Date) return v.getTime();
+    }
+    var n = Number(v);
+    return isFinite(n) ? n : 0;
+  }
+
+  function getMe() {
+    if (window.me && norm10(window.me.phone10 || window.me.phone).length === 10) return window.me;
+    try {
+      var s = JSON.parse(localStorage.getItem("gs_fb_me") || "null");
+      var p10 = s ? norm10(s.phone10 || s.phone) : "";
+      if (s && p10.length === 10) {
+        window.me = { name: s.name || "Member", phone: "+91" + p10, phone10: p10 };
+        return window.me;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function rawCol(name) {
+    if (window.__gwRawCollection) return window.__gwRawCollection(name);
+    if (window.__gwRawDb && typeof window.__gwRawDb.collection === "function") return window.__gwRawDb.collection(name);
+    if (window.db && typeof window.db.collection === "function") return window.db.collection(name);
+    return null;
+  }
+
+  function formatMsgText(rawText) {
+    var safe = esc(rawText);
+    if (safe.indexOf("https://maps.google.com/?q=") !== -1) {
+      var isSos = safe.indexOf("EMERGENCY SOS") !== -1;
+      var isSafe = safe.indexOf("ALL CLEAR") !== -1;
+      var bg = isSos ? "#dc2626" : (isSafe ? "#16a34a" : "#0f766e");
+      var lbl = isSos ? (ICON_WARN + " Track Emergency GPS Map") : (isSafe ? (ICON_GREEN + " View Safe Location") : (ICON_PIN + " Open Live GPS Map"));
+      safe = safe.replace(
+        /(https:\/\/maps\.google\.com\/\?q=[0-9.,-]+)/g,
+        '<br><a href="$1" target="_blank" rel="noopener noreferrer" class="gw-map-cta" style="background:' + bg + ';">' + lbl + '</a>'
+      );
+    }
+    return safe;
+  }
+
+  function saveLiteCache(chatId, list) {
+    try {
+      var lite = list.slice(-20).map(function(item) {
+        var m = item.data || {};
+        return {
+          id: item.id,
+          data: {
+            sender: m.sender || "",
+            phone: m.phone || "",
+            phone10: m.phone10 || "",
+            text: m.text || "",
+            time: m.time || "",
+            createdAt: tsMs(m.createdAt),
+            durationSec: m.durationSec || 0,
+            reply: m.reply || null,
+            clientTempId: m.clientTempId || "",
+            _hasAud: !!(m.audio && String(m.audio).length > 30),
+            _hasImg: !!(m.image && String(m.image).length > 30)
+          }
+        };
+      });
+      localStorage.setItem("gw_v28_c_" + chatId, JSON.stringify(lite));
+    } catch (e) {}
+  }
+
+  function readLiteCache(chatId) {
+    try {
+      var raw = localStorage.getItem("gw_v28_c_" + chatId);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function decodeFsVal(f) {
+    if (!f || typeof f !== "object") return null;
+    if ("stringValue" in f) return f.stringValue;
+    if ("integerValue" in f) return Number(f.integerValue);
+    if ("doubleValue" in f) return Number(f.doubleValue);
+    if ("booleanValue" in f) return !!f.booleanValue;
+    if ("timestampValue" in f) {
+      var t = Date.parse(f.timestampValue);
+      return isNaN(t) ? 0 : t;
+    }
+    if ("nullValue" in f) return null;
+    if ("mapValue" in f && f.mapValue && f.mapValue.fields) {
+      var obj = {};
+      var ks = Object.keys(f.mapValue.fields);
+      for (var i = 0; i < ks.length; i++) obj[ks[i]] = decodeFsVal(f.mapValue.fields[ks[i]]);
+      return obj;
+    }
+    return null;
+  }
+
+  function restFetchLatest(chatId, lim) {
+    var url = "https://firestore.googleapis.com/v1/projects/chat-a98fb/databases/(default)/documents/chats/" +
+      encodeURIComponent(chatId) + ":runQuery";
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: "messages" }],
+          orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }],
+          limit: lim
+        }
+      })
+    }).then(function(r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(rows) {
+      if (!Array.isArray(rows)) return [];
+      var out = [];
+      for (var i = 0; i < rows.length; i++) {
+        var doc = rows[i] && rows[i].document;
+        if (!doc || !doc.fields) continue;
+        var data = {};
+        var ks = Object.keys(doc.fields);
+        for (var j = 0; j < ks.length; j++) data[ks[j]] = decodeFsVal(doc.fields[ks[j]]);
+        out.push({ id: doc.name.split("/").pop(), data: data });
+      }
+      return out;
+    });
+  }
+
+  function renderFastMessages(chatId, keepScrollPos) {
+    var box = document.getElementById("messagesBox");
+    if (!box) return;
+    var prevScrollHeight = box.scrollHeight;
+    var prevScrollTop = box.scrollTop;
+
+    var docs = (window.__gwLastDocs || []).slice();
+    docs.sort(function(a, b) {
+      return tsMs(a.data && a.data.createdAt) - tsMs(b.data && b.data.createdAt);
+    });
+
+    var curMe = getMe();
+    var myP10 = curMe ? norm10(curMe.phone10 || curMe.phone) : "";
+    var seenTempIds = {};
+    var curLim = window.__gwRoomLimit[chatId] || 20;
+    var html = "";
+    var count = 0;
+
+    if (docs.length >= curLim && curLim < 100) {
+      html += '<div style="text-align:center;margin:4px 0 10px;">' +
+        '<button type="button" onclick="window.__gwLoadOlderMsgs()" style="background:rgba(15,118,110,0.12);color:#0f766e;border:1px solid rgba(15,118,110,0.3);border-radius:99px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">Load older messages</button>' +
+      '</div>';
+    }
+
+    for (var i = 0; i < docs.length; i++) {
+      var item = docs[i];
+      var docId = item.id;
+      var m = item.data || {};
+      if (m.clientTempId) seenTempIds[m.clientTempId] = true;
+
+      var hasText = !!(m.text && String(m.text).trim().length > 0);
+      var hasImg  = !!(m.image && String(m.image).length > 30);
+      var hasAud  = !!(m.audio && String(m.audio).length > 30);
+      var pendImg = !hasImg && !!m._hasImg;
+      var pendAud = !hasAud && !!m._hasAud;
+      if (!hasText && !hasImg && !hasAud && !pendImg && !pendAud) continue;
+      count++;
+
+      if (hasAud) window.__gwAudioMap[docId] = m.audio;
+
+      var mine = !!(myP10 && norm10(m.phone10 || m.phone) === myP10);
+      var rawSender = String(m.sender || "Member");
+      var jsSender = rawSender.replace(/[\\'"]/g, "");
+      var rawSnippet = hasText ? String(m.text) : ((hasAud || pendAud) ? "Voice message" : "Photo");
+      var jsSnippet = rawSnippet.replace(/[\\'"]/g, "").replace(/\r?\n/g, " ").slice(0, 45);
+      var canDel = mine || window.isAdmin;
+      var durTxt = m.durationSec ? (" (" + m.durationSec + "s)") : "";
+
+      html += '<div class="msg ' + (mine ? 'mine' : '') + '">' +
+        '<div class="m-head"><span>' + (mine ? 'You' : esc(rawSender)) + '</span>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button type="button" class="mini-act" onclick="setReply(\'' + esc(jsSender) + '\', \'' + esc(jsSnippet) + '\')">Reply</button>' +
+            (canDel ? '<button type="button" class="mini-act" style="color:#dc2626;" onclick="deleteMessage(\'' + esc(docId) + '\')">' + ICON_DEL + ' Del</button>' : '') +
+          '</div></div>' +
+        (m.reply ? '<div class="m-quote"><strong>' + esc(m.reply.sender) + ':</strong> ' + esc(m.reply.text) + '</div>' : '') +
+        (hasImg ? '<img src="' + esc(m.image) + '" loading="lazy" class="m-img" onclick="window.__gwOpenPhoto ? window.__gwOpenPhoto(this.src) : window.open(this.src)" />' : '') +
+        (pendImg ? '<div style="font-size:12px;color:#64748b;padding:8px 0;">' + ICON_PHOTO + ' Loading photo...</div>' : '') +
+        (hasAud ? (
+          '<div class="gw-vn-wrap">' +
+            '<button type="button" class="gw-vn-btn" onclick="playVoiceBubble(this, \'' + esc(docId) + '\')">' + ICON_PLAY + '</button>' +
+            '<div class="gw-vn-meta"><span>' + ICON_MIC + ' Voice Message' + esc(durTxt) + '</span><span class="gw-vn-sub">Tap to play</span></div>' +
+          '</div>'
+        ) : (pendAud ? (
+          '<div class="gw-vn-wrap">' +
+            '<button type="button" class="gw-vn-btn" disabled style="opacity:0.6;">' + ICON_WAIT + '</button>' +
+            '<div class="gw-vn-meta"><span>' + ICON_MIC + ' Voice Message' + esc(durTxt) + '</span><span class="gw-vn-sub">Syncing audio...</span></div>' +
+          '</div>'
+        ) : '')) +
+        (hasText ? '<div class="m-text">' + formatMsgText(m.text) + '</div>' : '') +
+        '<div class="m-foot"><span>' + esc(m.time || '') + '</span>' + (mine ? '<span class="ticks">' + ICON_TICKS + '</span>' : '') + '</div>' +
+      '</div>';
+    }
+
+    var pKeys = Object.keys(window.__gwPendingItems);
+    for (var k = 0; k < pKeys.length; k++) {
+      var tid = pKeys[k];
+      var pv = window.__gwPendingItems[tid];
+      if (!pv || pv.chatId !== chatId) continue;
+      if (seenTempIds[tid]) {
+        delete window.__gwPendingItems[tid];
+        continue;
+      }
+      count++;
+      var tick = pv.failed ? ICON_WARN : (pv.sent ? ICON_TICKS : ICON_WAIT);
+      if (pv.kind === "audio") {
+        window.__gwAudioMap[tid] = pv.audio;
+        var dTxt = pv.durationSec ? (" (" + pv.durationSec + "s)") : "";
+        html += '<div class="msg mine">' +
+          '<div class="m-head"><span>You</span></div>' +
+          '<div class="gw-vn-wrap">' +
+            '<button type="button" class="gw-vn-btn" onclick="playVoiceBubble(this, \'' + esc(tid) + '\')">' + ICON_PLAY + '</button>' +
+            '<div class="gw-vn-meta"><span>' + ICON_MIC + ' Voice Message' + esc(dTxt) + '</span><span class="gw-vn-sub">' + esc(pv.status) + '</span></div>' +
+          '</div>' +
+          '<div class="m-foot"><span>' + esc(pv.time) + '</span><span class="ticks">' + tick + '</span></div>' +
+        '</div>';
+      } else {
+        html += '<div class="msg mine">' +
+          '<div class="m-head"><span>You</span></div>' +
+          '<div class="m-text">' + formatMsgText(pv.text) + '</div>' +
+          '<div class="m-foot"><span>' + esc(pv.time) + (pv.failed ? ' (Failed)' : '') + '</span><span class="ticks">' + tick + '</span></div>' +
+        '</div>';
+      }
+    }
+
+    if (window.__gwDiag) window.__gwDiag.msgCount = count;
+    if (!html) {
+      box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.88);padding:9px 14px;border-radius:12px;align-self:center;">' + ICON_LOCK + ' Messages ' + String.fromCharCode(38) + 'amp; calls are private to gowali call app.</div>';
+    } else {
+      box.innerHTML = html;
+      if (keepScrollPos) {
+        box.scrollTop = Math.max(0, prevScrollTop + (box.scrollHeight - prevScrollHeight));
+      } else {
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+  }
+
+  window.__gwLoadOlderMsgs = function() {
+    var cid = window.activeChatId || "grp_general";
+    var nextLim = Math.min(100, (window.__gwRoomLimit[cid] || 20) + 25);
+    window.__gwRoomLimit[cid] = nextLim;
+    window.subscribeMessages(cid, true, nextLim, true);
+  };
+
+  window.subscribeMessages = function(chatId, forceReload, customLimit, keepScroll) {
+    if (!chatId) chatId = window.activeChatId || "grp_general";
+    window.activeChatId = chatId;
+
+    var lim = customLimit || window.__gwRoomLimit[chatId] || 20;
+    window.__gwRoomLimit[chatId] = lim;
+
+    if (!forceReload && window.__gwLastChatId === chatId && window.unsubMessages) {
+      renderFastMessages(chatId, !!keepScroll);
+      return;
+    }
+
+    if (window.unsubMessages) {
+      try { window.unsubMessages(); } catch (e) {}
+      window.unsubMessages = null;
+    }
+
+    window.__gwLastChatId = chatId;
+
+    var box = document.getElementById("messagesBox");
+    var col = rawCol("chats");
+    if (!box || !col) return;
+
+    // 1. Instant render from RAM or localStorage (ZERO wait / no blank loading flash!)
+    var cached = window.__gwRoomCache[chatId] || readLiteCache(chatId);
+    if (cached && cached.length > 0) {
+      window.__gwLastDocs = cached;
+      renderFastMessages(chatId, !!keepScroll);
+    } else {
+      window.__gwLastDocs = [];
+      box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:40px;font-size:13px;">Loading messages...</div>';
+    }
+
+    var gotLiveSnap = false;
+    var reqToken = Date.now() + "_" + Math.random();
+    window.__gwSubToken = reqToken;
+
+    // 2. Fast parallel REST fetch (~300ms) while Firestore SDK connects in background
+    restFetchLatest(chatId, lim).then(function(list) {
+      if (gotLiveSnap || window.__gwSubToken !== reqToken || window.__gwLastChatId !== chatId) return;
+      window.__gwRoomCache[chatId] = list;
+      window.__gwLastDocs = list;
+      saveLiteCache(chatId, list);
+      if (window.__gwDiag) window.__gwDiag.snapStatus = "fast-rest";
+      renderFastMessages(chatId, !!keepScroll);
+    }).catch(function() {});
+
+    // 3. Real-time Firestore listener (takes over cleanly once connected)
+    var query = col.doc(chatId).collection("messages")
+      .orderBy("createdAt", "asc")
+      .limitToLast(lim);
+
+    window.unsubMessages = query.onSnapshot(function(snap) {
+      if (window.__gwSubToken !== reqToken || window.__gwLastChatId !== chatId) return;
+      gotLiveSnap = true;
+      if (window.__gwDiag) window.__gwDiag.snapStatus = "live";
+
+      var list = [];
+      var curMe = getMe();
+      var myP10 = curMe ? norm10(curMe.phone10 || curMe.phone) : "";
+      snap.forEach(function(doc) {
+        var d = doc.data() || {};
+        list.push({ id: doc.id, data: d });
+        var msgTs = tsMs(d.createdAt);
+        var mine = !!(myP10 && norm10(d.phone10 || d.phone) === myP10);
+        if (!mine && msgTs > (window.bootTs || 0) && typeof window.notifyIncoming === "function") {
+          var nText = d.text || (d.audio ? (ICON_MIC + " Voice message") : (d.image ? (ICON_PHOTO + " Photo") : "New message"));
+          window.notifyIncoming(d.sender || "New Message", nText, doc.id);
+        }
+      });
+
+      window.__gwRoomCache[chatId] = list;
+      window.__gwLastDocs = list;
+      saveLiteCache(chatId, list);
+      renderFastMessages(chatId, !!keepScroll);
+      keepScroll = false;
+    }, function(err) {
+      if (window.__gwDiag) window.__gwDiag.snapStatus = "error";
+      if (window.auth && typeof window.auth.signInAnonymously === "function") {
+        window.auth.signInAnonymously().then(function() {
+          setTimeout(function() {
+            if (window.__gwLastChatId === chatId) window.subscribeMessages(chatId, true, lim);
+          }, 1500);
+        }).catch(function() {});
+      }
+    });
+  };
+})();
+</script>
 </body>
 </html>
