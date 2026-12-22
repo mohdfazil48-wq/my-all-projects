@@ -706,7 +706,7 @@
       db = firebase.firestore();
       window.__gwRawDb = db;
       window.__gwRawCollection = db.collection.bind(db);
-      db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
+      db.settings({ experimentalForceLongPolling: true, merge: true });
 
       try {
         var saved = JSON.parse(localStorage.getItem("gs_fb_me") || "null");
@@ -3138,29 +3138,38 @@
             done = true;
             if (lastCachedLoc) cb(lastCachedLoc, null);
             else cb(null, "GPS timeout");
-          }, 5800);
+          }, 15000);
 
-          navigator.geolocation.getCurrentPosition(
-            async function(pos) {
-              if (done) return;
-              done = true;
-              clearTimeout(hardTimeout);
+          function onPos(pos) {
+            if (done) return;
+            done = true;
+            clearTimeout(hardTimeout);
+            Promise.resolve(getReadableAddress(pos.coords.latitude.toFixed(6), pos.coords.longitude.toFixed(6))).then(function(address) {
               var lat = pos.coords.latitude.toFixed(6);
               var lng = pos.coords.longitude.toFixed(6);
               var acc = Math.round(pos.coords.accuracy || 0);
-              var address = await getReadableAddress(lat, lng);
               var locObj = { lat: lat, lng: lng, acc: acc, address: address, url: "https://maps.google.com/?q=" + lat + "," + lng };
               lastCachedLoc = locObj;
               cb(locObj, null);
+            });
+          }
+
+          navigator.geolocation.getCurrentPosition(
+            onPos,
+            function() {
+              navigator.geolocation.getCurrentPosition(
+                onPos,
+                function(err2) {
+                  if (done) return;
+                  done = true;
+                  clearTimeout(hardTimeout);
+                  if (lastCachedLoc) cb(lastCachedLoc, null);
+                  else cb(null, (err2 && err2.message) || "GPS unavailable");
+                },
+                { enableHighAccuracy: false, timeout: 8500, maximumAge: 120000 }
+              );
             },
-            function(err) {
-              if (done) return;
-              done = true;
-              clearTimeout(hardTimeout);
-              if (lastCachedLoc) cb(lastCachedLoc, null);
-              else cb(null, (err && err.message) || "GPS unavailable");
-            },
-            { enableHighAccuracy: true, timeout: 5300, maximumAge: 20000 }
+            { enableHighAccuracy: true, timeout: 5800, maximumAge: 30000 }
           );
         }
 
@@ -5003,13 +5012,14 @@
 })();
 </script>
 <!-- GOWALI_POLICE_SIREN_V21_END -->
-<script id="gowali-v25-complete-fix">
+<script id="gowali-v26-iphone-fix">
 (function() {
-  if (window.__gowaliV25Complete) return;
-  window.__gowaliV25Complete = true;
+  if (window.__gowaliV26Ios) return;
+  window.__gowaliV26Ios = true;
 
   var ICON_MIC   = "\uD83C\uDFA4";
   var ICON_CAM   = "\uD83D\uDCF7";
+  var ICON_PIN   = "\uD83D\uDCCD";
   var ICON_GREEN = "\uD83D\uDFE2";
   var ICON_WARN  = "\u26A0\uFE0F";
   var ICON_PLAY  = "\u25B6";
@@ -5025,22 +5035,26 @@
 
   window.__gwErrors = window.__gwErrors || [];
   window.__gwAudioMap = {};
-  window.__gwPendingVoices = {};
+  window.__gwBlobUrls = {};
+  window.__gwPendingItems = {};
   window.__gwLastChatId = null;
   window.__gwLastDocs = [];
   window.__gwKeepCallAudio = false;
+  window.__gwDiag = { snapStatus: "init", msgCount: 0, memCount: 0, lastErr: "" };
+
+  function pushErr(msg) {
+    var s = String(msg || "Unknown error");
+    window.__gwDiag.lastErr = s.slice(0, 140);
+    window.__gwErrors.push(s);
+    if (window.__gwErrors.length > 8) window.__gwErrors.shift();
+    updatePillLabel();
+  }
 
   window.addEventListener("error", function(ev) {
-    try {
-      window.__gwErrors.push(String(ev.message || "Error") + " @" + (ev.lineno || 0));
-      if (window.__gwErrors.length > 8) window.__gwErrors.shift();
-    } catch (e) {}
+    try { pushErr((ev.message || "Error") + " @" + (ev.lineno || 0)); } catch (e) {}
   });
   window.addEventListener("unhandledrejection", function(ev) {
-    try {
-      window.__gwErrors.push("Promise: " + String((ev.reason && ev.reason.message) || ev.reason || "Error"));
-      if (window.__gwErrors.length > 8) window.__gwErrors.shift();
-    } catch (e) {}
+    try { pushErr("Promise: " + ((ev.reason && ev.reason.message) || ev.reason || "Error")); } catch (e) {}
   });
 
   function esc(s) {
@@ -5063,6 +5077,19 @@
     return a < b ? ("dm_" + a + "_" + b) : ("dm_" + b + "_" + a);
   }
 
+  // Safely convert Firestore Timestamp, Date, number, or string -> epoch ms
+  function tsMs(v) {
+    if (!v) return 0;
+    if (typeof v === "number") return isFinite(v) ? v : 0;
+    if (typeof v === "object") {
+      if (typeof v.toMillis === "function") return v.toMillis();
+      if (typeof v.seconds === "number") return Math.round(v.seconds * 1000 + (v.nanoseconds || 0) / 1e6);
+      if (v instanceof Date) return v.getTime();
+    }
+    var n = Number(v);
+    return isFinite(n) ? n : 0;
+  }
+
   function getMe() {
     if (window.me && norm10Safe(window.me.phone10 || window.me.phone).length === 10) {
       return window.me;
@@ -5078,7 +5105,6 @@
     return null;
   }
 
-  // Always use the unwrapped Firestore collection() so push wrappers never block reads/writes
   function rawCol(name) {
     if (window.__gwRawCollection) return window.__gwRawCollection(name);
     if (window.__gwRawDb && typeof window.__gwRawDb.collection === "function") return window.__gwRawDb.collection(name);
@@ -5086,24 +5112,40 @@
     return null;
   }
 
+  function ensureDbNetwork() {
+    try {
+      var rdb = window.__gwRawDb || window.db;
+      if (rdb && typeof rdb.enableNetwork === "function") rdb.enableNetwork().catch(function() {});
+    } catch (e) {}
+  }
+
+  function ensureAnonAuth() {
+    try {
+      if (window.auth && !window.auth.currentUser && typeof window.auth.signInAnonymously === "function") {
+        return window.auth.signInAnonymously().catch(function() {});
+      }
+    } catch (e) {}
+    return Promise.resolve();
+  }
+
   function nowStamp() {
     return new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " +
            new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
   }
 
-  function showStatusBanner(msg, isErr) {
-    var el = document.getElementById("gwV25Banner");
+  function showBanner(msg, isErr) {
+    var el = document.getElementById("gwV26Banner");
     if (!el) {
       el = document.createElement("div");
-      el.id = "gwV25Banner";
-      el.style.cssText = "position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:250000;max-width:90vw;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:600;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,0.3);display:none;text-align:center;";
+      el.id = "gwV26Banner";
+      el.style.cssText = "position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:260000;max-width:92vw;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:600;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,0.35);display:none;text-align:center;";
       document.body.appendChild(el);
     }
     el.style.background = isErr ? "#dc2626" : "#0f766e";
     el.textContent = msg;
     el.style.display = "block";
     clearTimeout(el.__t);
-    el.__t = setTimeout(function() { el.style.display = "none"; }, isErr ? 5500 : 2800);
+    el.__t = setTimeout(function() { el.style.display = "none"; }, isErr ? 6000 : 2800);
   }
 
   function fireChatPush(payload) {
@@ -5133,7 +5175,7 @@
       var isSos = safe.indexOf("EMERGENCY SOS") !== -1;
       var isSafe = safe.indexOf("ALL CLEAR") !== -1;
       var bg = isSos ? "#dc2626" : (isSafe ? "#16a34a" : "#0f766e");
-      var lbl = isSos ? (ICON_WARN + " Track Emergency GPS Map") : (isSafe ? (ICON_GREEN + " View Safe Location") : "Open Live GPS Map");
+      var lbl = isSos ? (ICON_WARN + " Track Emergency GPS Map") : (isSafe ? (ICON_GREEN + " View Safe Location") : (ICON_PIN + " Open Live GPS Map"));
       safe = safe.replace(
         /(https:\/\/maps\.google\.com\/\?q=[0-9.,-]+)/g,
         '<br><a href="$1" target="_blank" rel="noopener noreferrer" class="gw-map-cta" style="background:' + bg + ';">' + lbl + '</a>'
@@ -5158,6 +5200,30 @@
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
   }
 
+  // Convert base64 data URI -> Blob URL synchronously (fixes iPhone Safari <audio> playback!)
+  function getPlayableSrc(dataUrl, cacheKey) {
+    if (!dataUrl || typeof dataUrl !== "string") return "";
+    if (cacheKey && window.__gwBlobUrls[cacheKey]) return window.__gwBlobUrls[cacheKey];
+    if (dataUrl.indexOf("data:") !== 0) return dataUrl;
+    try {
+      var comma = dataUrl.indexOf(",");
+      if (comma === -1) return dataUrl;
+      var meta = dataUrl.slice(5, comma);
+      var mime = meta.split(";")[0] || "audio/wav";
+      var b64 = dataUrl.slice(comma + 1).replace(/\s/g, "");
+      var bin = window.atob(b64);
+      var len = bin.length;
+      var bytes = new Uint8Array(len);
+      for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      var blob = new Blob([bytes], { type: mime });
+      var url = URL.createObjectURL(blob);
+      if (cacheKey) window.__gwBlobUrls[cacheKey] = url;
+      return url;
+    } catch (e) {
+      return dataUrl;
+    }
+  }
+
   function getSharedVnPlayer() {
     var el = document.getElementById("gwVnPlayer");
     if (!el) {
@@ -5165,11 +5231,44 @@
       el.id = "gwVnPlayer";
       el.playsInline = true;
       el.setAttribute("playsinline", "");
+      el.setAttribute("webkit-playsinline", "");
       el.preload = "auto";
       el.style.display = "none";
       document.body.appendChild(el);
     }
     return el;
+  }
+
+  // Write with 12s timeout guard + anonymous auth retry so iOS never hangs silently
+  function writeWithGuard(writeFn, onOk, onFail) {
+    var settled = false;
+    var timer = setTimeout(function() {
+      if (settled) return;
+      settled = true;
+      ensureDbNetwork();
+      onFail(new Error("Connection timed out (12s). Check internet or tap V26 -> Clear Cache & Reload."));
+    }, 12000);
+
+    function finishOk(res) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      onOk(res);
+    }
+    function finishErr(err) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      onFail(err);
+    }
+
+    writeFn().then(finishOk).catch(function(err) {
+      if (window.auth && typeof window.auth.signInAnonymously === "function") {
+        window.auth.signInAnonymously().then(writeFn).then(finishOk).catch(finishErr);
+      } else {
+        finishErr(err);
+      }
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -5190,6 +5289,7 @@
     window.groups = grpArr;
 
     var memArr = Array.isArray(window.members) ? window.members : [];
+    window.__gwDiag.memCount = memArr.length;
     var html = "";
 
     grpArr.forEach(function(g) {
@@ -5226,18 +5326,19 @@
       html = '<div style="padding:18px;text-align:center;color:#64748b;font-size:13px;">Loading members...</div>';
     }
     listEl.innerHTML = html;
+    updatePillLabel();
   };
 
   // -------------------------------------------------------------------------
-  // 2. FAST MESSAGE RENDERER (In-Memory Audio Map + Pending Voice Persistence)
+  // 2. FAST MESSAGE RENDERER (Mixed Timestamp Sort + Blob URL Audio + Fallback)
   // -------------------------------------------------------------------------
   var activeVnBtn = null, activeVnSub = null, activeVnId = null;
 
   window.playVoiceBubble = function(btn, msgId) {
     if (!btn) return;
-    var src = (msgId && window.__gwAudioMap[msgId]) || btn.getAttribute("data-audio") || "";
-    if (!src) {
-      showStatusBanner("Audio unavailable. Please refresh once.", true);
+    var rawSrc = (msgId && window.__gwAudioMap[msgId]) || btn.getAttribute("data-audio") || "";
+    if (!rawSrc) {
+      showBanner("Audio unavailable. Refresh once.", true);
       return;
     }
 
@@ -5267,9 +5368,10 @@
     activeVnSub = subEl;
     activeVnId = msgId || null;
     btn.textContent = ICON_PAUSE;
-    if (subEl) subEl.textContent = "Loading...";
+    if (subEl) subEl.textContent = "Playing...";
 
-    player.onloadedmetadata = null;
+    var playSrc = getPlayableSrc(rawSrc, msgId);
+
     player.ontimeupdate = function() {
       if (!subEl) return;
       var cur = Math.floor(player.currentTime || 0);
@@ -5282,19 +5384,20 @@
     };
     player.onerror = function() {
       btn.textContent = ICON_PLAY;
-      var isWebm = src.indexOf("audio/webm") !== -1;
-      if (subEl) subEl.textContent = isWebm ? "Older format (open in Chrome)" : "Unable to play audio";
+      var isWebm = rawSrc.indexOf("audio/webm") !== -1;
+      var isOpusMp4 = rawSrc.indexOf("mp4;codecs=opus") !== -1;
+      if (subEl) subEl.textContent = (isWebm || isOpusMp4) ? "Old format (use new voice note)" : "Unable to play audio";
     };
 
     try {
-      player.pause();
-      player.src = src;
-      player.load();
+      if (player.src !== playSrc) player.src = playSrc;
+      player.currentTime = 0;
       var p = player.play();
       if (p && p.catch) {
-        p.catch(function() {
+        p.catch(function(err) {
           btn.textContent = ICON_PLAY;
           if (subEl) subEl.textContent = "Tap again to play";
+          pushErr("Play err: " + (err && err.message));
         });
       }
     } catch (e) {
@@ -5306,11 +5409,17 @@
   function renderCachedMessages(chatId) {
     var box = document.getElementById("messagesBox");
     if (!box) return;
-    var docs = window.__gwLastDocs || [];
+    var docs = (window.__gwLastDocs || []).slice();
+    // Client-side chronological sort combining number createdAt & Firestore Timestamp createdAt
+    docs.sort(function(a, b) {
+      return tsMs(a.data && a.data.createdAt) - tsMs(b.data && b.data.createdAt);
+    });
+
     var curMe = getMe();
     var myP10 = curMe ? norm10Safe(curMe.phone10 || curMe.phone) : "";
     var seenTempIds = {};
     var html = "";
+    var count = 0;
 
     docs.forEach(function(item) {
       var docId = item.id;
@@ -5321,6 +5430,7 @@
       var hasImg  = !!(m.image && String(m.image).length > 30);
       var hasAud  = !!(m.audio && String(m.audio).length > 30);
       if (!hasText && !hasImg && !hasAud) return;
+      count++;
 
       if (hasAud) window.__gwAudioMap[docId] = m.audio;
 
@@ -5351,34 +5461,47 @@
       '</div>';
     });
 
-    // Keep any still-uploading voice notes visible until Firestore echoes them back
-    Object.keys(window.__gwPendingVoices).forEach(function(tid) {
-      var pv = window.__gwPendingVoices[tid];
+    // Keep still-uploading text, voice, and location bubbles visible until Firestore echoes them
+    Object.keys(window.__gwPendingItems).forEach(function(tid) {
+      var pv = window.__gwPendingItems[tid];
       if (!pv || pv.chatId !== chatId) return;
       if (seenTempIds[tid]) {
-        delete window.__gwPendingVoices[tid];
+        delete window.__gwPendingItems[tid];
         return;
       }
-      window.__gwAudioMap[tid] = pv.audio;
-      var dTxt = pv.durationSec ? (" (" + pv.durationSec + "s)") : "";
-      html += '<div class="msg mine">' +
-        '<div class="m-head"><span>You</span></div>' +
-        '<div class="gw-vn-wrap">' +
-          '<button type="button" class="gw-vn-btn" onclick="playVoiceBubble(this, \'' + esc(tid) + '\')">' + ICON_PLAY + '</button>' +
-          '<div class="gw-vn-meta"><span>' + ICON_MIC + ' Voice Message' + esc(dTxt) + '</span><span class="gw-vn-sub">' + esc(pv.status) + '</span></div>' +
-        '</div>' +
-        '<div class="m-foot"><span>' + esc(pv.time) + '</span><span class="ticks">' + (pv.failed ? ICON_WARN : ICON_WAIT) + '</span></div>' +
-      '</div>';
+      count++;
+      var tick = pv.failed ? ICON_WARN : (pv.sent ? ICON_TICKS : ICON_WAIT);
+      if (pv.kind === "audio") {
+        window.__gwAudioMap[tid] = pv.audio;
+        var dTxt = pv.durationSec ? (" (" + pv.durationSec + "s)") : "";
+        html += '<div class="msg mine">' +
+          '<div class="m-head"><span>You</span></div>' +
+          '<div class="gw-vn-wrap">' +
+            '<button type="button" class="gw-vn-btn" onclick="playVoiceBubble(this, \'' + esc(tid) + '\')">' + ICON_PLAY + '</button>' +
+            '<div class="gw-vn-meta"><span>' + ICON_MIC + ' Voice Message' + esc(dTxt) + '</span><span class="gw-vn-sub">' + esc(pv.status) + '</span></div>' +
+          '</div>' +
+          '<div class="m-foot"><span>' + esc(pv.time) + '</span><span class="ticks">' + tick + '</span></div>' +
+        '</div>';
+      } else {
+        html += '<div class="msg mine">' +
+          '<div class="m-head"><span>You</span></div>' +
+          '<div class="m-text">' + formatMsgText(pv.text) + '</div>' +
+          '<div class="m-foot"><span>' + esc(pv.time) + (pv.failed ? ' (Failed)' : '') + '</span><span class="ticks">' + tick + '</span></div>' +
+        '</div>';
+      }
     });
 
+    window.__gwDiag.msgCount = count;
     if (!html) {
       box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:45px;font-size:13.5px;background:rgba(255,255,255,0.88);padding:9px 14px;border-radius:12px;align-self:center;">' + ICON_LOCK + ' Messages & calls are private to gowali call app.</div>';
-      return;
+    } else {
+      box.innerHTML = html;
+      box.scrollTop = box.scrollHeight;
     }
-
-    box.innerHTML = html;
-    box.scrollTop = box.scrollHeight;
+    updatePillLabel();
   }
+
+  var snapFallbackTimer = null;
 
   window.subscribeMessages = function(chatId, forceReload) {
     if (!chatId) chatId = window.activeChatId || "grp_general";
@@ -5389,6 +5512,7 @@
       return;
     }
 
+    if (snapFallbackTimer) { clearTimeout(snapFallbackTimer); snapFallbackTimer = null; }
     if (window.unsubMessages) {
       try { window.unsubMessages(); } catch (e) {}
       window.unsubMessages = null;
@@ -5396,6 +5520,8 @@
 
     window.__gwLastChatId = chatId;
     window.__gwLastDocs = [];
+    window.__gwDiag.snapStatus = "loading";
+    updatePillLabel();
 
     var col = rawCol("chats");
     var box = document.getElementById("messagesBox");
@@ -5403,63 +5529,155 @@
 
     box.innerHTML = '<div style="text-align:center;color:#667781;margin-top:40px;font-size:13px;">Loading messages...</div>';
 
-    window.unsubMessages = col.doc(chatId).collection("messages")
+    var query = col.doc(chatId).collection("messages")
       .orderBy("createdAt", "asc")
-      .limitToLast(40)
-      .onSnapshot(function(snap) {
-        var list = [];
-        var curMe = getMe();
-        var myP10 = curMe ? norm10Safe(curMe.phone10 || curMe.phone) : "";
-        snap.forEach(function(doc) {
-          var d = doc.data() || {};
-          list.push({ id: doc.id, data: d });
-          var msgTs = Number(d.createdAt || 0);
-          var mine = !!(myP10 && norm10Safe(d.phone10 || d.phone) === myP10);
-          if (!mine && msgTs > (window.bootTs || 0) && typeof window.notifyIncoming === "function") {
-            var nText = d.text || (d.audio ? (ICON_MIC + " Voice message") : (d.image ? (ICON_PHOTO + " Photo") : "New message"));
-            window.notifyIncoming(d.sender || "New Message", nText, doc.id);
-          }
-        });
-        window.__gwLastDocs = list;
-        if (window.__gwLastChatId === chatId) renderCachedMessages(chatId);
-      }, function(err) {
-        showStatusBanner("Chat load error: " + (err.message || err), true);
-        if (window.auth && typeof window.auth.signInAnonymously === "function") {
-          window.auth.signInAnonymously().then(function() {
-            setTimeout(function() { window.subscribeMessages(chatId, true); }, 1000);
-          }).catch(function() {});
+      .limitToLast(40);
+
+    var gotFirstSnap = false;
+
+    function handleDocs(snap, sourceLabel) {
+      gotFirstSnap = true;
+      if (snapFallbackTimer) { clearTimeout(snapFallbackTimer); snapFallbackTimer = null; }
+      window.__gwDiag.snapStatus = sourceLabel;
+      var list = [];
+      var curMe = getMe();
+      var myP10 = curMe ? norm10Safe(curMe.phone10 || curMe.phone) : "";
+      snap.forEach(function(doc) {
+        var d = doc.data() || {};
+        list.push({ id: doc.id, data: d });
+        var msgTs = tsMs(d.createdAt);
+        var mine = !!(myP10 && norm10Safe(d.phone10 || d.phone) === myP10);
+        if (!mine && msgTs > (window.bootTs || 0) && typeof window.notifyIncoming === "function") {
+          var nText = d.text || (d.audio ? (ICON_MIC + " Voice message") : (d.image ? (ICON_PHOTO + " Photo") : "New message"));
+          window.notifyIncoming(d.sender || "New Message", nText, doc.id);
         }
       });
+      window.__gwLastDocs = list;
+      if (window.__gwLastChatId === chatId) renderCachedMessages(chatId);
+    }
+
+    // 4-second fallback .get() in case iOS Safari WebChannel stalls silently
+    snapFallbackTimer = setTimeout(function() {
+      if (gotFirstSnap || window.__gwLastChatId !== chatId) return;
+      ensureDbNetwork();
+      query.get().then(function(snap) {
+        if (!gotFirstSnap && window.__gwLastChatId === chatId) handleDocs(snap, "fallback-get");
+      }).catch(function(err) {
+        pushErr("GET fallback: " + err.message);
+      });
+    }, 4000);
+
+    window.unsubMessages = query.onSnapshot(function(snap) {
+      handleDocs(snap, "live");
+    }, function(err) {
+      window.__gwDiag.snapStatus = "error";
+      pushErr("Snap: " + (err.message || err));
+      showBanner("Chat load error: " + (err.message || err), true);
+      ensureAnonAuth().then(function() {
+        setTimeout(function() {
+          if (window.__gwLastChatId === chatId) window.subscribeMessages(chatId, true);
+        }, 1500);
+      });
+    });
   };
 
   // -------------------------------------------------------------------------
-  // 3. CLEAN SEND / PHOTO / DELETE / GROUP / MEMBER USING RAW FIRESTORE
+  // 3. SEND TEXT / PHOTO / DIRECT LIVE LOCATION / SOS / DELETE / GROUP
   // -------------------------------------------------------------------------
-  window.sendMessage = function(e) {
-    if (e && e.preventDefault) e.preventDefault();
+  function sendTextInternal(text, room) {
     var curMe = getMe();
     if (!curMe) { if (window.openModal) window.openModal("loginModal"); return; }
-    var inp = document.getElementById("msgInput");
-    var text = inp ? inp.value.trim() : "";
-    if (!text) return;
-    inp.value = "";
+    var targetRoom = room || window.activeChatId || "grp_general";
     var r = window.replyObj || null;
     if (window.clearReply) window.clearReply();
-    var room = window.activeChatId || "grp_general";
+    var tempId = "gw_tx_" + Date.now() + "_" + Math.floor(Math.random() * 999);
+    var stamp = nowStamp();
+
+    window.__gwPendingItems[tempId] = {
+      kind: "text",
+      chatId: targetRoom,
+      text: text,
+      time: stamp,
+      sent: false,
+      failed: false
+    };
+    if (targetRoom === window.activeChatId) renderCachedMessages(targetRoom);
+
     var payload = {
       sender: curMe.name,
       phone: curMe.phone,
       phone10: norm10Safe(curMe.phone10 || curMe.phone),
       text: text,
+      clientTempId: tempId,
       reply: r,
-      time: nowStamp(),
+      time: stamp,
       createdAt: Date.now()
     };
-    rawCol("chats").doc(room).collection("messages").add(payload).then(function() {
-      fireChatPush(payload);
-    }).catch(function(err) {
-      showStatusBanner("Message failed: " + err.message, true);
-    });
+
+    writeWithGuard(
+      function() { return rawCol("chats").doc(targetRoom).collection("messages").add(payload); },
+      function() {
+        if (window.__gwPendingItems[tempId]) {
+          window.__gwPendingItems[tempId].sent = true;
+          if (targetRoom === window.activeChatId) renderCachedMessages(targetRoom);
+        }
+        fireChatPush(payload);
+      },
+      function(err) {
+        if (window.__gwPendingItems[tempId]) {
+          window.__gwPendingItems[tempId].failed = true;
+          if (targetRoom === window.activeChatId) renderCachedMessages(targetRoom);
+        }
+        pushErr("Send: " + err.message);
+        showBanner("Message failed: " + err.message, true);
+      }
+    );
+  }
+
+  window.sendMessage = function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var inp = document.getElementById("msgInput");
+    var text = inp ? inp.value.trim() : "";
+    if (!text) return;
+    inp.value = "";
+    sendTextInternal(text, window.activeChatId || "grp_general");
+  };
+
+  // Direct 1-tap Live Location (bypasses Trusted Contacts, works in ANY open DM/Group on iPhone!)
+  window.sendDirectLiveLocation = function() {
+    var curMe = getMe();
+    if (!curMe) { if (window.openModal) window.openModal("loginModal"); return; }
+    var targetRoom = window.activeChatId || "grp_general";
+    if (!("geolocation" in navigator)) {
+      showBanner("Location is not supported on this device.", true);
+      return;
+    }
+    showBanner("Getting GPS location...", false);
+
+    function sendCoords(pos) {
+      var lat = pos.coords.latitude.toFixed(6);
+      var lng = pos.coords.longitude.toFixed(6);
+      var acc = Math.round(pos.coords.accuracy || 0);
+      var msg = ICON_PIN + " My live location (~" + acc + "m): https://maps.google.com/?q=" + lat + "," + lng;
+      sendTextInternal(msg, targetRoom);
+      showBanner("Live location sent!", false);
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      sendCoords,
+      function() {
+        // Fallback: coarse/cached location for indoors iPhone Safari
+        navigator.geolocation.getCurrentPosition(
+          sendCoords,
+          function(err2) {
+            pushErr("GPS: " + (err2 && err2.message));
+            showBanner("Allow Location in iPhone Settings -> Safari -> Location", true);
+          },
+          { enableHighAccuracy: false, timeout: 9000, maximumAge: 120000 }
+        );
+      },
+      { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
+    );
   };
 
   window.sendPhotoMessage = function(ev) {
@@ -5487,11 +5705,11 @@
           time: nowStamp(),
           createdAt: Date.now()
         };
-        rawCol("chats").doc(room).collection("messages").add(payload).then(function() {
-          fireChatPush(payload);
-        }).catch(function(err) {
-          showStatusBanner("Photo upload failed: " + err.message, true);
-        });
+        writeWithGuard(
+          function() { return rawCol("chats").doc(room).collection("messages").add(payload); },
+          function() { fireChatPush(payload); },
+          function(err) { pushErr("Photo: " + err.message); showBanner("Photo failed: " + err.message, true); }
+        );
       };
       img.src = loadEv.target.result;
     };
@@ -5503,7 +5721,7 @@
     if (!docId || !confirm("Delete this message for everyone?")) return;
     var room = window.activeChatId || "grp_general";
     rawCol("chats").doc(room).collection("messages").doc(docId).delete().catch(function(err) {
-      showStatusBanner("Delete failed: " + err.message, true);
+      showBanner("Delete failed: " + err.message, true);
     });
   };
 
@@ -5519,7 +5737,7 @@
       if (window.closeModal) window.closeModal("groupModal");
       if (window.selectGroupChat) window.selectGroupChat(id, name);
     }).catch(function(err) {
-      showStatusBanner("Group create failed: " + err.message, true);
+      showBanner("Group create failed: " + err.message, true);
     });
   };
 
@@ -5535,15 +5753,15 @@
       if (window.closeModal) window.closeModal("memberModal");
       if (window.selectMemberChat) window.selectMemberChat(name, "+91" + p10, p10, existing ? existing.joined : false);
     }).catch(function(err) {
-      showStatusBanner("Save member failed: " + err.message, true);
+      showBanner("Save member failed: " + err.message, true);
     });
   };
 
   // -------------------------------------------------------------------------
-  // 4. UNIVERSAL 8kHz MONO WAV VOICE RECORDER (iPhone + Android + Desktop)
+  // 4. iPHONE-SAFE 8kHz MONO WAV VOICE RECORDER (Post-Mic Resume + Silent Check)
   // -------------------------------------------------------------------------
   var recCtx = null, recStream = null, recProc = null, recSrc = null, recGain = null;
-  var recChunks = [], recTimer = null, recSecs = 0, recActive = false, recStartedAt = 0;
+  var recChunks = [], recTimer = null, recSecs = 0, recActive = false, recStartedAt = 0, recPeak = 0;
 
   function cleanupRec() {
     recActive = false;
@@ -5598,7 +5816,7 @@
       var eIdx = Math.min(merged.length, Math.max(sIdx + 1, Math.floor((n + 1) * ratio)));
       var sum = 0;
       for (var p = sIdx; p < eIdx; p++) sum += merged[p];
-      var avg = Math.max(-1, Math.min(1, (sum / (eIdx - sIdx)) * 1.3));
+      var avg = Math.max(-1, Math.min(1, (sum / (eIdx - sIdx)) * 1.35));
       view.setInt16(44 + n * 2, avg < 0 ? avg * 0x8000 : avg * 0x7FFF, true);
     }
 
@@ -5613,6 +5831,14 @@
     };
   }
 
+  function getMicStream() {
+    return navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    }).catch(function() {
+      return navigator.mediaDevices.getUserMedia({ audio: true });
+    });
+  }
+
   window.startVoiceRecording = function() {
     var curMe = getMe();
     if (!curMe) { if (window.openModal) window.openModal("loginModal"); return; }
@@ -5624,11 +5850,11 @@
     }
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      alert("Microphone requires an HTTPS browser (Chrome or Safari).");
+      showBanner("Mic requires HTTPS Safari or Chrome.", true);
       return;
     }
 
-    // Create & unlock AudioContext synchronously inside user tap (required for iPhone Safari!)
+    // Step 1: Create & unlock AudioContext synchronously inside tap gesture
     setCallAudioSession();
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -5637,26 +5863,44 @@
       if (recCtx.state === "suspended") recCtx.resume().catch(function() {});
     } catch (e) {
       cleanupRec();
-      alert("Audio recording is not supported in this browser.");
+      showBanner("Audio recording not supported in this browser.", true);
       return;
     }
 
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
-      .then(function(stream) {
-        if (!recCtx) {
-          stream.getTracks().forEach(function(t) { t.stop(); });
-          return;
+    getMicStream().then(function(stream) {
+      if (!recCtx) {
+        stream.getTracks().forEach(function(t) { t.stop(); });
+        return;
+      }
+      recStream = stream;
+
+      // Step 2 (CRITICAL for iPhone Safari): Resume AudioContext AGAIN after mic activates!
+      recCtx.onstatechange = function() {
+        if (recActive && recCtx && (recCtx.state === "suspended" || recCtx.state === "interrupted")) {
+          recCtx.resume().catch(function() {});
         }
-        recStream = stream;
+      };
+
+      var resumeAgain = (recCtx.state !== "running") ? recCtx.resume().catch(function() {}) : Promise.resolve();
+      return resumeAgain.then(function() {
         recChunks = [];
+        recPeak = 0;
         recSrc = recCtx.createMediaStreamSource(stream);
-        recProc = recCtx.createScriptProcessor(2048, 1, 1);
+        recProc = recCtx.createScriptProcessor(4096, 1, 1);
         recGain = recCtx.createGain();
         recGain.gain.value = 0;
 
         recProc.onaudioprocess = function(ev) {
           if (!recActive) return;
-          recChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+          var ch = ev.inputBuffer.getChannelData(0);
+          var copy = new Float32Array(ch.length);
+          for (var i = 0; i < ch.length; i++) {
+            var v = ch[i];
+            copy[i] = v;
+            var av = v < 0 ? -v : v;
+            if (av > recPeak) recPeak = av;
+          }
+          recChunks.push(copy);
         };
 
         recSrc.connect(recProc);
@@ -5678,14 +5922,15 @@
         recTimer = setInterval(function() {
           recSecs++;
           var m = Math.floor(recSecs / 60), s = recSecs % 60;
-          if (tEl) tEl.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+          if (tEl) tEl.textContent = m + ":" + (s < 10 ? "0" : "") + s + (recPeak > 0.005 ? " OK" : "");
           if (recSecs >= 35) window.stopVoiceRecording(true);
         }, 1000);
-      })
-      .catch(function(err) {
-        cleanupRec();
-        alert("Please allow Microphone permission: " + err.message);
       });
+    }).catch(function(err) {
+      cleanupRec();
+      pushErr("Mic: " + err.message);
+      showBanner("Allow Microphone in Safari Website Settings: " + err.message, true);
+    });
   };
 
   window.stopVoiceRecording = function(sendNow) {
@@ -5694,23 +5939,27 @@
 
     var sr = recCtx ? recCtx.sampleRate : 44100;
     var chunks = recChunks.slice();
+    var peak = recPeak;
     recChunks = [];
     cleanupRec();
     setMediaPlaybackSession();
 
     if (!sendNow) return;
     if (!chunks.length) {
-      showStatusBanner("Voice note too short. Speak for at least 1 second.", true);
+      showBanner("No audio captured on iPhone. Tap mic again and speak 2-3 sec.", true);
       return;
+    }
+    if (peak < 0.001) {
+      showBanner("Microphone was silent. Check Safari Mic permission / mute.", true);
     }
 
     var encoded = encodeWav8kBox(chunks, sr);
     if (!encoded || !encoded.uri || encoded.uri.length < 120) {
-      showStatusBanner("Could not capture audio. Check microphone.", true);
+      showBanner("Could not encode audio. Try again.", true);
       return;
     }
     if (encoded.uri.length > 900000) {
-      showStatusBanner("Voice note too large. Keep it under 30 seconds.", true);
+      showBanner("Voice note too large. Keep under 30 seconds.", true);
       return;
     }
 
@@ -5724,13 +5973,14 @@
     var tempId = "gw_vn_" + Date.now() + "_" + Math.floor(Math.random() * 999);
     var stamp = nowStamp();
 
-    // Persist in memory so it stays visible even if Firestore re-renders mid-upload
-    window.__gwPendingVoices[tempId] = {
+    window.__gwPendingItems[tempId] = {
+      kind: "audio",
       chatId: room,
       audio: encoded.uri,
       durationSec: encoded.durationSec,
       time: stamp,
       status: "Sending...",
+      sent: false,
       failed: false
     };
     renderCachedMessages(room);
@@ -5748,41 +5998,26 @@
       createdAt: Date.now()
     };
 
-    function writeVoice() {
-      return rawCol("chats").doc(room).collection("messages").add(payload);
-    }
-
-    writeVoice().then(function() {
-      if (window.__gwPendingVoices[tempId]) {
-        window.__gwPendingVoices[tempId].status = "Tap to play";
-        renderCachedMessages(room);
-      }
-      fireChatPush(payload);
-    }).catch(function(err) {
-      if (window.auth && typeof window.auth.signInAnonymously === "function") {
-        window.auth.signInAnonymously().then(writeVoice).then(function() {
-          if (window.__gwPendingVoices[tempId]) {
-            window.__gwPendingVoices[tempId].status = "Tap to play";
-            renderCachedMessages(room);
-          }
-          fireChatPush(payload);
-        }).catch(function(err2) {
-          if (window.__gwPendingVoices[tempId]) {
-            window.__gwPendingVoices[tempId].status = "Upload failed";
-            window.__gwPendingVoices[tempId].failed = true;
-            renderCachedMessages(room);
-          }
-          showStatusBanner("Voice upload failed: " + err2.message, true);
-        });
-      } else {
-        if (window.__gwPendingVoices[tempId]) {
-          window.__gwPendingVoices[tempId].status = "Upload failed";
-          window.__gwPendingVoices[tempId].failed = true;
+    writeWithGuard(
+      function() { return rawCol("chats").doc(room).collection("messages").add(payload); },
+      function() {
+        if (window.__gwPendingItems[tempId]) {
+          window.__gwPendingItems[tempId].status = "Tap to play";
+          window.__gwPendingItems[tempId].sent = true;
           renderCachedMessages(room);
         }
-        showStatusBanner("Voice upload failed: " + err.message, true);
+        fireChatPush(payload);
+      },
+      function(err) {
+        if (window.__gwPendingItems[tempId]) {
+          window.__gwPendingItems[tempId].status = "Upload failed";
+          window.__gwPendingItems[tempId].failed = true;
+          renderCachedMessages(room);
+        }
+        pushErr("Voice upload: " + err.message);
+        showBanner("Voice upload failed: " + err.message, true);
       }
-    });
+    );
   };
 
   // -------------------------------------------------------------------------
@@ -5833,7 +6068,7 @@
         snap.docChanges().forEach(function(ch) {
           var d = ch.doc.data() || {};
           var callId = ch.doc.id;
-          var ageMs = Math.abs(Date.now() - (d.createdAt || Date.now()));
+          var ageMs = Math.abs(Date.now() - (tsMs(d.createdAt) || Date.now()));
           if ((ch.type === "added" || ch.type === "modified") && d.status === "ringing" && d.offer && ageMs < 90000 && !window.pc && !window.incomingCallData && !window.seenRingIds[callId]) {
             window.seenRingIds[callId] = true;
             window.incomingCallData = Object.assign({ id: callId }, d);
@@ -5963,7 +6198,7 @@
     window.unlockMediaElements();
     var target10 = norm10Safe(calleePhone10);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      alert("Calling requires an HTTPS browser (Safari or Chrome).");
+      showBanner("Calling requires HTTPS Safari or Chrome.", true);
       return;
     }
 
@@ -6020,7 +6255,7 @@
       });
     }).catch(function(err) {
       window.__gwKeepCallAudio = false;
-      alert("Please allow Microphone" + (isVideo ? " & Camera" : "") + " permission: " + err.message);
+      showBanner("Allow Microphone" + (isVideo ? "/Camera" : "") + " permission: " + err.message, true);
     });
   };
 
@@ -6063,7 +6298,7 @@
           });
         });
     }).catch(function(err) {
-      alert("Allow Microphone/Camera permission to answer: " + err.message);
+      showBanner("Allow Mic/Cam permission: " + err.message, true);
       window.endWebRTCCall(true);
     });
   };
@@ -6099,7 +6334,7 @@
   };
 
   // -------------------------------------------------------------------------
-  // 6. CLEAN BOOT SESSION (Uses Unwrapped Firestore + Guaranteed General Group)
+  // 6. CLEAN BOOT SESSION + FOREGROUND RECONNECT (iPhone Background Wake Fix)
   // -------------------------------------------------------------------------
   window.bootSession = function() {
     var curMe = getMe();
@@ -6111,10 +6346,12 @@
     var usersCol = rawCol("users");
     var groupsCol = rawCol("groups");
     if (!usersCol || !groupsCol) {
-      showStatusBanner("Database initializing, retrying...", true);
       setTimeout(window.bootSession, 800);
       return;
     }
+
+    ensureDbNetwork();
+    ensureAnonAuth();
 
     usersCol.doc(curMe.phone10).set({
       name: curMe.name,
@@ -6149,13 +6386,19 @@
     if (!window.__gsPresenceBound) {
       window.__gsPresenceBound = true;
       document.addEventListener("visibilitychange", function() {
-        if (typeof window.setMyPresence === "function") window.setMyPresence(!document.hidden);
+        if (!document.hidden) {
+          ensureDbNetwork();
+          if (typeof window.setMyPresence === "function") window.setMyPresence(true);
+          // Re-sync messages cleanly after iPhone wakes from lock/background
+          if (window.__gwLastChatId) window.subscribeMessages(window.__gwLastChatId, true);
+        } else {
+          if (typeof window.setMyPresence === "function") window.setMyPresence(false);
+        }
       });
       window.addEventListener("pagehide", function() { if (typeof window.setMyPresence === "function") window.setMyPresence(false); });
       window.addEventListener("beforeunload", function() { if (typeof window.setMyPresence === "function") window.setMyPresence(false); });
     }
 
-    // Show General Group immediately before Firestore responds
     window.renderChatList();
 
     if (window.unsubUsers) { try { window.unsubUsers(); } catch (e) {} }
@@ -6197,7 +6440,8 @@
       }
       window.renderChatList();
     }, function(err) {
-      showStatusBanner("Members load error: " + (err.message || err), true);
+      pushErr("Users: " + err.message);
+      showBanner("Members load error: " + (err.message || err), true);
     });
 
     if (window.unsubGroups) { try { window.unsubGroups(); } catch (e) {} }
@@ -6217,6 +6461,91 @@
     window.startIncomingCallListener();
     window.subscribeMessages(window.activeChatId || "grp_general", true);
   };
+
+  // -------------------------------------------------------------------------
+  // 7. iPHONE UX: DIRECT LOCATION BUTTON + TINY V26 STATUS & CACHE-CLEAR PILL
+  // -------------------------------------------------------------------------
+  function mountV26Controls() {
+    // A) Add 1-tap direct Live Location button beside mic button in composer
+    var micBtn = document.getElementById("micBtn");
+    if (micBtn && !document.getElementById("gwLocQuickBtn")) {
+      var locBtn = document.createElement("button");
+      locBtn.id = "gwLocQuickBtn";
+      locBtn.type = "button";
+      locBtn.className = "attach-btn";
+      locBtn.title = "Send Live Location";
+      locBtn.textContent = ICON_PIN;
+      locBtn.style.cssText = "font-size:18px;padding:0 6px;touch-action:manipulation;";
+      locBtn.addEventListener("click", function() { window.sendDirectLiveLocation(); });
+      micBtn.parentNode.insertBefore(locBtn, micBtn);
+    }
+
+    // B) Add compact V26 status pill at top-center (tap to inspect iPhone status / clear cache)
+    if (!document.getElementById("gwV26Pill")) {
+      var pill = document.createElement("button");
+      pill.id = "gwV26Pill";
+      pill.type = "button";
+      pill.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,0px) + 2px);left:50%;transform:translateX(-50%);z-index:270000;background:rgba(15,23,42,0.78);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:99px;padding:2px 9px;font-size:10px;font-weight:700;letter-spacing:0.2px;cursor:pointer;backdrop-filter:blur(4px);touch-action:manipulation;";
+      pill.textContent = "V26";
+      pill.addEventListener("click", openDiagPanel);
+      document.body.appendChild(pill);
+    }
+    updatePillLabel();
+  }
+
+  function updatePillLabel() {
+    var pill = document.getElementById("gwV26Pill");
+    if (!pill) return;
+    var d = window.__gwDiag;
+    var bad = (d.snapStatus === "error" || !!d.lastErr);
+    pill.style.background = bad ? "rgba(220,38,38,0.9)" : (d.snapStatus === "live" ? "rgba(15,118,110,0.85)" : "rgba(15,23,42,0.78)");
+    pill.textContent = "V26 \u2022 " + (d.snapStatus || "init") + " \u2022 " + (d.msgCount || 0);
+  }
+
+  function openDiagPanel() {
+    var old = document.getElementById("gwV26DiagPanel");
+    if (old) { old.parentNode.removeChild(old); return; }
+    var curMe = getMe();
+    var d = window.__gwDiag;
+    var p = document.createElement("div");
+    p.id = "gwV26DiagPanel";
+    p.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,0px) + 30px);left:50%;transform:translateX(-50%);z-index:280000;width:min(92vw,340px);background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:12px;font-size:12px;box-shadow:0 12px 32px rgba(0,0,0,0.5);line-height:1.5;";
+    var meTxt = curMe ? (esc(curMe.name) + " (.." + esc(curMe.phone10.slice(-4)) + ")") : "Not logged in";
+    var errTxt = d.lastErr ? esc(d.lastErr) : "None";
+    p.innerHTML =
+      '<div style="font-weight:700;font-size:13px;margin-bottom:6px;">Gowali V26 iPhone Status</div>' +
+      '<div>User: <b>' + meTxt + '</b></div>' +
+      '<div>Active Room: <b>' + esc(window.activeChatId || "none") + '</b></div>' +
+      '<div>DB Mode: <b>' + esc(d.snapStatus) + '</b> (Force Long-Polling)</div>' +
+      '<div>Members: <b>' + d.memCount + '</b> | Messages shown: <b>' + d.msgCount + '</b></div>' +
+      '<div>Online: <b>' + (navigator.onLine ? "Yes" : "NO") + '</b> | Last Error: <span style="color:#fca5a5;">' + errTxt + '</span></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">' +
+        '<button type="button" id="gwDiagReloadChat" style="flex:1;background:#0f766e;color:#fff;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">Refresh Chat</button>' +
+        '<button type="button" id="gwDiagClearCache" style="flex:1;background:#dc2626;color:#fff;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">Clear Cache</button>' +
+        '<button type="button" id="gwDiagClose" style="background:#334155;color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer;">X</button>' +
+      '</div>';
+    document.body.appendChild(p);
+
+    document.getElementById("gwDiagClose").onclick = function() { p.parentNode.removeChild(p); };
+    document.getElementById("gwDiagReloadChat").onclick = function() {
+      ensureDbNetwork();
+      ensureAnonAuth().then(function() { window.subscribeMessages(window.activeChatId || "grp_general", true); });
+      p.parentNode.removeChild(p);
+    };
+    document.getElementById("gwDiagClearCache").onclick = function() {
+      var done = function() { location.href = location.pathname + "?v=26_" + Date.now(); };
+      Promise.all([
+        (window.caches ? caches.keys().then(function(ks) { return Promise.all(ks.map(function(k) { return caches.delete(k); })); }) : Promise.resolve()),
+        (navigator.serviceWorker && navigator.serviceWorker.getRegistrations ? navigator.serviceWorker.getRegistrations().then(function(rs) { return Promise.all(rs.map(function(r) { return r.unregister(); })); }) : Promise.resolve())
+      ]).then(done).catch(done);
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() { setTimeout(mountV26Controls, 150); });
+  } else {
+    setTimeout(mountV26Controls, 150);
+  }
 })();
 </script>
 </body>
